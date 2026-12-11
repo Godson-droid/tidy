@@ -1,0 +1,199 @@
+# Tidy Forge manifest. The app id below was written by forge register.
+# Never invent or hand edit an app id. The manifest carries no licence,
+# which keeps the Sharing installation link path open.
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/5429e5b0-a842-4355-b662-f24e6f4710a8
+  rovo:
+    tag: tidy
+    description: Triage Jira issues against past decisions, writes held for human approval
+    keywords:
+      - triage
+      - backlog
+      - approval
+      - precedent
+modules:
+  jira:globalPage:
+    - key: tidy-home
+      resource: main
+      resolver:
+        function: resolver
+      title: Tidy
+  jira:issuePanel:
+    - key: tidy-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Tidy triage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: scan-action
+      handler: index.scanQueue
+    - key: explain-action
+      handler: index.explainIssue
+    - key: propose-action
+      handler: index.proposeTriage
+    - key: precedent-action
+      handler: index.checkPrecedent
+    - key: dry-run-action
+      handler: index.dryRunTriage
+    - key: log-action
+      handler: index.readTriageLog
+  action:
+    - key: scan-queue
+      function: scan-action
+      name: Scan the triage queue
+      description: Scan one project for undecided open issues. Returns proposed category,
+        priority, component, labels, reasons, cited precedent, flags, missing
+        information and risk. Stores one pending proposal per new issue and
+        writes nothing to Jira.
+      actionVerb: CREATE
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to scan, uppercase letters and digits
+            starting with a letter, for example APP. Ask the user when it is
+            missing. Never invent one.
+        precedent:
+          title: Use precedent
+          type: boolean
+          required: false
+          description: Optional. Defaults to true, so each issue is matched
+            against recorded decisions and the precedent is cited. Pass false
+            only for a control run that measures the rubric alone.
+    - key: explain-issue
+      function: explain-action
+      name: Explain a triage call
+      description: Read only. Explain one issue classification with confidence and reasons,
+        missing information, risk, cited precedent with owner and date, any
+        contradiction and any likely duplicate. Creates no proposal and writes
+        nothing.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, project key then a number, for
+            example APP-123. Ask the user when it is missing. Never invent one.
+        precedent:
+          title: Use precedent
+          type: boolean
+          required: false
+          description: Optional. Defaults to true, so the explanation cites any
+            matched recorded decision. Pass false only to see the rubric call
+            on its own for comparison.
+    - key: propose-triage
+      function: propose-action
+      name: Propose triage changes
+      description: Create one pending triage proposal for one issue, or return the pending
+        proposal already stored. Writes nothing to Jira. A named human who is
+        not the requester approves, rejects or overrides it in Tidy. Approval is
+        refused while writes are frozen.
+      actionVerb: CREATE
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to propose triage for, for example
+            APP-123. One issue per call. Ask the user when it is missing.
+            Never invent one.
+    - key: check-precedent
+      function: precedent-action
+      name: Check precedent for an issue
+      description: Read only. Report the recorded decision one issue matches, cited with
+        issue key, owner, date and recorded call, plus any contradiction and any
+        likely duplicate. Precedent matching is always on. Creates no proposal
+        and writes nothing.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to check, for example APP-123. Ask
+            the user when it is missing. Never invent one.
+    - key: dry-run-triage
+      function: dry-run-action
+      name: Dry run triage for an issue
+      description: Read only. Classify one issue with reasons, missing information, risk
+        and precedent citation, exactly as a proposal would read, but create no
+        proposal and write nothing. Use when the user only wants to see the
+        call.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to classify, for example APP-123.
+            Ask the user when it is missing. Never invent one.
+        precedent:
+          title: Use precedent
+          type: boolean
+          required: false
+          description: Optional. Defaults to true, so the dry run cites any
+            matched recorded decision. Pass false only for a control run that
+            measures the rubric alone.
+    - key: read-triage-log
+      function: log-action
+      name: Read the triage decision log
+      description: Read only. Return the append only decision log newest first, with total
+        count and agreement, override and rejection rates. Rates are null when
+        nothing has been decided yet. Writes nothing.
+      actionVerb: GET
+      inputs:
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Optional maximum entries to return, newest first.
+            Defaults to 100 and is held between 1 and 500.
+  rovo:agent:
+    - key: tidy-agent
+      name: Tidy
+      description: Keeps a Jira backlog honest. Scans new issues, classifies type, priority and component the same way every time, cites the past decision each issue matches, and proposes changes held for named human approval. Overrides become precedent.
+      prompt: resource:agent-prompt;tidy.md
+      conversationStarters:
+        - Scan a project queue for undecided issues. Ask me for the project key.
+        - Dry run triage on one issue, creating nothing. Ask me for the issue key.
+        - Check precedent for one issue. Ask me for the issue key.
+        - Explain one triage call and cite precedent. Ask me for the issue key.
+        - Propose triage for one issue, held for approval. Ask me for the issue key.
+        - Show recent triage decisions and the agreement and override rates.
+      actions:
+        - scan-queue
+        - explain-issue
+        - propose-triage
+        - check-precedent
+        - dry-run-triage
+        - read-triage-log
+  rovo:skill:
+    - key: tidy-triage
+      source:
+        dir: skills/tidy-triage
+      dependencies:
+        tools:
+          - scan-queue
+          - explain-issue
+          - propose-triage
+          - check-precedent
+          - dry-run-triage
+          - read-triage-log
+resources:
+  - key: main
+    path: static/main/build
+  - key: agent-prompt
+    path: resource/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app

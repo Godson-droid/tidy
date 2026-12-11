@@ -1,0 +1,2269 @@
+{
+  "title": "Tidy live approval run evidence",
+  "honestFraming": "This run exercises the pure core in src/core (triage, gate, apply) plus the same Jira REST writes the Forge adapter in src/index.js performs (PUT issue fields labels, priority and components, then POST receipt comment) against the live tidydev site. It does not invoke the deployed Forge function and it does not click the interface. Decision memory, proposals, the decision log and settings were held in the script, mirroring the adapter logic without touching Forge storage, so the app interface will not show these proposals or decisions.",
+  "site": "https://tidydev.atlassian.net",
+  "projectKey": "TIDYDEMO",
+  "startedAt": "2026-12-11T09:02:06.746Z",
+  "finishedAt": "2026-12-11T09:02:27.455Z",
+  "auth": {
+    "checkedAt": "2026-12-11T09:02:07.680Z",
+    "endpoint": "GET /rest/api/3/myself",
+    "status": 200,
+    "displayName": "chinedu Izuchukwu Godson",
+    "note": "Display name only. No credential, email or token is recorded anywhere in this evidence."
+  },
+  "projectComponents": {
+    "checkedAt": "2026-12-11T09:02:08.743Z",
+    "endpoint": "GET /rest/api/3/project/TIDYDEMO/components",
+    "status": 200,
+    "components": [],
+    "note": "The project exposes no components, or the list could not be read, so the planner skips the component write with a note, exactly as the adapter does, and nothing else is blocked."
+  },
+  "issues": [
+    {
+      "role": "approve",
+      "key": "TIDYDEMO-41",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+      "summary": "Live run payment crash error on checkout billing page",
+      "label": "tidyliverun",
+      "createdThisRun": true,
+      "reused": false,
+      "proves": "A clear bug is proposed with a cited precedent, approved by a named human, applied to Jira, and read back."
+    },
+    {
+      "role": "override",
+      "key": "TIDYDEMO-42",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-42",
+      "summary": "Live run export button alignment cosmetic issue in reporting",
+      "label": "tidyliverun",
+      "createdThisRun": true,
+      "reused": false,
+      "proves": "A proposal the approver disagrees with is overridden, and Jira shows the override call, not the proposed call."
+    },
+    {
+      "role": "followUp",
+      "key": "TIDYDEMO-43",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-43",
+      "summary": "Live run reporting export control looks misaligned and minor",
+      "label": "tidyliverun",
+      "createdThisRun": true,
+      "reused": false,
+      "proves": "A similar later issue is classified from the overridden decision, with that decision cited as precedent."
+    },
+    {
+      "role": "freeze",
+      "key": "TIDYDEMO-44",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-44",
+      "summary": "Live run search error fails for invoice numbers with leading zeros",
+      "label": "tidyliverun",
+      "createdThisRun": true,
+      "reused": false,
+      "proves": "With the freeze switch on, deciding and applying are both blocked and the Jira issue is unchanged."
+    }
+  ],
+  "seedMemory": {
+    "seededAt": "2026-12-11T09:02:14.011Z",
+    "note": "One synthetic prior decided example seeded into script memory so precedent citation appears. It is not a Jira issue and not a decision stored by the deployed app.",
+    "record": {
+      "issueKey": "SEED-PRIOR-1",
+      "proposalId": "proposal:SEED-PRIOR-1:seeded-in-script",
+      "title": "Payment crash on billing checkout",
+      "summary": "Payment crash on billing checkout",
+      "description": "Crash error blocked payment.",
+      "category": "bug",
+      "priority": "high",
+      "component": "billing",
+      "labels": [
+        "bug"
+      ],
+      "decision": "approved",
+      "status": "approved",
+      "overridden": false,
+      "overrideFields": [],
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:06.746Z",
+      "appliedAt": "2026-12-11T09:02:06.746Z",
+      "deltaSummary": "seeded in script memory for this run"
+    }
+  },
+  "scan": {
+    "at": "2026-12-11T09:02:16.075Z",
+    "scope": "The four dedicated live run issues fetched live from Jira, classified with seeded memory. The forty seeded experiment issues were not scanned.",
+    "fetchedCount": 4,
+    "newKeys": [
+      "TIDYDEMO-41",
+      "TIDYDEMO-42",
+      "TIDYDEMO-43",
+      "TIDYDEMO-44"
+    ],
+    "alreadyTriagedKeys": [],
+    "classifications": [
+      {
+        "issueKey": "TIDYDEMO-41",
+        "issueSummary": "Live run payment crash error on checkout billing page",
+        "issueDescription": "Steps to reproduce: open the checkout page and click pay. A crash error happens instead of a confirmation. Expected the payment to complete. Chrome browser version 4.2. Every customer trying to pay is blocked. Tidy live run evidence issue.",
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "suggestedLabels": [
+          "bug"
+        ],
+        "confidence": 0.92,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "The report mentions \"crash\", \"error\", which the rubric reads as a bug.",
+          "The words \"crash\", \"blocked\" set the rubric priority to high.",
+          "It matches an earlier decision. On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z. The same call is proposed.",
+          "The component reads as billing from the issue fields and text."
+        ],
+        "precedent": {
+          "issueKey": "SEED-PRIOR-1",
+          "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "decidedAt": "2026-12-11T09:02:06.746Z",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "matchScore": 1,
+          "overridden": false,
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z."
+        },
+        "precedentKey": "SEED-PRIOR-1",
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": "SEED-PRIOR-1",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "rubricCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Reproduce against the latest release and confirm the regression",
+        "summary": "TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed."
+      },
+      {
+        "issueKey": "TIDYDEMO-42",
+        "issueSummary": "Live run export button alignment cosmetic issue in reporting",
+        "issueDescription": "The export button on the reporting dashboard sits a few pixels low. It looks cosmetic and minor, and the weekly report still downloads for the whole team. Noticed on Chrome version 4.2 while preparing the Monday summary. Tidy live run evidence issue.",
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "suggestedLabels": [
+          "good-first-issue"
+        ],
+        "confidence": 0.4,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "No strong category signal appears in the report, so the rubric holds it as other.",
+          "The words \"cosmetic\", \"minor\", \"alignment\" set the rubric priority to low.",
+          "The component reads as reporting from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "rubricCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Route to the component owner for a first look",
+        "summary": "TIDYDEMO-42 reads as a low priority other for reporting."
+      },
+      {
+        "issueKey": "TIDYDEMO-43",
+        "issueSummary": "Live run reporting export control looks misaligned and minor",
+        "issueDescription": "On the reporting dashboard the export control appears offset by a few pixels. It seems cosmetic, the weekly report downloads fine, and the team noticed it during the Monday summary in Chrome. Tidy live run evidence issue.",
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "suggestedLabels": [
+          "good-first-issue"
+        ],
+        "confidence": 0.4,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "No strong category signal appears in the report, so the rubric holds it as other.",
+          "The words \"cosmetic\", \"minor\" set the rubric priority to low.",
+          "The component reads as reporting from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "rubricCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Route to the component owner for a first look",
+        "summary": "TIDYDEMO-43 reads as a low priority other for reporting."
+      },
+      {
+        "issueKey": "TIDYDEMO-44",
+        "issueSummary": "Live run search error fails for invoice numbers with leading zeros",
+        "issueDescription": "Steps to reproduce: open search, type an invoice number with leading zeros, and click search. An error happens instead of results. Expected the matching invoice to appear. Firefox browser version 4.2. Every team member using search is blocked. Tidy live run evidence issue.",
+        "category": "bug",
+        "priority": "high",
+        "component": "search",
+        "suggestedLabels": [
+          "bug"
+        ],
+        "confidence": 0.8,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "The report mentions \"error\", \"fails\", which the rubric reads as a bug.",
+          "The words \"blocked\" set the rubric priority to high.",
+          "The component reads as search from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "rubricCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Reproduce against the latest release and confirm the regression",
+        "summary": "TIDYDEMO-44 reads as a high priority bug for search."
+      }
+    ]
+  },
+  "steps": {
+    "approve": {
+      "at": "2026-12-11T09:02:19.918Z",
+      "issueKey": "TIDYDEMO-41",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+      "classification": {
+        "issueKey": "TIDYDEMO-41",
+        "issueSummary": "Live run payment crash error on checkout billing page",
+        "issueDescription": "Steps to reproduce: open the checkout page and click pay. A crash error happens instead of a confirmation. Expected the payment to complete. Chrome browser version 4.2. Every customer trying to pay is blocked. Tidy live run evidence issue.",
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "suggestedLabels": [
+          "bug"
+        ],
+        "confidence": 0.92,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "The report mentions \"crash\", \"error\", which the rubric reads as a bug.",
+          "The words \"crash\", \"blocked\" set the rubric priority to high.",
+          "It matches an earlier decision. On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z. The same call is proposed.",
+          "The component reads as billing from the issue fields and text."
+        ],
+        "precedent": {
+          "issueKey": "SEED-PRIOR-1",
+          "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "decidedAt": "2026-12-11T09:02:06.746Z",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "matchScore": 1,
+          "overridden": false,
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z."
+        },
+        "precedentKey": "SEED-PRIOR-1",
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": "SEED-PRIOR-1",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "rubricCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Reproduce against the latest release and confirm the regression",
+        "summary": "TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed."
+      },
+      "proposalBeforeDecision": {
+        "id": "proposal:TIDYDEMO-41:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-41",
+        "status": "pending",
+        "decision": null,
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:16.077Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": null,
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-41",
+          "issueSummary": "Live run payment crash error on checkout billing page",
+          "issueDescription": "Steps to reproduce: open the checkout page and click pay. A crash error happens instead of a confirmation. Expected the payment to complete. Chrome browser version 4.2. Every customer trying to pay is blocked. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.92,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "The report mentions \"crash\", \"error\", which the rubric reads as a bug.",
+            "The words \"crash\", \"blocked\" set the rubric priority to high.",
+            "It matches an earlier decision. On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z. The same call is proposed.",
+            "The component reads as billing from the issue fields and text."
+          ],
+          "precedent": {
+            "issueKey": "SEED-PRIOR-1",
+            "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "decidedAt": "2026-12-11T09:02:06.746Z",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "billing",
+              "labels": [
+                "bug"
+              ]
+            },
+            "matchScore": 1,
+            "overridden": false,
+            "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z."
+          },
+          "precedentKey": "SEED-PRIOR-1",
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": "SEED-PRIOR-1",
+            "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "billing",
+              "labels": [
+                "bug"
+              ]
+            },
+            "rubricCall": {
+              "category": "bug",
+              "priority": "high"
+            },
+            "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "medium",
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": "SEED-PRIOR-1",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": null,
+        "decidedAt": null,
+        "applyStatus": "not applied",
+        "appliedAt": null,
+        "deltaSummary": null
+      },
+      "decidedProposal": {
+        "id": "proposal:TIDYDEMO-41:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-41",
+        "status": "approved",
+        "decision": "approved",
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:16.077Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "labels": [
+            "bug"
+          ]
+        },
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-41",
+          "issueSummary": "Live run payment crash error on checkout billing page",
+          "issueDescription": "Steps to reproduce: open the checkout page and click pay. A crash error happens instead of a confirmation. Expected the payment to complete. Chrome browser version 4.2. Every customer trying to pay is blocked. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.92,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "The report mentions \"crash\", \"error\", which the rubric reads as a bug.",
+            "The words \"crash\", \"blocked\" set the rubric priority to high.",
+            "It matches an earlier decision. On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z. The same call is proposed.",
+            "The component reads as billing from the issue fields and text."
+          ],
+          "precedent": {
+            "issueKey": "SEED-PRIOR-1",
+            "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "decidedAt": "2026-12-11T09:02:06.746Z",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "billing",
+              "labels": [
+                "bug"
+              ]
+            },
+            "matchScore": 1,
+            "overridden": false,
+            "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z."
+          },
+          "precedentKey": "SEED-PRIOR-1",
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": "SEED-PRIOR-1",
+            "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "billing",
+              "labels": [
+                "bug"
+              ]
+            },
+            "rubricCall": {
+              "category": "bug",
+              "priority": "high"
+            },
+            "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "medium",
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": "SEED-PRIOR-1",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "billing",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "quote": "On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.",
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "decidedAt": "2026-12-11T09:02:16.606Z",
+        "applyStatus": "applied",
+        "appliedAt": "2026-12-11T09:02:19.314Z",
+        "deltaSummary": "labels added bug; priority set to High",
+        "override": null,
+        "heldReason": null
+      },
+      "drift": {
+        "held": false,
+        "fields": [],
+        "approvedCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "liveCall": {
+          "category": "bug",
+          "priority": "high"
+        }
+      },
+      "plan": {
+        "issueKey": "TIDYDEMO-41",
+        "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+        "alreadyApplied": false,
+        "writes": [
+          {
+            "type": "labels",
+            "add": [
+              "bug"
+            ],
+            "merged": [
+              "tidyliverun",
+              "bug"
+            ]
+          },
+          {
+            "type": "priority",
+            "set": "high",
+            "jiraName": "High"
+          },
+          {
+            "type": "comment",
+            "text": "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206",
+            "marker": "tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+          }
+        ],
+        "addLabels": [
+          "bug"
+        ],
+        "mergedLabels": [
+          "tidyliverun",
+          "bug"
+        ],
+        "setPriority": "high",
+        "setPriorityName": "High",
+        "setComponent": null,
+        "mergedComponents": [],
+        "skippedComponent": "billing",
+        "notes": [
+          "Component billing does not exist on this project, so it was skipped and nothing else was blocked."
+        ],
+        "isEmpty": false,
+        "summary": "labels added bug; priority set to High",
+        "comment": "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206",
+        "deltaSummary": "labels added bug; priority set to High"
+      },
+      "writes": [
+        {
+          "at": "2026-12-11T09:02:17.165Z",
+          "method": "PUT",
+          "path": "/rest/api/3/issue/TIDYDEMO-41",
+          "fields": {
+            "labels": [
+              "tidyliverun",
+              "bug"
+            ],
+            "priority": {
+              "name": "High"
+            }
+          },
+          "status": 204
+        },
+        {
+          "at": "2026-12-11T09:02:18.152Z",
+          "method": "POST",
+          "path": "/rest/api/3/issue/TIDYDEMO-41/comment",
+          "commentId": "10000",
+          "receiptMarker": "tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206",
+          "status": 201
+        }
+      ],
+      "before": {
+        "at": "2026-12-11T09:02:16.606Z",
+        "key": "TIDYDEMO-41",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+        "summary": "Live run payment crash error on checkout billing page",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      },
+      "after": {
+        "at": "2026-12-11T09:02:19.918Z",
+        "key": "TIDYDEMO-41",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+        "summary": "Live run payment crash error on checkout billing page",
+        "status": "Backlog",
+        "labels": [
+          "bug",
+          "tidyliverun"
+        ],
+        "priority": "High",
+        "components": [],
+        "commentCount": 1,
+        "commentTotal": 1,
+        "comments": [
+          "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+        ]
+      },
+      "receiptComment": "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+    },
+    "secondApply": {
+      "at": "2026-12-11T09:02:21.514Z",
+      "issueKey": "TIDYDEMO-41",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+      "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+      "drift": {
+        "held": false,
+        "fields": [],
+        "approvedCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "liveCall": {
+          "category": "bug",
+          "priority": "high"
+        }
+      },
+      "plan": {
+        "issueKey": "TIDYDEMO-41",
+        "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+        "alreadyApplied": true,
+        "writes": [],
+        "addLabels": [],
+        "mergedLabels": [
+          "bug",
+          "tidyliverun"
+        ],
+        "setPriority": null,
+        "setPriorityName": null,
+        "setComponent": null,
+        "mergedComponents": [],
+        "skippedComponent": null,
+        "notes": [
+          "This proposal was already applied, so nothing was written again."
+        ],
+        "comment": null,
+        "deltaSummary": "",
+        "isEmpty": true
+      },
+      "writes": [],
+      "before": {
+        "at": "2026-12-11T09:02:20.393Z",
+        "key": "TIDYDEMO-41",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+        "summary": "Live run payment crash error on checkout billing page",
+        "status": "Backlog",
+        "labels": [
+          "bug",
+          "tidyliverun"
+        ],
+        "priority": "High",
+        "components": [],
+        "commentCount": 1,
+        "commentTotal": 1,
+        "comments": [
+          "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+        ]
+      },
+      "after": {
+        "at": "2026-12-11T09:02:21.514Z",
+        "key": "TIDYDEMO-41",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-41",
+        "summary": "Live run payment crash error on checkout billing page",
+        "status": "Backlog",
+        "labels": [
+          "bug",
+          "tidyliverun"
+        ],
+        "priority": "High",
+        "components": [],
+        "commentCount": 1,
+        "commentTotal": 1,
+        "comments": [
+          "Tidy triage approved by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-41 reads as a high priority bug for billing. It matches the earlier decision on SEED-PRIOR-1, so the same call is proposed. Applied: labels added bug; priority set to High. Next step: Reproduce against the latest release and confirm the regression. tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+        ]
+      }
+    },
+    "override": {
+      "at": "2026-12-11T09:02:24.565Z",
+      "issueKey": "TIDYDEMO-42",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-42",
+      "classification": {
+        "issueKey": "TIDYDEMO-42",
+        "issueSummary": "Live run export button alignment cosmetic issue in reporting",
+        "issueDescription": "The export button on the reporting dashboard sits a few pixels low. It looks cosmetic and minor, and the weekly report still downloads for the whole team. Noticed on Chrome version 4.2 while preparing the Monday summary. Tidy live run evidence issue.",
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "suggestedLabels": [
+          "good-first-issue"
+        ],
+        "confidence": 0.4,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "No strong category signal appears in the report, so the rubric holds it as other.",
+          "The words \"cosmetic\", \"minor\", \"alignment\" set the rubric priority to low.",
+          "The component reads as reporting from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "rubricCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Route to the component owner for a first look",
+        "summary": "TIDYDEMO-42 reads as a low priority other for reporting."
+      },
+      "proposalBeforeDecision": {
+        "id": "proposal:TIDYDEMO-42:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-42",
+        "status": "pending",
+        "decision": null,
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:21.514Z",
+        "proposedCall": {
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "labels": [
+            "good-first-issue"
+          ]
+        },
+        "finalCall": null,
+        "changes": {
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "labels": [
+            "good-first-issue"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-42",
+          "issueSummary": "Live run export button alignment cosmetic issue in reporting",
+          "issueDescription": "The export button on the reporting dashboard sits a few pixels low. It looks cosmetic and minor, and the weekly report still downloads for the whole team. Noticed on Chrome version 4.2 while preparing the Monday summary. Tidy live run evidence issue.",
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "suggestedLabels": [
+            "good-first-issue"
+          ],
+          "confidence": 0.4,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "No strong category signal appears in the report, so the rubric holds it as other.",
+            "The words \"cosmetic\", \"minor\", \"alignment\" set the rubric priority to low.",
+            "The component reads as reporting from the issue fields and text."
+          ],
+          "precedent": null,
+          "precedentKey": null,
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": null,
+            "owner": null,
+            "quote": null,
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "high",
+          "rubricCall": {
+            "category": "other",
+            "priority": "low"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Route to the component owner for a first look",
+          "summary": "TIDYDEMO-42 reads as a low priority other for reporting."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": null,
+        "decidedAt": null,
+        "applyStatus": "not applied",
+        "appliedAt": null,
+        "deltaSummary": null
+      },
+      "decidedProposal": {
+        "id": "proposal:TIDYDEMO-42:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-42",
+        "status": "approved",
+        "decision": "override",
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:21.514Z",
+        "proposedCall": {
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "labels": [
+            "good-first-issue"
+          ]
+        },
+        "finalCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "labels": [
+            "bug"
+          ]
+        },
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-42",
+          "issueSummary": "Live run export button alignment cosmetic issue in reporting",
+          "issueDescription": "The export button on the reporting dashboard sits a few pixels low. It looks cosmetic and minor, and the weekly report still downloads for the whole team. Noticed on Chrome version 4.2 while preparing the Monday summary. Tidy live run evidence issue.",
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "suggestedLabels": [
+            "good-first-issue"
+          ],
+          "confidence": 0.4,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "No strong category signal appears in the report, so the rubric holds it as other.",
+            "The words \"cosmetic\", \"minor\", \"alignment\" set the rubric priority to low.",
+            "The component reads as reporting from the issue fields and text."
+          ],
+          "precedent": null,
+          "precedentKey": null,
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": null,
+            "owner": null,
+            "quote": null,
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "high",
+          "rubricCall": {
+            "category": "other",
+            "priority": "low"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Route to the component owner for a first look",
+          "summary": "TIDYDEMO-42 reads as a low priority other for reporting."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "overridden": true,
+        "overrideFields": [
+          "category",
+          "priority",
+          "labels"
+        ],
+        "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "decidedAt": "2026-12-11T09:02:22.054Z",
+        "applyStatus": "applied",
+        "appliedAt": "2026-12-11T09:02:23.981Z",
+        "deltaSummary": "labels added bug; priority set to High",
+        "override": {
+          "category": "bug",
+          "priority": "high",
+          "labels": [
+            "bug"
+          ]
+        },
+        "heldReason": null
+      },
+      "drift": {
+        "held": false,
+        "fields": [],
+        "approvedCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "liveCall": {
+          "category": "other",
+          "priority": "low"
+        }
+      },
+      "plan": {
+        "issueKey": "TIDYDEMO-42",
+        "proposalId": "proposal:TIDYDEMO-42:liverun:20261211090206",
+        "alreadyApplied": false,
+        "writes": [
+          {
+            "type": "labels",
+            "add": [
+              "bug"
+            ],
+            "merged": [
+              "tidyliverun",
+              "bug"
+            ]
+          },
+          {
+            "type": "priority",
+            "set": "high",
+            "jiraName": "High"
+          },
+          {
+            "type": "comment",
+            "text": "Tidy triage approved with an override by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-42 reads as a low priority other for reporting. Applied: labels added bug; priority set to High. Next step: Route to the component owner for a first look. tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206",
+            "marker": "tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206"
+          }
+        ],
+        "addLabels": [
+          "bug"
+        ],
+        "mergedLabels": [
+          "tidyliverun",
+          "bug"
+        ],
+        "setPriority": "high",
+        "setPriorityName": "High",
+        "setComponent": null,
+        "mergedComponents": [],
+        "skippedComponent": "reporting",
+        "notes": [
+          "Component reporting does not exist on this project, so it was skipped and nothing else was blocked."
+        ],
+        "isEmpty": false,
+        "summary": "labels added bug; priority set to High",
+        "comment": "Tidy triage approved with an override by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-42 reads as a low priority other for reporting. Applied: labels added bug; priority set to High. Next step: Route to the component owner for a first look. tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206",
+        "deltaSummary": "labels added bug; priority set to High"
+      },
+      "writes": [
+        {
+          "at": "2026-12-11T09:02:22.608Z",
+          "method": "PUT",
+          "path": "/rest/api/3/issue/TIDYDEMO-42",
+          "fields": {
+            "labels": [
+              "tidyliverun",
+              "bug"
+            ],
+            "priority": {
+              "name": "High"
+            }
+          },
+          "status": 204
+        },
+        {
+          "at": "2026-12-11T09:02:23.313Z",
+          "method": "POST",
+          "path": "/rest/api/3/issue/TIDYDEMO-42/comment",
+          "commentId": "10001",
+          "receiptMarker": "tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206",
+          "status": 201
+        }
+      ],
+      "before": {
+        "at": "2026-12-11T09:02:22.054Z",
+        "key": "TIDYDEMO-42",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-42",
+        "summary": "Live run export button alignment cosmetic issue in reporting",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      },
+      "after": {
+        "at": "2026-12-11T09:02:24.564Z",
+        "key": "TIDYDEMO-42",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-42",
+        "summary": "Live run export button alignment cosmetic issue in reporting",
+        "status": "Backlog",
+        "labels": [
+          "bug",
+          "tidyliverun"
+        ],
+        "priority": "High",
+        "components": [],
+        "commentCount": 1,
+        "commentTotal": 1,
+        "comments": [
+          "Tidy triage approved with an override by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-42 reads as a low priority other for reporting. Applied: labels added bug; priority set to High. Next step: Route to the component owner for a first look. tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206"
+        ]
+      },
+      "receiptComment": "Tidy triage approved with an override by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-42 reads as a low priority other for reporting. Applied: labels added bug; priority set to High. Next step: Route to the component owner for a first look. tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206"
+    },
+    "followUp": {
+      "at": "2026-12-11T09:02:25.911Z",
+      "issueKey": "TIDYDEMO-43",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-43",
+      "classificationBeforeOverrideDecision": {
+        "issueKey": "TIDYDEMO-43",
+        "issueSummary": "Live run reporting export control looks misaligned and minor",
+        "issueDescription": "On the reporting dashboard the export control appears offset by a few pixels. It seems cosmetic, the weekly report downloads fine, and the team noticed it during the Monday summary in Chrome. Tidy live run evidence issue.",
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "suggestedLabels": [
+          "good-first-issue"
+        ],
+        "confidence": 0.4,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "No strong category signal appears in the report, so the rubric holds it as other.",
+          "The words \"cosmetic\", \"minor\" set the rubric priority to low.",
+          "The component reads as reporting from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "high",
+        "rubricCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Route to the component owner for a first look",
+        "summary": "TIDYDEMO-43 reads as a low priority other for reporting."
+      },
+      "classificationAfterOverrideDecision": {
+        "issueKey": "TIDYDEMO-43",
+        "issueSummary": "Live run reporting export control looks misaligned and minor",
+        "issueDescription": "On the reporting dashboard the export control appears offset by a few pixels. It seems cosmetic, the weekly report downloads fine, and the team noticed it during the Monday summary in Chrome. Tidy live run evidence issue.",
+        "category": "bug",
+        "priority": "high",
+        "component": "reporting",
+        "suggestedLabels": [
+          "bug"
+        ],
+        "confidence": 0.92,
+        "completeness": 0.667,
+        "missingInfo": [
+          "steps to reproduce the problem",
+          "what was expected and what happened instead"
+        ],
+        "reasons": [
+          "No strong category signal appears in the report, so the rubric holds it as other.",
+          "The words \"cosmetic\", \"minor\" set the rubric priority to low.",
+          "It matches an earlier decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The same call is proposed.",
+          "The rubric reads this as a low priority other, which conflicts with the recorded decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The recorded call is proposed, and the approver should confirm it still stands.",
+          "The report is missing steps to reproduce the problem, what was expected and what happened instead.",
+          "The component reads as reporting from the issue fields and text."
+        ],
+        "precedent": {
+          "issueKey": "TIDYDEMO-42",
+          "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "decidedAt": "2026-12-11T09:02:22.054Z",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "reporting",
+            "labels": [
+              "bug"
+            ]
+          },
+          "matchScore": 0.731,
+          "overridden": true,
+          "quote": "On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z."
+        },
+        "precedentKey": "TIDYDEMO-42",
+        "contradiction": {
+          "flagged": true,
+          "fields": [
+            "category",
+            "priority"
+          ],
+          "precedentKey": "TIDYDEMO-42",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "reporting",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "other",
+            "priority": "low"
+          },
+          "quote": "On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z.",
+          "message": "The rubric reads this as a low priority other, which conflicts with the recorded decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The recorded call is proposed, and the approver should confirm it still stands."
+        },
+        "duplicate": null,
+        "risk": "high",
+        "rubricCall": {
+          "category": "other",
+          "priority": "low"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Reproduce against the latest release and confirm the regression",
+        "summary": "TIDYDEMO-43 reads as a high priority bug for reporting. It matches the earlier decision on TIDYDEMO-42, so the same call is proposed."
+      },
+      "pendingProposal": {
+        "id": "proposal:TIDYDEMO-43:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-43",
+        "status": "pending",
+        "decision": null,
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:25.437Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": null,
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-43",
+          "issueSummary": "Live run reporting export control looks misaligned and minor",
+          "issueDescription": "On the reporting dashboard the export control appears offset by a few pixels. It seems cosmetic, the weekly report downloads fine, and the team noticed it during the Monday summary in Chrome. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.92,
+          "completeness": 0.667,
+          "missingInfo": [
+            "steps to reproduce the problem",
+            "what was expected and what happened instead"
+          ],
+          "reasons": [
+            "No strong category signal appears in the report, so the rubric holds it as other.",
+            "The words \"cosmetic\", \"minor\" set the rubric priority to low.",
+            "It matches an earlier decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The same call is proposed.",
+            "The rubric reads this as a low priority other, which conflicts with the recorded decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The recorded call is proposed, and the approver should confirm it still stands.",
+            "The report is missing steps to reproduce the problem, what was expected and what happened instead.",
+            "The component reads as reporting from the issue fields and text."
+          ],
+          "precedent": {
+            "issueKey": "TIDYDEMO-42",
+            "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "decidedAt": "2026-12-11T09:02:22.054Z",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "reporting",
+              "labels": [
+                "bug"
+              ]
+            },
+            "matchScore": 0.731,
+            "overridden": true,
+            "quote": "On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z."
+          },
+          "precedentKey": "TIDYDEMO-42",
+          "contradiction": {
+            "flagged": true,
+            "fields": [
+              "category",
+              "priority"
+            ],
+            "precedentKey": "TIDYDEMO-42",
+            "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+            "recordedCall": {
+              "category": "bug",
+              "priority": "high",
+              "component": "reporting",
+              "labels": [
+                "bug"
+              ]
+            },
+            "rubricCall": {
+              "category": "other",
+              "priority": "low"
+            },
+            "quote": "On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z.",
+            "message": "The rubric reads this as a low priority other, which conflicts with the recorded decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The recorded call is proposed, and the approver should confirm it still stands."
+          },
+          "duplicate": null,
+          "risk": "high",
+          "rubricCall": {
+            "category": "other",
+            "priority": "low"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-43 reads as a high priority bug for reporting. It matches the earlier decision on TIDYDEMO-42, so the same call is proposed."
+        },
+        "contradiction": {
+          "flagged": true,
+          "fields": [
+            "category",
+            "priority"
+          ],
+          "precedentKey": "TIDYDEMO-42",
+          "owner": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+          "recordedCall": {
+            "category": "bug",
+            "priority": "high",
+            "component": "reporting",
+            "labels": [
+              "bug"
+            ]
+          },
+          "rubricCall": {
+            "category": "other",
+            "priority": "low"
+          },
+          "quote": "On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z.",
+          "message": "The rubric reads this as a low priority other, which conflicts with the recorded decision. On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z. The recorded call is proposed, and the approver should confirm it still stands."
+        },
+        "duplicate": null,
+        "risk": "high",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": null,
+        "decidedAt": null,
+        "applyStatus": "not applied",
+        "appliedAt": null,
+        "deltaSummary": null
+      },
+      "note": "Classified and left pending. Nothing was written to this issue.",
+      "before": {
+        "at": "2026-12-11T09:02:25.010Z",
+        "key": "TIDYDEMO-43",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-43",
+        "summary": "Live run reporting export control looks misaligned and minor",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      },
+      "after": {
+        "at": "2026-12-11T09:02:25.911Z",
+        "key": "TIDYDEMO-43",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-43",
+        "summary": "Live run reporting export control looks misaligned and minor",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      }
+    },
+    "freeze": {
+      "at": "2026-12-11T09:02:27.455Z",
+      "issueKey": "TIDYDEMO-44",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-44",
+      "classification": {
+        "issueKey": "TIDYDEMO-44",
+        "issueSummary": "Live run search error fails for invoice numbers with leading zeros",
+        "issueDescription": "Steps to reproduce: open search, type an invoice number with leading zeros, and click search. An error happens instead of results. Expected the matching invoice to appear. Firefox browser version 4.2. Every team member using search is blocked. Tidy live run evidence issue.",
+        "category": "bug",
+        "priority": "high",
+        "component": "search",
+        "suggestedLabels": [
+          "bug"
+        ],
+        "confidence": 0.8,
+        "completeness": 1,
+        "missingInfo": [],
+        "reasons": [
+          "The report mentions \"error\", \"fails\", which the rubric reads as a bug.",
+          "The words \"blocked\" set the rubric priority to high.",
+          "The component reads as search from the issue fields and text."
+        ],
+        "precedent": null,
+        "precedentKey": null,
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "rubricCall": {
+          "category": "bug",
+          "priority": "high"
+        },
+        "precedentEnabled": true,
+        "nextAction": "Reproduce against the latest release and confirm the regression",
+        "summary": "TIDYDEMO-44 reads as a high priority bug for search."
+      },
+      "proposal": {
+        "id": "proposal:TIDYDEMO-44:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-44",
+        "status": "pending",
+        "decision": null,
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:25.911Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": null,
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-44",
+          "issueSummary": "Live run search error fails for invoice numbers with leading zeros",
+          "issueDescription": "Steps to reproduce: open search, type an invoice number with leading zeros, and click search. An error happens instead of results. Expected the matching invoice to appear. Firefox browser version 4.2. Every team member using search is blocked. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.8,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "The report mentions \"error\", \"fails\", which the rubric reads as a bug.",
+            "The words \"blocked\" set the rubric priority to high.",
+            "The component reads as search from the issue fields and text."
+          ],
+          "precedent": null,
+          "precedentKey": null,
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": null,
+            "owner": null,
+            "quote": null,
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "medium",
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-44 reads as a high priority bug for search."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": null,
+        "decidedAt": null,
+        "applyStatus": "not applied",
+        "appliedAt": null,
+        "deltaSummary": null
+      },
+      "frozenSettings": {
+        "frozen": true,
+        "frozenBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "frozenAt": "2026-12-11T09:02:26.498Z",
+        "reason": "Live run freeze test"
+      },
+      "decideAttempt": {
+        "decision": "approved",
+        "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "error": {
+          "name": "TidyFrozenError",
+          "code": "TIDY_FROZEN",
+          "message": "Tidy writes are frozen by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090, so no change was written to Jira. Reason given: Live run freeze test"
+        }
+      },
+      "approvedInCoreAfterUnfreeze": {
+        "id": "proposal:TIDYDEMO-44:liverun:20261211090206",
+        "issueKey": "TIDYDEMO-44",
+        "status": "approved",
+        "decision": "approved",
+        "requestedBy": "rovo",
+        "requestedAt": "2026-12-11T09:02:25.911Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-44",
+          "issueSummary": "Live run search error fails for invoice numbers with leading zeros",
+          "issueDescription": "Steps to reproduce: open search, type an invoice number with leading zeros, and click search. An error happens instead of results. Expected the matching invoice to appear. Firefox browser version 4.2. Every team member using search is blocked. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.8,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "The report mentions \"error\", \"fails\", which the rubric reads as a bug.",
+            "The words \"blocked\" set the rubric priority to high.",
+            "The component reads as search from the issue fields and text."
+          ],
+          "precedent": null,
+          "precedentKey": null,
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": null,
+            "owner": null,
+            "quote": null,
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "medium",
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-44 reads as a high priority bug for search."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "decidedAt": "2026-12-11T09:02:26.498Z",
+        "applyStatus": "awaiting apply",
+        "appliedAt": null,
+        "deltaSummary": null,
+        "override": null
+      },
+      "refrozenSettings": {
+        "frozen": true,
+        "frozenBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "frozenAt": "2026-12-11T09:02:26.498Z",
+        "reason": "Live run freeze test, apply attempt"
+      },
+      "applyAttempt": {
+        "error": {
+          "name": "TidyFrozenError",
+          "code": "TIDY_FROZEN",
+          "message": "Tidy writes are frozen by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090, so no change was written to Jira. Reason given: Live run freeze test, apply attempt"
+        },
+        "note": "planApply threw before any write was executed, so the executor never ran."
+      },
+      "finalSettings": {
+        "frozen": false,
+        "frozenBy": null,
+        "frozenAt": null,
+        "reason": null,
+        "unfrozenBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "unfrozenAt": "2026-12-11T09:02:26.973Z"
+      },
+      "before": {
+        "at": "2026-12-11T09:02:26.498Z",
+        "key": "TIDYDEMO-44",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-44",
+        "summary": "Live run search error fails for invoice numbers with leading zeros",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      },
+      "after": {
+        "at": "2026-12-11T09:02:27.455Z",
+        "key": "TIDYDEMO-44",
+        "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-44",
+        "summary": "Live run search error fails for invoice numbers with leading zeros",
+        "status": "Backlog",
+        "labels": [
+          "tidyliverun"
+        ],
+        "priority": "Medium",
+        "components": [],
+        "commentCount": 0,
+        "commentTotal": 0,
+        "comments": []
+      },
+      "note": "The approved proposal was left unapplied and exists only in this evidence. It was never stored by the deployed app."
+    },
+    "selfApproval": {
+      "at": "2026-12-11T09:02:27.455Z",
+      "issueKey": "TIDYDEMO-44",
+      "url": "https://tidydev.atlassian.net/browse/TIDYDEMO-44",
+      "proposal": {
+        "id": "proposal:TIDYDEMO-44:liverun-self:20261211090206",
+        "issueKey": "TIDYDEMO-44",
+        "status": "pending",
+        "decision": null,
+        "requestedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+        "requestedAt": "2026-12-11T09:02:27.455Z",
+        "proposedCall": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "finalCall": null,
+        "changes": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "labels": [
+            "bug"
+          ]
+        },
+        "classification": {
+          "issueKey": "TIDYDEMO-44",
+          "issueSummary": "Live run search error fails for invoice numbers with leading zeros",
+          "issueDescription": "Steps to reproduce: open search, type an invoice number with leading zeros, and click search. An error happens instead of results. Expected the matching invoice to appear. Firefox browser version 4.2. Every team member using search is blocked. Tidy live run evidence issue.",
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "suggestedLabels": [
+            "bug"
+          ],
+          "confidence": 0.8,
+          "completeness": 1,
+          "missingInfo": [],
+          "reasons": [
+            "The report mentions \"error\", \"fails\", which the rubric reads as a bug.",
+            "The words \"blocked\" set the rubric priority to high.",
+            "The component reads as search from the issue fields and text."
+          ],
+          "precedent": null,
+          "precedentKey": null,
+          "contradiction": {
+            "flagged": false,
+            "fields": [],
+            "precedentKey": null,
+            "owner": null,
+            "quote": null,
+            "message": null
+          },
+          "duplicate": null,
+          "risk": "medium",
+          "rubricCall": {
+            "category": "bug",
+            "priority": "high"
+          },
+          "precedentEnabled": true,
+          "nextAction": "Reproduce against the latest release and confirm the regression",
+          "summary": "TIDYDEMO-44 reads as a high priority bug for search."
+        },
+        "contradiction": {
+          "flagged": false,
+          "fields": [],
+          "precedentKey": null,
+          "owner": null,
+          "quote": null,
+          "message": null
+        },
+        "duplicate": null,
+        "risk": "medium",
+        "overridden": false,
+        "overrideFields": [],
+        "decidedBy": null,
+        "decidedAt": null,
+        "applyStatus": "not applied",
+        "appliedAt": null,
+        "deltaSummary": null
+      },
+      "attemptedDecidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "error": {
+        "name": "Error",
+        "code": null,
+        "message": "Self approval is blocked. The requester cannot approve their own proposal"
+      },
+      "note": "Core level only. A second account is still needed to prove the same block in the interface, where the requester and approver are both signed in humans."
+    }
+  },
+  "decisionLog": [
+    {
+      "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+      "issueKey": "TIDYDEMO-41",
+      "decision": "approved",
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:16.606Z",
+      "loggedAt": "2026-12-11T09:02:19.316Z",
+      "overridden": false,
+      "overrideFields": [],
+      "proposedCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "finalCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "contradictionFlagged": false,
+      "duplicateOf": null,
+      "risk": "medium",
+      "applyStatus": "applied",
+      "appliedDeltaSummary": "labels added bug; priority set to High",
+      "alreadyApplied": false,
+      "heldReason": null,
+      "notes": [
+        "Component billing does not exist on this project, so it was skipped and nothing else was blocked."
+      ]
+    },
+    {
+      "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+      "issueKey": "TIDYDEMO-41",
+      "decision": "approved",
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:16.606Z",
+      "loggedAt": "2026-12-11T09:02:21.010Z",
+      "overridden": false,
+      "overrideFields": [],
+      "proposedCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "finalCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "contradictionFlagged": false,
+      "duplicateOf": null,
+      "risk": "medium",
+      "applyStatus": "already applied",
+      "appliedDeltaSummary": "",
+      "alreadyApplied": true,
+      "heldReason": null,
+      "notes": [
+        "This proposal was already applied, so nothing was written again."
+      ]
+    },
+    {
+      "proposalId": "proposal:TIDYDEMO-42:liverun:20261211090206",
+      "issueKey": "TIDYDEMO-42",
+      "decision": "override",
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:22.054Z",
+      "loggedAt": "2026-12-11T09:02:23.981Z",
+      "overridden": true,
+      "overrideFields": [
+        "category",
+        "priority",
+        "labels"
+      ],
+      "proposedCall": {
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "labels": [
+          "good-first-issue"
+        ]
+      },
+      "finalCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "reporting",
+        "labels": [
+          "bug"
+        ]
+      },
+      "contradictionFlagged": false,
+      "duplicateOf": null,
+      "risk": "high",
+      "applyStatus": "applied",
+      "appliedDeltaSummary": "labels added bug; priority set to High",
+      "alreadyApplied": false,
+      "heldReason": null,
+      "notes": [
+        "Component reporting does not exist on this project, so it was skipped and nothing else was blocked."
+      ]
+    }
+  ],
+  "agreementStats": {
+    "total": 3,
+    "approved": 2,
+    "overridden": 1,
+    "rejected": 0,
+    "approvals": 3,
+    "agreementRate": 0.667,
+    "overrideRate": 0.333,
+    "rejectionRate": 0
+  },
+  "checks": [
+    {
+      "at": "2026-12-11T09:02:07.680Z",
+      "name": "auth check via myself",
+      "passed": true,
+      "detail": "displayName chinedu Izuchukwu Godson"
+    },
+    {
+      "at": "2026-12-11T09:02:16.076Z",
+      "name": "scan fetched four dedicated issues",
+      "passed": true,
+      "detail": "fetchedCount 4"
+    },
+    {
+      "at": "2026-12-11T09:02:16.077Z",
+      "name": "scan found all four as new work",
+      "passed": true,
+      "detail": "[\"TIDYDEMO-41\",\"TIDYDEMO-42\",\"TIDYDEMO-43\",\"TIDYDEMO-44\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:16.077Z",
+      "name": "approve classification is a high priority billing bug",
+      "passed": true,
+      "detail": "bug/high/billing"
+    },
+    {
+      "at": "2026-12-11T09:02:16.077Z",
+      "name": "approve classification cites the seeded precedent",
+      "passed": true,
+      "detail": "{\"issueKey\":\"SEED-PRIOR-1\",\"decidedBy\":\"712020:13ed41e1-f85a-4a8b-8a11-4851ef812090\",\"decidedAt\":\"2026-12-11T09:02:06.746Z\",\"recordedCall\":{\"category\":\"bug\",\"priority\":\"high\",\"component\":\"billing\",\"labels\":[\"bug\"]},\"matchScore\":1,\"overridden\":false,\"quote\":\"On SEED-PRIOR-1, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for billing on 2026-12-11T09:02:06.746Z.\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:16.606Z",
+      "name": "approve decision recorded for named approver",
+      "passed": true,
+      "detail": "status approved, decision approved"
+    },
+    {
+      "at": "2026-12-11T09:02:19.316Z",
+      "name": "approve executor drift check held nothing",
+      "passed": true,
+      "detail": "not held"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve plan was not already applied",
+      "passed": true,
+      "detail": "alreadyApplied=false"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve writes executed",
+      "passed": true,
+      "detail": "[\"PUT 204\",\"POST 201\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve labels landed",
+      "passed": true,
+      "detail": "after labels [\"bug\",\"tidyliverun\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve priority landed",
+      "passed": true,
+      "detail": "after priority High, expected High"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve component skipped with note",
+      "passed": true,
+      "detail": "Component billing does not exist on this project, so it was skipped and nothing else was blocked."
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve receipt comment landed",
+      "passed": true,
+      "detail": "marker tidy:receipt:proposal:TIDYDEMO-41:liverun:20261211090206"
+    },
+    {
+      "at": "2026-12-11T09:02:19.918Z",
+      "name": "approve comment count grew by one",
+      "passed": true,
+      "detail": "before 0, after 1"
+    },
+    {
+      "at": "2026-12-11T09:02:21.514Z",
+      "name": "second apply plan is already applied and empty",
+      "passed": true,
+      "detail": "[\"This proposal was already applied, so nothing was written again.\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:21.514Z",
+      "name": "second apply executed no writes",
+      "passed": true,
+      "detail": "writes 0"
+    },
+    {
+      "at": "2026-12-11T09:02:21.514Z",
+      "name": "second apply left issue unchanged",
+      "passed": true,
+      "detail": "comments before 1, after 1"
+    },
+    {
+      "at": "2026-12-11T09:02:21.514Z",
+      "name": "override proposal starts as a low priority other call",
+      "passed": true,
+      "detail": "other/low/reporting"
+    },
+    {
+      "at": "2026-12-11T09:02:22.054Z",
+      "name": "override decision differs from proposal",
+      "passed": true,
+      "detail": "overrideFields [\"category\",\"priority\",\"labels\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:23.981Z",
+      "name": "override executor drift check held nothing",
+      "passed": true,
+      "detail": "not held"
+    },
+    {
+      "at": "2026-12-11T09:02:24.564Z",
+      "name": "override plan was not already applied",
+      "passed": true,
+      "detail": "alreadyApplied=false"
+    },
+    {
+      "at": "2026-12-11T09:02:24.564Z",
+      "name": "override writes executed",
+      "passed": true,
+      "detail": "[\"PUT 204\",\"POST 201\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:24.564Z",
+      "name": "override labels landed",
+      "passed": true,
+      "detail": "after labels [\"bug\",\"tidyliverun\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:24.565Z",
+      "name": "override priority landed",
+      "passed": true,
+      "detail": "after priority High, expected High"
+    },
+    {
+      "at": "2026-12-11T09:02:24.565Z",
+      "name": "override component skipped with note",
+      "passed": true,
+      "detail": "Component reporting does not exist on this project, so it was skipped and nothing else was blocked."
+    },
+    {
+      "at": "2026-12-11T09:02:24.565Z",
+      "name": "override receipt comment landed",
+      "passed": true,
+      "detail": "marker tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206"
+    },
+    {
+      "at": "2026-12-11T09:02:24.565Z",
+      "name": "override comment count grew by one",
+      "passed": true,
+      "detail": "before 0, after 1"
+    },
+    {
+      "at": "2026-12-11T09:02:24.565Z",
+      "name": "override receipt says approved with an override",
+      "passed": true,
+      "detail": "Tidy triage approved with an override by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090. TIDYDEMO-42 reads as a low priority other for reporting. Applied: labels added bug; priority set to High. Next step: Route to the component owner for a first look. tidy:receipt:proposal:TIDYDEMO-42:liverun:20261211090206"
+    },
+    {
+      "at": "2026-12-11T09:02:25.911Z",
+      "name": "follow up precedent points at the overridden decision",
+      "passed": true,
+      "detail": "{\"issueKey\":\"TIDYDEMO-42\",\"decidedBy\":\"712020:13ed41e1-f85a-4a8b-8a11-4851ef812090\",\"decidedAt\":\"2026-12-11T09:02:22.054Z\",\"recordedCall\":{\"category\":\"bug\",\"priority\":\"high\",\"component\":\"reporting\",\"labels\":[\"bug\"]},\"matchScore\":0.731,\"overridden\":true,\"quote\":\"On TIDYDEMO-42, 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090 recorded a high priority bug call for reporting on 2026-12-11T09:02:22.054Z.\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:25.911Z",
+      "name": "follow up proposed call follows the override",
+      "passed": true,
+      "detail": "bug/high/reporting [\"bug\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:25.911Z",
+      "name": "follow up rubric alone still reads other and low, contradiction flagged",
+      "passed": true,
+      "detail": "[\"category\",\"priority\"]"
+    },
+    {
+      "at": "2026-12-11T09:02:25.911Z",
+      "name": "follow up classification wrote nothing to Jira",
+      "passed": true,
+      "detail": "comments before 0, after 0"
+    },
+    {
+      "at": "2026-12-11T09:02:26.498Z",
+      "name": "freeze blocks decide with the named error",
+      "passed": true,
+      "detail": "{\"name\":\"TidyFrozenError\",\"code\":\"TIDY_FROZEN\",\"message\":\"Tidy writes are frozen by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090, so no change was written to Jira. Reason given: Live run freeze test\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:26.973Z",
+      "name": "freeze blocks apply planning with the named error",
+      "passed": true,
+      "detail": "{\"name\":\"TidyFrozenError\",\"code\":\"TIDY_FROZEN\",\"message\":\"Tidy writes are frozen by 712020:13ed41e1-f85a-4a8b-8a11-4851ef812090, so no change was written to Jira. Reason given: Live run freeze test, apply attempt\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:27.455Z",
+      "name": "freeze left the Jira issue unchanged",
+      "passed": true,
+      "detail": "labels [\"tidyliverun\"], priority Medium, comments 0"
+    },
+    {
+      "at": "2026-12-11T09:02:27.455Z",
+      "name": "freeze switch is off again at the end",
+      "passed": true,
+      "detail": "{\"frozen\":false,\"frozenBy\":null,\"frozenAt\":null,\"reason\":null,\"unfrozenBy\":\"712020:13ed41e1-f85a-4a8b-8a11-4851ef812090\",\"unfrozenAt\":\"2026-12-11T09:02:26.973Z\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:27.455Z",
+      "name": "self approval is blocked in core",
+      "passed": true,
+      "detail": "{\"name\":\"Error\",\"code\":null,\"message\":\"Self approval is blocked. The requester cannot approve their own proposal\"}"
+    },
+    {
+      "at": "2026-12-11T09:02:27.455Z",
+      "name": "decision log recorded approve, second apply and override",
+      "passed": true,
+      "detail": "entries 3"
+    }
+  ],
+  "failures": [],
+  "limits": [
+    "Single Atlassian account. The approver is the authenticated account, and the requester is the rovo agent identity in core, so the named approver differs from the requester, but no second human account took part.",
+    "The deployed Forge function was not invoked. Core functions ran in this script and Jira writes went through the REST API directly, with the same field payloads and receipt comment shape as the adapter.",
+    "The interface click path is untested here. No approval inbox, issue panel or Rovo conversation was opened.",
+    "Decision memory, proposals, the decision log and the freeze setting were script local. Forge storage was not read or written, so the live app holds none of this run state.",
+    "The prior decided example that the approve step cites was seeded into script memory at the start of the run. It is a synthetic memory record, not a Jira issue and not a decision stored by the deployed app.",
+    "The scan ran over the four dedicated live run issues fetched from Jira, not over the whole project queue, so no proposal was created for the forty seeded experiment issues.",
+    "The follow up issue was classified and left as a pending proposal. Nothing was written to it, by design, so learning is shown at proposal level only.",
+    "The freeze step approved a proposal in core after unfreezing, purely so the apply block could be attempted, then left it unapplied. That proposal exists only in this evidence."
+  ],
+  "remainingSecondAccountItems": [
+    "Invite a second Atlassian account to tidydev and sign in as that account.",
+    "In the Tidy interface, scan the project so the deployed Forge function creates pending proposals in Forge storage, then approve one as the second account and read the issue back for labels, priority, component and receipt comment.",
+    "Prove self approval blocked in the interface: a proposal requested by the signed in account must refuse approval by that same account, with the named error shown.",
+    "Toggle the freeze switch in the interface, confirm it persists in Forge storage across accounts, and confirm an approval attempt while frozen writes nothing.",
+    "Run a Rovo conversation that proposes triage, confirm it states nothing was written, then approve that proposal as the second account.",
+    "Confirm the decision log and precedent citation in the interface reflect decisions made by both accounts."
+  ],
+  "memoryAtEnd": [
+    {
+      "issueKey": "SEED-PRIOR-1",
+      "proposalId": "proposal:SEED-PRIOR-1:seeded-in-script",
+      "title": "Payment crash on billing checkout",
+      "summary": "Payment crash on billing checkout",
+      "description": "Crash error blocked payment.",
+      "category": "bug",
+      "priority": "high",
+      "component": "billing",
+      "labels": [
+        "bug"
+      ],
+      "decision": "approved",
+      "status": "approved",
+      "overridden": false,
+      "overrideFields": [],
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:06.746Z",
+      "appliedAt": "2026-12-11T09:02:06.746Z",
+      "deltaSummary": "seeded in script memory for this run"
+    },
+    {
+      "issueKey": "TIDYDEMO-41",
+      "proposalId": "proposal:TIDYDEMO-41:liverun:20261211090206",
+      "title": "Live run payment crash error on checkout billing page",
+      "summary": "Live run payment crash error on checkout billing page",
+      "description": "Steps to reproduce: open the checkout page and click pay. A crash error happens instead of a confirmation. Expected the payment to complete. Chrome browser version 4.2. Every customer trying to pay is blocked. Tidy live run evidence issue.",
+      "category": "bug",
+      "priority": "high",
+      "component": "billing",
+      "labels": [
+        "bug"
+      ],
+      "proposedCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "finalCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "billing",
+        "labels": [
+          "bug"
+        ]
+      },
+      "decision": "approved",
+      "status": "approved",
+      "overridden": false,
+      "overrideFields": [],
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:16.606Z",
+      "appliedAt": "2026-12-11T09:02:19.314Z",
+      "deltaSummary": "labels added bug; priority set to High"
+    },
+    {
+      "issueKey": "TIDYDEMO-42",
+      "proposalId": "proposal:TIDYDEMO-42:liverun:20261211090206",
+      "title": "Live run export button alignment cosmetic issue in reporting",
+      "summary": "Live run export button alignment cosmetic issue in reporting",
+      "description": "The export button on the reporting dashboard sits a few pixels low. It looks cosmetic and minor, and the weekly report still downloads for the whole team. Noticed on Chrome version 4.2 while preparing the Monday summary. Tidy live run evidence issue.",
+      "category": "bug",
+      "priority": "high",
+      "component": "reporting",
+      "labels": [
+        "bug"
+      ],
+      "proposedCall": {
+        "category": "other",
+        "priority": "low",
+        "component": "reporting",
+        "labels": [
+          "good-first-issue"
+        ]
+      },
+      "finalCall": {
+        "category": "bug",
+        "priority": "high",
+        "component": "reporting",
+        "labels": [
+          "bug"
+        ]
+      },
+      "decision": "override",
+      "status": "approved",
+      "overridden": true,
+      "overrideFields": [
+        "category",
+        "priority",
+        "labels"
+      ],
+      "requestedBy": "rovo",
+      "decidedBy": "712020:13ed41e1-f85a-4a8b-8a11-4851ef812090",
+      "decidedAt": "2026-12-11T09:02:22.054Z",
+      "appliedAt": "2026-12-11T09:02:23.981Z",
+      "deltaSummary": "labels added bug; priority set to High"
+    }
+  ]
+}

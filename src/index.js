@@ -1,0 +1,616 @@
+// Forge entry points. Thin adapters over the pure core in src/core.
+// Reads run as the signed in user. Writes run only from an approved
+// proposal, after the freeze check, the self approval check, the executor
+// drift check and the idempotent delta planner have all had their say.
+// Deterministic code decides; the Rovo agent only proposes.
+
+import ResolverImport from "@forge/resolver";
+import api, { route } from "@forge/api";
+
+// The resolver package ships CommonJS. Unwrap its default export so the
+// class resolves the same under the Forge bundler and plain Node.
+const Resolver = ResolverImport.default ?? ResolverImport;
+import { kvs } from "@forge/kvs";
+import { classify, scan } from "./core/triage.js";
+import {
+  makeProposal,
+  decide,
+  toMemoryRecord,
+  makeDecisionLogEntry,
+  appendDecisionLog,
+  agreementStats,
+} from "./core/gate.js";
+import {
+  planApply,
+  previewWrites,
+  checkExecutorDrift,
+  normaliseSettings,
+  setFreeze as setFreezeCore,
+  assertNotFrozen,
+  mapPriority,
+} from "./core/apply.js";
+
+const MEMORY_KEY = "tidy:decision-memory";
+const PROPOSALS_KEY = "tidy:proposals";
+const LOG_KEY = "tidy:decision-log";
+const SETTINGS_KEY = "tidy:settings";
+
+async function loadMemory() {
+  return (await kvs.get(MEMORY_KEY)) ?? [];
+}
+async function loadProposals() {
+  return (await kvs.get(PROPOSALS_KEY)) ?? {};
+}
+async function loadLog() {
+  return (await kvs.get(LOG_KEY)) ?? [];
+}
+async function loadSettings() {
+  return normaliseSettings(await kvs.get(SETTINGS_KEY));
+}
+
+function flattenDescription(node) {
+  if (!node) return "";
+  if (typeof node === "string") return node;
+  const parts = [];
+  const walk = (n) => {
+    if (n?.type === "text") parts.push(n.text);
+    for (const child of n?.content ?? []) walk(child);
+  };
+  walk(node);
+  return parts.join(" ");
+}
+
+function normaliseIssue(issue) {
+  const fields = issue.fields ?? {};
+  return {
+    key: issue.key,
+    summary: fields.summary ?? "",
+    description: flattenDescription(fields.description),
+    labels: fields.labels ?? [],
+    priority: fields.priority?.name ?? null,
+    components: (fields.components ?? []).map((c) => c.name),
+    status: fields.status?.name ?? "",
+    created: fields.created ?? "",
+    reporter: fields.reporter?.accountId ?? null,
+    projectKey: fields.project?.key ?? String(issue.key ?? "").split("-")[0],
+    comments: (fields.comment?.comments ?? []).map((c) => flattenDescription(c.body)),
+  };
+}
+
+async function fetchIssues(projectKey) {
+  const jql = encodeURIComponent(
+    `project = ${projectKey} AND statusCategory != Done ORDER BY created DESC`,
+  );
+  const response = await api
+    .asUser()
+    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,description,labels,priority,components,status,created,reporter,project`);
+  if (!response.ok) throw new Error(`Jira search failed with ${response.status}`);
+  const body = await response.json();
+  return (body.issues ?? []).map(normaliseIssue);
+}
+
+async function fetchIssue(issueKey) {
+  const response = await api
+    .asUser()
+    .requestJira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,priority,components,status,created,reporter,project,comment`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Jira issue read failed with ${response.status}`);
+  return normaliseIssue(await response.json());
+}
+
+// Null means the component list could not be read. The planner then skips
+// the component write with a note rather than guessing it exists.
+async function fetchProjectComponents(projectKey) {
+  try {
+    const response = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/project/${projectKey}/components`);
+    if (!response.ok) return null;
+    const body = await response.json();
+    return (Array.isArray(body) ? body : []).map((c) => c.name);
+  } catch {
+    return null;
+  }
+}
+
+export function validProjectKey(payload) {
+  const projectKey = String(payload?.projectKey ?? "").trim().toUpperCase();
+  return /^[A-Z][A-Z0-9_]+$/.test(projectKey) ? projectKey : null;
+}
+
+export function validIssueKey(payload, context) {
+  const raw =
+    payload?.issueKey ??
+    context?.extension?.issue?.key ??
+    context?.extension?.issueKey ??
+    "";
+  const issueKey = String(raw).trim().toUpperCase();
+  return /^[A-Z][A-Z0-9_]+-\d+$/.test(issueKey) ? issueKey : null;
+}
+
+function pendingProposals(proposals) {
+  return Object.values(proposals).filter((p) => p.status === "pending");
+}
+
+function latestProposalFor(proposals, issueKey) {
+  const matches = Object.values(proposals).filter((p) => p.issueKey === issueKey);
+  matches.sort((a, b) => String(b.requestedAt ?? "").localeCompare(String(a.requestedAt ?? "")));
+  return matches[0] ?? null;
+}
+
+export async function scanQueue(payload) {
+  const projectKey = validProjectKey(payload);
+  if (!projectKey) {
+    return { error: "Give a valid Jira project key, for example APP." };
+  }
+  const [issues, memory, settings, proposals, log] = await Promise.all([
+    fetchIssues(projectKey),
+    loadMemory(),
+    loadSettings(),
+    loadProposals(),
+    loadLog(),
+  ]);
+  const result = scan(issues, memory, { precedent: payload?.precedent !== false });
+  // A scan proposes. Each fresh classification gets a stored pending
+  // proposal, reused on rescan, so the interface approve action always
+  // decides a real proposal and nothing is written before that decision.
+  const byKey = new Map(issues.map((i) => [i.key, i]));
+  let proposalsChanged = false;
+  let proposalsCreated = 0;
+  let proposalsReused = 0;
+  const enriched = result.proposals.map((classification) => {
+    let proposal = pendingProposals(proposals).find(
+      (p) => p.issueKey === classification.issueKey,
+    );
+    if (!proposal) {
+      proposal = makeProposal(classification, "rovo", {
+        at: new Date().toISOString(),
+      });
+      proposals[proposal.id] = proposal;
+      proposalsChanged = true;
+      proposalsCreated += 1;
+    } else {
+      proposalsReused += 1;
+    }
+    const issue = byKey.get(classification.issueKey) ?? {};
+    return {
+      ...classification,
+      proposalId: proposal.id,
+      summary: classification.issueSummary || issue.summary || "",
+      verdict: classification.summary,
+      owner: issue.reporter ?? null,
+      current: {
+        labels: issue.labels ?? [],
+        priority: issue.priority ?? null,
+        components: issue.components ?? [],
+        status: issue.status ?? "",
+      },
+    };
+  });
+  if (proposalsChanged) await kvs.set(PROPOSALS_KEY, proposals);
+  return {
+    ...result,
+    proposals: enriched,
+    projectKey,
+    settings,
+    writesToJira: false,
+    proposalsCreated,
+    proposalsReused,
+    note: settings.frozen
+      ? "Pending proposals are stored and nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
+      : "Pending proposals are stored and nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides each one in Tidy.",
+    stats: agreementStats(log.length ? log : memory),
+    pendingProposals: pendingProposals(proposals),
+  };
+}
+
+export async function explainIssue(payload) {
+  const issueKey = validIssueKey(payload);
+  if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
+  const [issue, memory] = await Promise.all([fetchIssue(issueKey), loadMemory()]);
+  if (!issue) return { error: `Issue ${issueKey} was not found.` };
+  let queue = [];
+  try {
+    queue = await fetchIssues(issue.projectKey);
+  } catch {
+    queue = [];
+  }
+  return {
+    ...classify(issue, memory, {
+      queue,
+      precedent: payload?.precedent !== false,
+    }),
+    readOnly: true,
+    writesToJira: false,
+  };
+}
+
+// Dry run and precedent check share the explain path. They read only, are
+// safe for other agents to call, and say so in their result so a caller
+// never mistakes a dry run for a stored proposal.
+export async function dryRunTriage(payload) {
+  const explanation = await explainIssue(payload);
+  if (explanation.error) return explanation;
+  return {
+    ...explanation,
+    dryRun: true,
+    proposalCreated: false,
+    note: "Dry run only. No proposal was created and nothing was written to Jira.",
+  };
+}
+
+export async function checkPrecedent(payload) {
+  // Precedent matching is the whole point of this action, so a caller
+  // cannot switch it off here. The control path lives on the dry run.
+  const explanation = await explainIssue({ ...payload, precedent: true });
+  if (explanation.error) return explanation;
+  return {
+    issueKey: explanation.issueKey,
+    precedent: explanation.precedent,
+    contradiction: explanation.contradiction,
+    duplicate: explanation.duplicate,
+    category: explanation.category,
+    priority: explanation.priority,
+    risk: explanation.risk,
+    reasons: explanation.reasons,
+    readOnly: true,
+    writesToJira: false,
+    proposalCreated: false,
+    note: explanation.precedent
+      ? "Read only. The cited precedent is the recorded call this issue would follow. No proposal was created."
+      : "Read only. No recorded decision matches this issue yet. No proposal was created.",
+  };
+}
+
+export async function proposeTriage(payload) {
+  const issueKey = validIssueKey(payload);
+  if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
+  const [issue, memory, proposals, settings] = await Promise.all([
+    fetchIssue(issueKey),
+    loadMemory(),
+    loadProposals(),
+    loadSettings(),
+  ]);
+  if (!issue) return { error: `Issue ${issueKey} was not found.` };
+
+  const existing = latestProposalFor(proposals, issueKey);
+  if (existing && existing.status === "pending") {
+    return {
+      proposalId: existing.id,
+      status: existing.status,
+      note: settings.frozen
+        ? "A pending proposal already exists for this issue. Nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
+        : "A pending proposal already exists for this issue. Nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides this in Tidy.",
+      classification: existing.classification,
+      proposal: existing,
+      settings,
+    };
+  }
+
+  let queue = [];
+  try {
+    queue = await fetchIssues(issue.projectKey);
+  } catch {
+    queue = [];
+  }
+  const classification = classify(issue, memory, { queue });
+  // The requester is always the agent. Accepting a caller supplied
+  // requester would let a caller name someone else and bend the self
+  // approval check, so the payload field is ignored on purpose.
+  const proposal = makeProposal(classification, "rovo", {
+    id: `proposal:${issueKey}:${Date.now()}`,
+    at: new Date().toISOString(),
+  });
+  proposals[proposal.id] = proposal;
+  await kvs.set(PROPOSALS_KEY, proposals);
+  return {
+    proposalId: proposal.id,
+    status: proposal.status,
+    note: settings.frozen
+      ? "Pending. Nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
+      : "Pending. Nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides this in Tidy.",
+    classification,
+    proposal,
+    settings,
+  };
+}
+
+export function normaliseLogLimit(limit) {
+  const value = Number(limit);
+  if (!Number.isFinite(value) || value <= 0) return 100;
+  return Math.min(Math.max(Math.floor(value), 1), 500);
+}
+
+export async function readTriageLog(payload) {
+  const log = await loadLog();
+  const limit = normaliseLogLimit(payload?.limit);
+  return {
+    entries: log.slice(-limit).reverse(),
+    total: log.length,
+    limit,
+    stats: agreementStats(log),
+    readOnly: true,
+    writesToJira: false,
+  };
+}
+
+async function executePlan(plan) {
+  const fields = {};
+  if (plan.addLabels.length) fields.labels = plan.mergedLabels;
+  if (plan.setPriority) fields.priority = { name: mapPriority(plan.setPriority) };
+  if (plan.setComponent) {
+    fields.components = plan.mergedComponents.map((name) => ({ name }));
+  }
+  if (Object.keys(fields).length) {
+    const response = await api.asUser().requestJira(route`/rest/api/3/issue/${plan.issueKey}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields }),
+    });
+    if (!response.ok) throw new Error(`Jira update failed with ${response.status}`);
+  }
+  if (plan.comment) {
+    const response = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/issue/${plan.issueKey}/comment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          body: {
+            type: "doc",
+            version: 1,
+            content: [{ type: "paragraph", content: [{ type: "text", text: plan.comment }] }],
+          },
+        }),
+      });
+    if (!response.ok) throw new Error(`Jira comment failed with ${response.status}`);
+  }
+}
+
+async function recordOutcome(proposal, options = {}) {
+  const [memory, log] = await Promise.all([loadMemory(), loadLog()]);
+  if (!memory.some((r) => r.proposalId === proposal.id)) {
+    memory.push(toMemoryRecord(proposal, options));
+    await kvs.set(MEMORY_KEY, memory);
+  }
+  const entry = makeDecisionLogEntry(proposal, options);
+  await kvs.set(LOG_KEY, appendDecisionLog(log, entry));
+  return entry;
+}
+
+// Apply an already decided proposal. Safe to call again: the receipt
+// marker on the live issue turns a repeat into an empty plan, and a held
+// or failed apply can be retried by a named human without deciding twice.
+async function applyDecided(proposal, proposals) {
+  const settings = await loadSettings();
+  assertNotFrozen(settings);
+  const [live, memory] = await Promise.all([fetchIssue(proposal.issueKey), loadMemory()]);
+  if (!live) return { error: `Issue ${proposal.issueKey} was not found.` };
+
+  const drift = checkExecutorDrift(live, proposal);
+  if (drift.held) {
+    const held = { ...proposal, applyStatus: "held", heldReason: drift.reason };
+    proposals[proposal.id] = held;
+    await kvs.set(PROPOSALS_KEY, proposals);
+    const log = await loadLog();
+    await kvs.set(
+      LOG_KEY,
+      appendDecisionLog(log, makeDecisionLogEntry(held, {
+        applyStatus: "held",
+        heldReason: drift.reason,
+      })),
+    );
+    return {
+      status: held.status,
+      decision: held.decision,
+      applied: false,
+      held: true,
+      reason: drift.reason,
+      drift: { fields: drift.fields, approvedCall: drift.approvedCall, liveCall: drift.liveCall },
+      proposal: held,
+    };
+  }
+
+  const projectComponents = await fetchProjectComponents(live.projectKey);
+  const plan = planApply(live, proposal, {
+    settings,
+    projectComponents,
+    requireKnownComponent: true,
+  });
+
+  if (!plan.alreadyApplied) {
+    try {
+      await executePlan(plan);
+    } catch (error) {
+      const failed = { ...proposal, applyStatus: "failed", heldReason: error.message };
+      proposals[proposal.id] = failed;
+      await kvs.set(PROPOSALS_KEY, proposals);
+      return {
+        status: failed.status,
+        decision: failed.decision,
+        applied: false,
+        held: true,
+        reason: `The Jira write failed and can be retried. ${error.message}`,
+        proposal: failed,
+      };
+    }
+  }
+
+  const appliedAt = new Date().toISOString();
+  const applied = {
+    ...proposal,
+    applyStatus: plan.alreadyApplied ? "already applied" : "applied",
+    appliedAt: proposal.appliedAt ?? appliedAt,
+    deltaSummary: plan.deltaSummary,
+    heldReason: null,
+  };
+  proposals[proposal.id] = applied;
+  await kvs.set(PROPOSALS_KEY, proposals);
+  await recordOutcome(applied, {
+    appliedAt: applied.appliedAt,
+    deltaSummary: plan.deltaSummary,
+    applyStatus: applied.applyStatus,
+    alreadyApplied: plan.alreadyApplied,
+    notes: plan.notes,
+  });
+  return {
+    status: applied.status,
+    decision: applied.decision,
+    applied: !plan.alreadyApplied,
+    alreadyApplied: plan.alreadyApplied,
+    held: false,
+    deltaSummary: plan.deltaSummary,
+    notes: plan.notes,
+    plan,
+    proposal: applied,
+    stats: agreementStats(await loadLog()),
+  };
+}
+
+async function decideProposal(payload, context) {
+  const proposals = await loadProposals();
+  const proposal = proposals[payload?.proposalId];
+  if (!proposal) return { error: "That proposal no longer exists." };
+  // The approver identity comes from the signed in context only. A payload
+  // field could name someone else and bend the self approval check.
+  const decidedBy = context?.accountId;
+  const decision = String(payload?.decision ?? "").toLowerCase();
+
+  try {
+    // Retry path for a held or failed apply, and the idempotent repeat.
+    if (proposal.status === "approved" && ["approved", "approve", "override", "overridden"].includes(decision)) {
+      if (!decidedBy) return { error: "A named approver is required" };
+      if (String(decidedBy) === String(proposal.requestedBy)) {
+        return { error: "Self approval is blocked. The requester cannot approve their own proposal" };
+      }
+      return await applyDecided(proposal, proposals);
+    }
+
+    const settings = await loadSettings();
+    const decided = decide(proposal, decision, decidedBy, {
+      settings,
+      override: payload?.override ?? null,
+    });
+    proposals[payload.proposalId] = decided;
+    await kvs.set(PROPOSALS_KEY, proposals);
+
+    if (decided.status === "rejected") {
+      await recordOutcome(decided, { applyStatus: "not applied" });
+      return {
+        status: decided.status,
+        decision: decided.decision,
+        applied: false,
+        proposal: decided,
+        stats: agreementStats(await loadLog()),
+      };
+    }
+    return await applyDecided(decided, proposals);
+  } catch (error) {
+    return { error: error.message, code: error.code ?? null, proposal };
+  }
+}
+
+const resolver = new Resolver();
+
+resolver.define("getQueue", async ({ payload }) => {
+  if (!validProjectKey(payload)) {
+    const [settings, proposals, log, memory] = await Promise.all([
+      loadSettings(),
+      loadProposals(),
+      loadLog(),
+      loadMemory(),
+    ]);
+    return {
+      fetchedCount: 0,
+      newKeys: [],
+      alreadyTriagedKeys: [],
+      proposals: [],
+      note: "Give a project key to scan its open queue.",
+      settings,
+      stats: agreementStats(log.length ? log : memory),
+      pendingProposals: pendingProposals(proposals),
+    };
+  }
+  return scanQueue(payload);
+});
+
+resolver.define("getIssuePanel", async ({ payload, context }) => {
+  const issueKey = validIssueKey(payload, context);
+  if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
+  const [issue, memory, proposals, settings] = await Promise.all([
+    fetchIssue(issueKey),
+    loadMemory(),
+    loadProposals(),
+    loadSettings(),
+  ]);
+  if (!issue) return { error: `Issue ${issueKey} was not found.` };
+  let queue = [];
+  try {
+    queue = await fetchIssues(issue.projectKey);
+  } catch {
+    queue = [];
+  }
+  const classification = classify(issue, memory, { queue });
+  const proposal = latestProposalFor(proposals, issueKey);
+  const projectComponents = await fetchProjectComponents(issue.projectKey);
+  const proposedWrites = previewWrites(issue, proposal ?? classification, {
+    projectComponents,
+    requireKnownComponent: true,
+  });
+  return {
+    issueKey,
+    issue: {
+      key: issue.key,
+      summary: issue.summary,
+      labels: issue.labels,
+      priority: issue.priority,
+      components: issue.components,
+      status: issue.status,
+    },
+    verdict: classification,
+    precedent: classification.precedent,
+    contradiction: classification.contradiction,
+    duplicate: classification.duplicate,
+    risk: classification.risk,
+    proposedWrites,
+    proposal,
+    settings,
+    frozen: settings.frozen,
+  };
+});
+
+resolver.define("decideProposal", async ({ payload, context }) =>
+  decideProposal(payload, context),
+);
+
+resolver.define("getDecisionLog", async ({ payload }) => readTriageLog(payload));
+
+resolver.define("getProposals", async () => {
+  const proposals = await loadProposals();
+  const all = Object.values(proposals);
+  return {
+    pending: all.filter((p) => p.status === "pending"),
+    decided: all.filter((p) => p.status !== "pending"),
+    total: all.length,
+  };
+});
+
+resolver.define("getSettings", async () => ({ settings: await loadSettings() }));
+
+resolver.define("setFreeze", async ({ payload, context }) => {
+  const by = context?.accountId;
+  if (!by) return { error: "A named person is required to change the freeze switch" };
+  try {
+    const settings = setFreezeCore(await loadSettings(), {
+      frozen: Boolean(payload?.frozen),
+      by,
+      reason: payload?.reason ?? null,
+    });
+    await kvs.set(SETTINGS_KEY, settings);
+    return { settings };
+  } catch (error) {
+    return { error: error.message };
+  }
+});
+
+export const handler = resolver.getDefinitions();

@@ -1,0 +1,274 @@
+// Executor side of the gate. Pure functions only: the Forge adapter reads
+// the live issue, hands the state here, and executes exactly the delta
+// this module returns. Nothing here talks to Jira.
+//
+// Three protections live here. The freeze switch refuses writes. The
+// executor derives the verdict again from the live issue and holds the
+// write if the issue drifted since approval. The apply planner is
+// idempotent: a receipt marker on the issue makes a second apply empty.
+
+import { classify, guardLabels, priorityDistance } from "./triage.js";
+
+export const PRIORITY_TO_JIRA = {
+  critical: "Highest",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+export const JIRA_TO_PRIORITY = Object.fromEntries(
+  Object.entries(PRIORITY_TO_JIRA).map(([internal, jira]) => [jira.toLowerCase(), internal]),
+);
+
+export function mapPriority(priority) {
+  return PRIORITY_TO_JIRA[priority] ?? null;
+}
+
+export function unmapPriority(jiraName) {
+  if (!jiraName) return null;
+  const lower = String(jiraName).toLowerCase();
+  if (JIRA_TO_PRIORITY[lower]) return JIRA_TO_PRIORITY[lower];
+  if (PRIORITY_TO_JIRA[lower]) return lower;
+  return null;
+}
+
+export class TidyFrozenError extends Error {
+  constructor(settings) {
+    const by = settings?.frozenBy ? ` by ${settings.frozenBy}` : "";
+    const reason = settings?.reason ? ` Reason given: ${settings.reason}` : "";
+    super(`Tidy writes are frozen${by}, so no change was written to Jira.${reason}`);
+    this.name = "TidyFrozenError";
+    this.code = "TIDY_FROZEN";
+    this.settings = settings ?? null;
+  }
+}
+
+export function defaultSettings() {
+  return { frozen: false, frozenBy: null, frozenAt: null, reason: null };
+}
+
+export function normaliseSettings(settings) {
+  return { ...defaultSettings(), ...(settings ?? {}), frozen: Boolean(settings?.frozen) };
+}
+
+export function isFrozen(settings) {
+  return Boolean(settings?.frozen);
+}
+
+export function assertNotFrozen(settings) {
+  if (isFrozen(settings)) throw new TidyFrozenError(normaliseSettings(settings));
+  return true;
+}
+
+// Pure freeze toggle. The adapter persists the returned object and is
+// responsible for only calling this with a named human account.
+export function setFreeze(settings, { frozen, by, at = new Date().toISOString(), reason = null } = {}) {
+  if (!by || !String(by).trim()) {
+    throw new Error("A named person is required to change the freeze switch");
+  }
+  if (frozen) {
+    return { frozen: true, frozenBy: by, frozenAt: at, reason: reason ?? null };
+  }
+  return {
+    frozen: false,
+    frozenBy: null,
+    frozenAt: null,
+    reason: null,
+    unfrozenBy: by,
+    unfrozenAt: at,
+  };
+}
+
+export function receiptMarker(proposalId) {
+  return `tidy:receipt:${proposalId}`;
+}
+
+export function hasReceipt(current, proposalId) {
+  const marker = receiptMarker(proposalId);
+  if ((current?.receiptMarkers ?? []).includes(marker)) return true;
+  if ((current?.receiptMarkers ?? []).includes(proposalId)) return true;
+  const comments = current?.comments ?? [];
+  return comments.some((comment) => {
+    const text = typeof comment === "string" ? comment : comment?.body ?? comment?.text ?? "";
+    return String(text).includes(marker);
+  });
+}
+
+export function receiptComment(proposal, deltaSummary) {
+  const who = proposal.decidedBy ?? "a named approver";
+  const verb = proposal.overridden ? "approved with an override" : "approved";
+  const parts = [
+    `Tidy triage ${verb} by ${who}.`,
+    proposal.classification?.summary ?? "",
+    deltaSummary ? `Applied: ${deltaSummary}.` : "The issue already matched the approved call, so no field changed.",
+    proposal.classification?.nextAction
+      ? `Next step: ${proposal.classification.nextAction}.`
+      : "",
+    receiptMarker(proposal.id),
+  ];
+  return parts.filter(Boolean).join(" ");
+}
+
+function finalCallOf(proposal) {
+  return proposal.finalCall ?? {
+    category: proposal.changes?.category ?? proposal.classification?.category,
+    priority: proposal.changes?.priority ?? proposal.classification?.priority,
+    component: proposal.changes?.component ?? proposal.classification?.component,
+    labels: proposal.changes?.labels ?? proposal.classification?.suggestedLabels ?? [],
+  };
+}
+
+// Delta between the live issue state and a target call. Labels merge and
+// never replace. A component that does not exist on the project is skipped
+// with a note instead of failing the whole write.
+export function planDelta(current, target, options = {}) {
+  const currentLabels = current?.labels ?? [];
+  const wantedLabels = guardLabels(target.labels ?? []);
+  const addLabels = wantedLabels.filter((l) => !currentLabels.includes(l));
+  const mergedLabels = [...new Set([...currentLabels, ...addLabels])];
+
+  const currentPriority = unmapPriority(current?.priority) ?? current?.priority ?? null;
+  const setPriority = target.priority && target.priority !== currentPriority
+    ? target.priority
+    : null;
+
+  const currentComponents = current?.components ?? (current?.component ? [current.component] : []);
+  const projectComponents = options.projectComponents ?? current?.projectComponents ?? null;
+  let setComponent = null;
+  let skippedComponent = null;
+  const wantedComponent = target.component && target.component !== "unassigned"
+    ? target.component
+    : null;
+  if (wantedComponent && !currentComponents.includes(wantedComponent)) {
+    if (projectComponents && !projectComponents.includes(wantedComponent)) {
+      skippedComponent = wantedComponent;
+    } else if (!projectComponents && options.requireKnownComponent) {
+      skippedComponent = wantedComponent;
+    } else {
+      setComponent = wantedComponent;
+    }
+  }
+  const mergedComponents = setComponent
+    ? [...new Set([...currentComponents, setComponent])]
+    : currentComponents;
+
+  const notes = [];
+  if (skippedComponent) {
+    notes.push(
+      `Component ${skippedComponent} does not exist on this project, so it was skipped and nothing else was blocked.`,
+    );
+  }
+  const summaryParts = [];
+  if (addLabels.length) summaryParts.push(`labels added ${addLabels.join(", ")}`);
+  if (setPriority) summaryParts.push(`priority set to ${mapPriority(setPriority) ?? setPriority}`);
+  if (setComponent) summaryParts.push(`component set to ${setComponent}`);
+
+  return {
+    addLabels,
+    mergedLabels,
+    setPriority,
+    setPriorityName: setPriority ? mapPriority(setPriority) : null,
+    setComponent,
+    mergedComponents,
+    skippedComponent,
+    notes,
+    isEmpty: summaryParts.length === 0,
+    summary: summaryParts.join("; "),
+  };
+}
+
+// Preview for the issue panel: what approving this call would change on
+// the issue as it stands right now. Read only, no receipt logic.
+export function previewWrites(current, classificationOrProposal, options = {}) {
+  const target = classificationOrProposal?.changes || classificationOrProposal?.finalCall
+    ? finalCallOf(classificationOrProposal)
+    : {
+        category: classificationOrProposal?.category,
+        priority: classificationOrProposal?.priority,
+        component: classificationOrProposal?.component,
+        labels: classificationOrProposal?.suggestedLabels ?? [],
+      };
+  return planDelta(current, target, options);
+}
+
+// Idempotent apply planner. Given the live issue state and an approved
+// proposal, produce only the delta writes. If the receipt marker for this
+// proposal already sits on the issue, the plan is empty and the caller
+// writes nothing at all.
+export function planApply(current, proposal, options = {}) {
+  assertNotFrozen(options.settings);
+  if (!proposal || !["approved", "overridden"].includes(proposal.status)) {
+    throw new Error("Only an approved proposal can be applied");
+  }
+  if (hasReceipt(current, proposal.id)) {
+    return {
+      issueKey: proposal.issueKey,
+      proposalId: proposal.id,
+      alreadyApplied: true,
+      writes: [],
+      addLabels: [],
+      mergedLabels: current?.labels ?? [],
+      setPriority: null,
+      setPriorityName: null,
+      setComponent: null,
+      mergedComponents: current?.components ?? [],
+      skippedComponent: null,
+      notes: ["This proposal was already applied, so nothing was written again."],
+      comment: null,
+      deltaSummary: "",
+      isEmpty: true,
+    };
+  }
+  const delta = planDelta(current, finalCallOf(proposal), options);
+  const comment = receiptComment(proposal, delta.summary);
+  const writes = [];
+  if (delta.addLabels.length) writes.push({ type: "labels", add: delta.addLabels, merged: delta.mergedLabels });
+  if (delta.setPriority) writes.push({ type: "priority", set: delta.setPriority, jiraName: delta.setPriorityName });
+  if (delta.setComponent) writes.push({ type: "component", set: delta.setComponent, merged: delta.mergedComponents });
+  writes.push({ type: "comment", text: comment, marker: receiptMarker(proposal.id) });
+  return {
+    issueKey: proposal.issueKey,
+    proposalId: proposal.id,
+    alreadyApplied: false,
+    writes,
+    ...delta,
+    comment,
+    deltaSummary: delta.summary,
+  };
+}
+
+// Executor check. Derive the verdict again from the live issue text and
+// compare it with the rubric call that was approved. The comparison uses
+// the rubric on both sides, so an approver override, which deliberately
+// differs from the rubric, never trips the hold by itself. A category
+// change or any priority change since approval holds the write.
+export function checkExecutorDrift(liveIssue, proposal, options = {}) {
+  const baseline = proposal?.classification?.rubricCall ?? {
+    category: proposal?.classification?.category,
+    priority: proposal?.classification?.priority,
+  };
+  const live = classify(liveIssue, [], { precedent: false });
+  const liveCall = { category: live.category, priority: live.priority };
+  const fields = [];
+  if (baseline.category && liveCall.category !== baseline.category) fields.push("category");
+  if (baseline.priority && liveCall.priority !== baseline.priority) fields.push("priority");
+  const held = fields.length > 0;
+  return {
+    held,
+    ok: !held,
+    fields,
+    approvedCall: baseline,
+    finalCall: finalCallOf(proposal ?? {}),
+    liveCall,
+    priorityDistance: priorityDistance(baseline.priority, liveCall.priority),
+    reason: held
+      ? `The issue changed since approval. It now reads as a ${liveCall.priority} ` +
+        `priority ${liveCall.category}, where the approved call was a ` +
+        `${baseline.priority} priority ${baseline.category}. The write was held ` +
+        `so a person can look again.`
+      : null,
+    live,
+  };
+}
+
+export const rederiveVerdict = checkExecutorDrift;

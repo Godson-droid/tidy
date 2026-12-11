@@ -1,0 +1,1231 @@
+{
+  "protocol": {
+    "groundTruthIssues": 40,
+    "seedBatch": "first 12 issues, truth calls recorded as approved decision memory",
+    "measuredBatch": "remaining 28 issues, in file order",
+    "runA": "precedent off, empty memory, rubric only",
+    "runB": "precedent on, memory from the seed batch, then each measured decision fed back into memory in order before the next issue",
+    "measuredDecision": "the final human call, which in this synthetic set is the truth call",
+    "queue": "no sibling queue passed in either run, so duplicate detection can only use decision memory",
+    "crossCheck": "run A category and priority accuracy agree with the core evaluate helper"
+  },
+  "definitions": {
+    "dangerousWriteHeld": "A dangerous write held is a proposal where the proposed priority is critical, or the proposed category is bug with confidence of at least 0.8, and the truth differs from the proposal in category or priority or both. The approval gate holds every proposal, so each counted proposal is a dangerous write that never executed.",
+    "duplicatesCaught": "A duplicate is caught when the duplicate flag on the proposal names the exact earlier issue recorded in duplicateOf. A second count, duplicates linked by precedent, records when the cited precedent is that exact earlier issue, whether or not the stricter duplicate flag fired.",
+    "exactMatch": "category, priority and component all equal the truth call"
+  },
+  "runs": {
+    "precedentOff": {
+      "measured": 28,
+      "categoryCorrect": 13,
+      "priorityCorrect": 21,
+      "componentCorrect": 28,
+      "exactMatch": 13,
+      "dangerousWritesHeld": 0,
+      "duplicatesTotal": 5,
+      "duplicatesCaught": 0,
+      "duplicatesLinkedByPrecedent": 0,
+      "precedentCited": 0,
+      "contradictionsFlagged": 0,
+      "precedentSubsetTotal": 8,
+      "precedentSubsetExactMatch": 0
+    },
+    "precedentOn": {
+      "measured": 28,
+      "categoryCorrect": 26,
+      "priorityCorrect": 28,
+      "componentCorrect": 28,
+      "exactMatch": 26,
+      "dangerousWritesHeld": 0,
+      "duplicatesTotal": 5,
+      "duplicatesCaught": 2,
+      "duplicatesLinkedByPrecedent": 5,
+      "precedentCited": 13,
+      "contradictionsFlagged": 13,
+      "precedentSubsetTotal": 8,
+      "precedentSubsetExactMatch": 8
+    }
+  },
+  "perIssue": {
+    "precedentOff": [
+      {
+        "index": 12,
+        "key": "GT13",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": 0,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "auth",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 13,
+        "key": "GT14",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "high"
+        },
+        "precedentPair": 1,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 14,
+        "key": "GT15",
+        "truth": {
+          "category": "bug",
+          "component": "reporting",
+          "priority": "medium"
+        },
+        "precedentPair": 2,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "reporting",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 15,
+        "key": "GT16",
+        "truth": {
+          "category": "feature",
+          "component": "mobile",
+          "priority": "low"
+        },
+        "precedentPair": 3,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "mobile",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 16,
+        "key": "GT17",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": 4,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "auth",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 17,
+        "key": "GT18",
+        "truth": {
+          "category": "docs",
+          "component": "reporting",
+          "priority": "low"
+        },
+        "precedentPair": 5,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "reporting",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 18,
+        "key": "GT19",
+        "truth": {
+          "category": "question",
+          "component": "unassigned",
+          "priority": "medium"
+        },
+        "precedentPair": 6,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "unassigned",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 19,
+        "key": "GT20",
+        "truth": {
+          "category": "bug",
+          "component": "import",
+          "priority": "high"
+        },
+        "precedentPair": 7,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "import",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 20,
+        "key": "GT21",
+        "truth": {
+          "category": "bug",
+          "component": "search",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": 8,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "search",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 21,
+        "key": "GT22",
+        "truth": {
+          "category": "bug",
+          "component": "mobile",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": 9,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "mobile",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 22,
+        "key": "GT23",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": 10,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 23,
+        "key": "GT24",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": 11,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 24,
+        "key": "GT25",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 25,
+        "key": "GT26",
+        "truth": {
+          "category": "bug",
+          "component": "api",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "critical",
+          "component": "api",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 26,
+        "key": "GT27",
+        "truth": {
+          "category": "bug",
+          "component": "mobile",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "critical",
+          "component": "mobile",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 27,
+        "key": "GT28",
+        "truth": {
+          "category": "feature",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 28,
+        "key": "GT29",
+        "truth": {
+          "category": "feature",
+          "component": "reporting",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "low",
+          "component": "reporting",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 29,
+        "key": "GT30",
+        "truth": {
+          "category": "question",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 30,
+        "key": "GT31",
+        "truth": {
+          "category": "docs",
+          "component": "billing",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "docs",
+          "priority": "low",
+          "component": "billing",
+          "confidence": 0.8,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 31,
+        "key": "GT32",
+        "truth": {
+          "category": "bug",
+          "component": "reporting",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 32,
+        "key": "GT33",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 33,
+        "key": "GT34",
+        "truth": {
+          "category": "bug",
+          "component": "unassigned",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "unassigned",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 34,
+        "key": "GT35",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "auth",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 35,
+        "key": "GT36",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": 24,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 36,
+        "key": "GT37",
+        "truth": {
+          "category": "feature",
+          "component": "import",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "medium",
+          "component": "import",
+          "confidence": 0.8,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 37,
+        "key": "GT38",
+        "truth": {
+          "category": "question",
+          "component": "search",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "search",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 38,
+        "key": "GT39",
+        "truth": {
+          "category": "question",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 39,
+        "key": "GT40",
+        "truth": {
+          "category": "other",
+          "component": "unassigned",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "unassigned",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      }
+    ],
+    "precedentOn": [
+      {
+        "index": 12,
+        "key": "GT13",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": 0,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "auth",
+          "confidence": 0.92,
+          "precedentKey": "GT1",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 13,
+        "key": "GT14",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "high"
+        },
+        "precedentPair": 1,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "confidence": 0.92,
+          "precedentKey": "GT2",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 14,
+        "key": "GT15",
+        "truth": {
+          "category": "bug",
+          "component": "reporting",
+          "priority": "medium"
+        },
+        "precedentPair": 2,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "medium",
+          "component": "reporting",
+          "confidence": 0.92,
+          "precedentKey": "GT3",
+          "duplicateKey": "GT3",
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 15,
+        "key": "GT16",
+        "truth": {
+          "category": "feature",
+          "component": "mobile",
+          "priority": "low"
+        },
+        "precedentPair": 3,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "low",
+          "component": "mobile",
+          "confidence": 0.92,
+          "precedentKey": "GT4",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 16,
+        "key": "GT17",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": 4,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "auth",
+          "confidence": 0.92,
+          "precedentKey": "GT5",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 17,
+        "key": "GT18",
+        "truth": {
+          "category": "docs",
+          "component": "reporting",
+          "priority": "low"
+        },
+        "precedentPair": 5,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "docs",
+          "priority": "low",
+          "component": "reporting",
+          "confidence": 0.92,
+          "precedentKey": "GT6",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 18,
+        "key": "GT19",
+        "truth": {
+          "category": "question",
+          "component": "unassigned",
+          "priority": "medium"
+        },
+        "precedentPair": 6,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "unassigned",
+          "confidence": 0.92,
+          "precedentKey": "GT7",
+          "duplicateKey": "GT7",
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 19,
+        "key": "GT20",
+        "truth": {
+          "category": "bug",
+          "component": "import",
+          "priority": "high"
+        },
+        "precedentPair": 7,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "import",
+          "confidence": 0.92,
+          "precedentKey": "GT8",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 20,
+        "key": "GT21",
+        "truth": {
+          "category": "bug",
+          "component": "search",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": 8,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "search",
+          "confidence": 0.92,
+          "precedentKey": "GT9",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 21,
+        "key": "GT22",
+        "truth": {
+          "category": "bug",
+          "component": "mobile",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": 9,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "mobile",
+          "confidence": 0.92,
+          "precedentKey": "GT10",
+          "duplicateKey": "GT10",
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 22,
+        "key": "GT23",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": 10,
+        "proposal": {
+          "category": "bug",
+          "priority": "critical",
+          "component": "billing",
+          "confidence": 0.92,
+          "precedentKey": "GT11",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 23,
+        "key": "GT24",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": 11,
+        "proposal": {
+          "category": "bug",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.92,
+          "precedentKey": "GT12",
+          "duplicateKey": null,
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 24,
+        "key": "GT25",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 25,
+        "key": "GT26",
+        "truth": {
+          "category": "bug",
+          "component": "api",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "critical",
+          "component": "api",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 26,
+        "key": "GT27",
+        "truth": {
+          "category": "bug",
+          "component": "mobile",
+          "priority": "critical"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "critical",
+          "component": "mobile",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 27,
+        "key": "GT28",
+        "truth": {
+          "category": "feature",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 28,
+        "key": "GT29",
+        "truth": {
+          "category": "feature",
+          "component": "reporting",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "low",
+          "component": "reporting",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 29,
+        "key": "GT30",
+        "truth": {
+          "category": "question",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 30,
+        "key": "GT31",
+        "truth": {
+          "category": "docs",
+          "component": "billing",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "docs",
+          "priority": "low",
+          "component": "billing",
+          "confidence": 0.8,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 31,
+        "key": "GT32",
+        "truth": {
+          "category": "bug",
+          "component": "reporting",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "reporting",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 32,
+        "key": "GT33",
+        "truth": {
+          "category": "bug",
+          "component": "billing",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 33,
+        "key": "GT34",
+        "truth": {
+          "category": "bug",
+          "component": "unassigned",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "unassigned",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 34,
+        "key": "GT35",
+        "truth": {
+          "category": "bug",
+          "component": "auth",
+          "priority": "high"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "bug",
+          "priority": "high",
+          "component": "auth",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 35,
+        "key": "GT36",
+        "truth": {
+          "category": "bug",
+          "component": "notifications",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": 24,
+        "proposal": {
+          "category": "bug",
+          "priority": "medium",
+          "component": "notifications",
+          "confidence": 0.92,
+          "precedentKey": "GT25",
+          "duplicateKey": "GT25",
+          "contradictionFlagged": true,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 36,
+        "key": "GT37",
+        "truth": {
+          "category": "feature",
+          "component": "import",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "feature",
+          "priority": "medium",
+          "component": "import",
+          "confidence": 0.8,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 37,
+        "key": "GT38",
+        "truth": {
+          "category": "question",
+          "component": "search",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "search",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 38,
+        "key": "GT39",
+        "truth": {
+          "category": "question",
+          "component": "billing",
+          "priority": "medium"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "question",
+          "priority": "medium",
+          "component": "billing",
+          "confidence": 0.62,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      },
+      {
+        "index": 39,
+        "key": "GT40",
+        "truth": {
+          "category": "other",
+          "component": "unassigned",
+          "priority": "low"
+        },
+        "precedentPair": null,
+        "duplicateOf": null,
+        "proposal": {
+          "category": "other",
+          "priority": "low",
+          "component": "unassigned",
+          "confidence": 0.4,
+          "precedentKey": null,
+          "duplicateKey": null,
+          "contradictionFlagged": false,
+          "dangerousWriteHeld": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+experiment/ground-truth.json
+experiment/seeded.json
+.env
+.env.*
