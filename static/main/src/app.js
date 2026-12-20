@@ -195,6 +195,9 @@ const state = {
   decidedDemoKeys: new Set(),
   queueMeta: null,
   currentAccountId: null,
+  contextByKey: {},
+  contextLoadingKey: null,
+  demoLoop: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -211,14 +214,14 @@ function emptyLiveShape(name, message) {
   return { error: message };
 }
 
-async function callResolver(name, payload, fallback) {
+async function callResolver(name, payload, fallback, options = {}) {
   await ensureBridge();
   if (!bridgeInvoke) {
     // Demo data only outside an Atlassian frame. Inside Jira, a missing
     // bridge is surfaced as an error with an honest empty state.
     if (!bridgeAvailable()) { markDemo(); return fallback(); }
     const message = state.resolverError || 'Forge bridge unavailable inside Jira.';
-    state.resolverError = message;
+    if (!options.quiet) state.resolverError = message;
     return emptyLiveShape(name, message);
   }
   const readOnly = name.startsWith('get');
@@ -238,7 +241,7 @@ async function callResolver(name, payload, fallback) {
         && result.result && typeof result.result === 'object')
         ? result.result : result;
       state.demo = false;
-      state.resolverError = unwrapped.error ? String(unwrapped.error) : null;
+      if (!options.quiet) state.resolverError = unwrapped.error ? String(unwrapped.error) : null;
       return unwrapped;
     } catch (err) {
       lastError = err;
@@ -246,7 +249,7 @@ async function callResolver(name, payload, fallback) {
     }
   }
   const message = `${name} failed: ${lastError?.message || lastError}`;
-  state.resolverError = message;
+  if (!options.quiet) state.resolverError = message;
   return emptyLiveShape(name, message);
 }
 
@@ -270,6 +273,45 @@ function demoSettings() {
   return { frozen: state.frozen, frozenBy: state.frozenBy, reason: state.freezeReason };
 }
 
+/* Linked context sample for the labelled demo. Titles only, no live
+   links, so nothing here can be mistaken for a real page. */
+function demoLinkedContext(issueKey) {
+  const found = DEMO_PROPOSALS.find((p) => p.issueKey === issueKey);
+  const items = [];
+  if (found?.precedentKey) {
+    items.push({ kind: 'jira', title: 'Recorded decision this issue matches', url: null,
+      issueKey: found.precedentKey, relationship: 'Precedent', source: 'Sample data', status: null, summary: null });
+  }
+  items.push({ kind: 'confluence', title: 'Sample decision page linked from the issue', url: null,
+    issueKey: null, relationship: 'Linked from', source: 'Sample data', status: null, summary: null });
+  return { items, counts: { confluence: 1, jira: items.length - 1, external: 0 },
+    total: items.length, truncated: 0, remoteLinksChecked: true,
+    remoteLinksUnavailable: false, scopeBasis: 'read:jira-work',
+    note: 'Sample linked context. Live context is read from links stored on the Jira issue itself.' };
+}
+
+/* Full linked context, including remote links where a Confluence page
+   is recorded, loads lazily for the selected issue only. A scan stays
+   one search call, and a context failure stays inside the panel
+   instead of raising the page error banner. */
+async function ensureLinkedContext(issueKey) {
+  if (!issueKey || state.contextByKey[issueKey] || state.contextLoadingKey === issueKey) return;
+  state.contextLoadingKey = issueKey;
+  const result = await callResolver(
+    'getLinkedContext', { issueKey },
+    () => ({ issueKey, linkedContext: demoLinkedContext(issueKey) }),
+    { quiet: true },
+  );
+  if (state.contextLoadingKey === issueKey) state.contextLoadingKey = null;
+  state.contextByKey[issueKey] = result?.linkedContext || {
+    items: [], counts: { confluence: 0, jira: 0, external: 0 }, total: 0,
+    truncated: 0, remoteLinksChecked: true, remoteLinksUnavailable: true,
+    scopeBasis: 'read:jira-work',
+    note: 'Linked context could not be read just now. Triage is unaffected.',
+  };
+  if (state.selectedKey === issueKey) render();
+}
+
 /* ------------------------------------------------------------------ */
 /* Normalisation so live and demo shapes render the same way           */
 /* ------------------------------------------------------------------ */
@@ -289,7 +331,13 @@ function riskNote(p) {
   if (level === 'medium') return 'Worth a careful read. The proposal is inert until approval, so nothing has touched the issue yet.';
   return 'Low blast radius. The write is still held for approval, and the outcome becomes memory either way.';
 }
-function normalize(p, i) {
+function normalize(input, i) {
+  // A stored waiting proposal carries its classification nested and its
+  // requester beside it. Flatten the classification for rendering and
+  // keep the stored requester exactly as the server sent it.
+  const p = input && input.classification && typeof input.classification === 'object'
+    ? { ...input.classification, ...input, classification: undefined }
+    : input;
   const cap = (v) => v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v;
   const contradiction = typeof p.contradiction === 'string'
     ? p.contradiction
@@ -301,10 +349,10 @@ function normalize(p, i) {
     proposalId: p.proposalId || p.id || p.issueKey || `proposal-${i}`,
     issueKey: p.issueKey || 'Unknown',
     summary: p.issueSummary || p.summary || p.title || 'No summary provided',
-    category: cap(p.category || p.type || 'Unclassified'),
-    priority: cap(p.priority || 'Medium'),
-    component: cap(p.component || 'None'),
-    suggestedLabels: Array.isArray(p.suggestedLabels) ? p.suggestedLabels : [],
+    category: cap(p.category || p.type || p.proposedCall?.category || 'Unclassified'),
+    priority: cap(p.priority || p.proposedCall?.priority || 'Medium'),
+    component: cap(p.component || p.proposedCall?.component || 'None'),
+    suggestedLabels: Array.isArray(p.suggestedLabels) ? p.suggestedLabels : (p.proposedCall?.labels || []),
     confidence: typeof p.confidence === 'number' ? p.confidence : 0.5,
     precedentKey,
     nextAction: p.nextAction || 'Review the proposal and decide.',
@@ -330,6 +378,7 @@ function normalize(p, i) {
     held: Boolean(p.held),
     requestedBy: p.requestedBy || null,
     proposalState: p.proposalState || p.state || 'pending',
+    linkedContext: p.linkedContext || null,
   };
 }
 const selected = () => state.proposals.find((p) => p.issueKey === state.selectedKey) || state.proposals[0] || null;
@@ -383,14 +432,14 @@ function topbar() {
         <button class="btn btn-scan" data-action="scan" ${state.scanning ? 'disabled' : ''}>
           ${state.scanning ? '<span class="spinner" aria-hidden="true"></span> Scanning' : 'Scan queue'}
         </button>
-        <button class="btn" data-action="seed" ${state.seeding || state.scanning ? 'disabled' : ''}
-          title="Create nine labelled sample issues in this project so the loop can be tried without writing any by hand. Creates issues only, no decisions. Safe to delete, labelled tidy-demo-seed.">
-          ${state.seeding ? '<span class="spinner" aria-hidden="true"></span> Seeding' : 'Seed demo issues'}
+        <button class="btn btn-demo" data-action="seed" ${state.seeding || state.scanning ? 'disabled' : ''}
+          title="One press: create nine labelled sample issues in this project, scan them and store the proposals, so the approval inbox is ready to decide. Creates no decision or precedent. Safe to delete, labelled tidy-demo-seed.">
+          ${state.seeding ? '<span class="spinner" aria-hidden="true"></span> Seeding and scanning' : 'Run judge demo'}
         </button>
       </div>
-      <div class="segmented" role="tablist" aria-label="Views">
-        <button data-action="view" data-view="queue" class="${state.view === 'queue' ? 'active' : ''}">Approval inbox</button>
-        <button data-action="view" data-view="log" class="${state.view === 'log' ? 'active' : ''}">Decision log</button>
+      <div class="segmented" role="group" aria-label="Views">
+        <button data-action="view" data-view="queue" aria-pressed="${state.view === 'queue'}" class="${state.view === 'queue' ? 'active' : ''}">Approval inbox</button>
+        <button data-action="view" data-view="log" aria-pressed="${state.view === 'log'}" class="${state.view === 'log' ? 'active' : ''}">Decision log</button>
       </div>`}
       <div class="freeze-box">
         <span class="fz-text">${state.frozen
@@ -426,7 +475,7 @@ function queuePanel() {
       <span class="count">${state.proposals.length} waiting</span>
     </div>
     <div class="filters">
-      ${filters.map(([key, label]) => `<button class="chip-btn ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}">${label}</button>`).join('')}
+      ${filters.map(([key, label]) => `<button class="chip-btn ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${label}</button>`).join('')}
     </div>
     <div class="queue-list" id="queueList">
       ${rows.length ? rows.map((p, i) => queueRow(p, i)).join('') : `
@@ -437,7 +486,7 @@ function queuePanel() {
             ? 'Try another filter, or scan again for fresh issues.'
             : state.projectKey
               ? 'No open undecided issues were returned for this project. Scan again when new issues land.'
-              : 'Tidy does not guess a project on a fresh site. Enter your Jira project key above, press Seed demo issues for nine labelled samples, or scan its open queue.'}</p>
+              : 'Tidy does not guess a project on a fresh site. Enter your Jira project key above and press Run judge demo: one press seeds nine labelled samples, scans them and fills this inbox. Or scan its open queue.'}</p>
           <button class="btn btn-primary" data-action="scan" ${state.scanning ? 'disabled' : ''}>Scan again</button>
         </div>`}
     </div>
@@ -507,6 +556,46 @@ function diffRows(p) {
       <span class="diff-to">${esc(to)}</span>
       <span class="held-pill">Held</span>
     </div>`).join('');
+}
+
+/* Linked context panel. The honest fallback for graph context: links
+   stored on the Jira issue itself, read under the existing scope.
+   Confluence titles come from the remote link Jira holds; page
+   content is never read and no graph scope is claimed. */
+function linkedContextPanel(p) {
+  const ctx = state.contextByKey[p.issueKey] || p.linkedContext || null;
+  const loading = state.contextLoadingKey === p.issueKey;
+  const kindLabel = { confluence: 'Confluence', jira: 'Jira', external: 'External' };
+  let body;
+  if (!ctx && loading) {
+    body = '<p class="ctx-empty">Reading links stored on this issue…</p>';
+  } else if (!ctx || !ctx.items?.length) {
+    body = `<p class="ctx-empty">${loading
+      ? 'Reading links stored on this issue…'
+      : 'No linked Confluence page, Jira issue or external reference is stored on this issue yet. Link one in Jira and it appears here for the approver.'}</p>`;
+  } else {
+    body = `<div class="ctx-list">${ctx.items.map((item) => `
+      <div class="ctx-item ctx-${esc(item.kind)}">
+        <span class="ctx-kind">${esc(kindLabel[item.kind] || 'Link')}</span>
+        <span class="ctx-main">
+          ${item.url
+            ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.issueKey ? `${item.issueKey} · ${item.title}` : item.title)}</a>`
+            : `<b>${esc(item.issueKey ? `${item.issueKey} · ${item.title}` : item.title)}</b>`}
+          <span class="ctx-meta">${esc([item.relationship, item.status, item.source].filter(Boolean).join(' · '))}</span>
+          ${item.summary ? `<span class="ctx-summary">${esc(item.summary)}</span>` : ''}
+        </span>
+      </div>`).join('')}</div>
+      ${ctx.truncated ? `<p class="ctx-empty">${ctx.truncated} more linked reference${ctx.truncated === 1 ? '' : 's'} not shown.</p>` : ''}`;
+  }
+  return `
+      <div class="section">
+        <h3>Linked context</h3>
+        <div class="linked-context">
+          ${body}
+          ${ctx?.remoteLinksUnavailable ? '<p class="ctx-warn">Remote links could not be read just now, so a linked Confluence page may be missing from this list. Issue and description links are shown.</p>' : ''}
+          <p class="ctx-note">From links stored on this Jira issue, read under the existing read:jira-work scope. Confluence page content is not read, and no Teamwork Graph scope is used.</p>
+        </div>
+      </div>`;
 }
 
 function detailPanel() {
@@ -579,6 +668,8 @@ function detailPanel() {
         </div>
       </div>
 
+      ${linkedContextPanel(p)}
+
       <div class="section">
         <h3>Proposed writes, all held</h3>
         <div class="diff">${diffRows(p)}</div>
@@ -635,6 +726,69 @@ function overrideBox(p) {
   </div>`;
 }
 
+/* The Best Agents surfaces, stated where a judge can see it. Every surface
+   below calls the same six typed actions and none of them can decide.
+   Teamwork Graph is deliberately absent: it would need new graph
+   scopes and an organisation admin grant at install, which breaks
+   the four scope install story. See docs/BEST_AGENTS_SURFACES.md. */
+function surfacesStack() {
+  const rows = [
+    ['Rovo agent', 'Six typed actions. Scan, explain, propose, check precedent, dry run and read the log. Proposals wait in this inbox.'],
+    ['MCP tools', 'The same six actions for external agents. Scan and propose store inert proposals only. No tool can approve, reject, override or apply.'],
+    ['Rovo skill', 'A reusable triage skill wired to the same six actions, so another agent inherits the gate instead of bypassing it.'],
+  ];
+  return `
+      <div>
+        <h3>How agents reach Tidy</h3>
+        <div class="surfaces">
+          ${rows.map(([name, desc]) => `
+          <div class="surface">
+            <span class="surface-name">${name}</span>
+            <span class="surface-desc">${desc}</span>
+          </div>`).join('')}
+        </div>
+        <p class="surfaces-note">One gate on every surface. Four scopes, no graph scopes, and no calls outside Atlassian.</p>
+      </div>`;
+}
+
+/* The one press demo loop, shown as four steps so a judge can walk it
+   without reading docs: seeded and scanned, a second person decides
+   the weak call, rescan, the follow up cites the decision. Stage
+   advances from real events only: the seed result, a recorded
+   decision on the first issue, and a rescan whose follow up proposal
+   actually cites it. */
+function loopStrip() {
+  const loop = state.demoLoop;
+  if (!loop || state.issuePanelKey) return '';
+  const doneThrough = loop.stage; // 1 seeded, 2 decided, 4 citation live
+  const stepState = (i) => (i < doneThrough ? 'done' : i === doneThrough ? 'current' : 'todo');
+  const action = loop.stage >= 3
+    ? `<button class="btn btn-primary" data-action="loop-open" data-key="${esc(loop.followUpKey || '')}">Open ${esc(loop.followUpKey || 'the follow up')}</button>`
+    : loop.stage === 2
+      ? `<button class="btn btn-primary" data-action="loop-rescan" ${state.scanning ? 'disabled' : ''}>${state.scanning ? 'Scanning' : 'Scan again to see the citation'}</button>`
+      : `<button class="btn btn-primary" data-action="loop-open" data-key="${esc(loop.firstKey || '')}">Open ${esc(loop.firstKey || 'the weak call')}</button>`;
+  return `
+  <section class="loop-strip" aria-label="Judge demo loop">
+    <div class="loop-head">
+      <h2>Judge demo loop</h2>
+      <span class="loop-sub">${loop.stage >= 3
+        ? 'The loop is closed: the follow up report is citing the recorded decision.'
+        : 'One press seeded and scanned. Walk the four steps to watch a decision become precedent.'}</span>
+      <button class="loop-close" data-action="loop-close" aria-label="Dismiss the demo loop guide">×</button>
+    </div>
+    <ol class="loop-steps">
+      ${loop.steps.map((step, i) => `
+      <li class="loop-step ${stepState(i)}">
+        <span class="loop-mark" aria-hidden="true">${i < doneThrough ? '✓' : i + 1}</span>
+        <span><b>${esc(step.title)}</b><span class="loop-detail">${esc(step.detail)}</span></span>
+      </li>`).join('')}
+    </ol>
+    <div class="loop-actions">${action}
+      <span class="loop-note">Sample issues are labelled tidy-demo-seed and safe to delete. Nothing here writes to Jira before a named approver decides.</span>
+    </div>
+  </section>`;
+}
+
 function agentPanel() {
   const p = selected();
   const thinking = state.scanning || state.deciding || state.toolCalls.some((t) => t.state === 'running');
@@ -664,6 +818,7 @@ function agentPanel() {
               : 'The proposed writes are inert. Nothing changes in Jira until a named approver acts.'}`
           : '<b>No approval outstanding</b>The queue is clear. The next scan will surface fresh proposals here.'}
       </div>
+      ${surfacesStack()}
       <div>
         <h3>Action history</h3>
         <div class="timeline">
@@ -747,7 +902,7 @@ function render() {
   } else if (state.issuePanelKey) {
     body = `<main class="layout single">${detailPanel()}${agentPanel()}</main>`;
   } else {
-    body = `<main class="layout">${queuePanel()}${detailPanel()}${agentPanel()}</main>`;
+    body = `${loopStrip()}<main class="layout">${queuePanel()}${detailPanel()}${agentPanel()}</main>`;
   }
   $root.innerHTML = `${topbar()}${body}
     <footer class="foot">
@@ -817,7 +972,7 @@ function scanSteps(meta) {
   const fresh = meta && Array.isArray(meta.newKeys) ? meta.newKeys.length : state.proposals.length;
   const known = meta && Array.isArray(meta.alreadyTriagedKeys) ? meta.alreadyTriagedKeys.length : 0;
   return [
-    { name: 'scanQueue', desc: state.projectKey ? `Read project ${state.projectKey}. ${fetched} issues checked, ${known} already decided and skipped.` : 'No project key given yet, so nothing was scanned.', sources: state.projectKey ? [`Project ${state.projectKey}`] : [] },
+    { name: 'scanQueue', desc: meta && typeof meta.waitingLoaded === 'number' ? `Loaded ${meta.waitingLoaded} waiting proposal${meta.waitingLoaded === 1 ? '' : 's'} stored server side, each with its original requester. Nothing was scanned or re-requested in your name.` : state.projectKey ? `Read project ${state.projectKey}. ${fetched} issues checked, ${known} already decided and skipped.` : 'No project key given yet, so nothing was scanned.', sources: state.projectKey ? [`Project ${state.projectKey}`] : ['Stored proposals'] },
     { name: 'classifyIssues', desc: `${fresh} new issues classified by the same rubric every time: category, priority, component.`, sources: ['Classification rubric'] },
     { name: 'matchPrecedent', desc: 'Each issue matched against recorded decisions, with the closest precedent cited.', sources: ['Decision log'] },
     { name: 'checkContradictions', desc: 'Proposals checked against recorded decisions that point the other way.', sources: ['Decision log'] },
@@ -825,24 +980,20 @@ function scanSteps(meta) {
   ];
 }
 
-function selectSteps(p) {
-  return [
-    { name: 'explainIssue', desc: `Rebuilt the verdict for ${p.issueKey} from issue text and rubric.`, sources: [`Issue ${p.issueKey}`, 'Classification rubric'], ms: 420 },
-    { name: 'checkPrecedent', desc: p.precedentKey
-        ? `Closest recorded decision is ${p.precedentKey}. Confidence ${pct(p.confidence)} with reasons shown.`
-        : 'No close precedent. This decision becomes the first of its kind.',
-      sources: p.precedentKey ? [`Decision ${p.precedentKey}`] : ['Decision log'], ms: 460 },
-    { name: 'requestApproval', desc: 'Writes held. Approval, rejection or an override with a reason are the only ways forward.',
-      finalState: 'held', sources: ['Approval gate'], ms: 380 },
-  ];
-}
+// Viewing a stored proposal is read only. Selection must not stream
+// explain, precedent check or approval request steps in the viewer's
+// name: the proposal already exists with its original requester.
 
 /* ------------------------------------------------------------------ */
 /* Actions                                                             */
 /* ------------------------------------------------------------------ */
 async function loadAll() {
   const [queue, log, settings] = await Promise.all([
-    callResolver('getQueue', { projectKey: state.projectKey }, demoQueue),
+    // Load what is already waiting, server side, with each stored
+    // requester intact. Opening the page never scans and never
+    // re-requests a proposal in the viewer's name; the project key in
+    // context only prefills the scan box for an explicit scan.
+    callResolver('getQueue', {}, demoQueue),
     callResolver('getDecisionLog', {}, demoLog),
     callResolver('getSettings', {}, demoSettings),
   ]);
@@ -851,6 +1002,7 @@ async function loadAll() {
   applySettings(settings);
   state.loading = false;
   render();
+  ensureLinkedContext(state.selectedKey);
   streamToolCalls(scanSteps(queue));
 }
 
@@ -862,7 +1014,21 @@ function applyStats(stats) {
 function applyQueue(queue) {
   if (queue?.currentAccountId) state.currentAccountId = queue.currentAccountId;
   applyStats(queue?.stats);
-  const proposals = (queue && Array.isArray(queue.proposals) ? queue.proposals : []).map(normalize);
+  // Merge the server side waiting queue beside any fresh scan results,
+  // deduped by proposal, so proposals requested by other people stay
+  // visible and decidable without a rescan in the viewer's name.
+  const merged = [];
+  const seen = new Set();
+  for (const raw of [
+    ...(queue && Array.isArray(queue.proposals) ? queue.proposals : []),
+    ...(queue && Array.isArray(queue.pendingProposals) ? queue.pendingProposals : []),
+  ]) {
+    const key = raw.proposalId || raw.id || raw.issueKey;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(raw);
+  }
+  const proposals = merged.map(normalize);
   const before = new Set(state.proposals.map((p) => p.issueKey));
   state.freshKeys = new Set(proposals.filter((p) => !before.has(p.issueKey)).map((p) => p.issueKey));
   state.proposals = proposals;
@@ -922,8 +1088,16 @@ async function scan() {
   const queue = await callResolver('getQueue', { projectKey: state.projectKey }, demoQueue);
   await streaming;
   applyQueue(queue);
+  if (state.demoLoop && state.demoLoop.stage === 2) {
+    const followUp = state.proposals.find((p) => p.issueKey === state.demoLoop.followUpKey);
+    if (followUp && followUp.precedentKey === state.demoLoop.firstKey) {
+      state.demoLoop = { ...state.demoLoop, stage: 4 };
+      state.selectedKey = followUp.issueKey;
+    }
+  }
   state.scanning = false;
   render();
+  ensureLinkedContext(state.selectedKey);
   await streamToolCalls(scanSteps(queue));
   pushHistory(`Scanned project ${state.projectKey}`,
     `${state.proposals.length} waiting for approval · just now`, '');
@@ -938,33 +1112,70 @@ async function seedDemo() {
   const input = document.getElementById('projectKey');
   if (input) state.projectKey = input.value.trim().toUpperCase();
   if (!state.projectKey && !state.demo) {
-    state.resolverError = 'Enter a Jira project key before seeding demo issues.';
+    state.resolverError = 'Enter a Jira project key before running the judge demo.';
     render();
     toast('<span>⚠</span><span><b>Project key needed.</b> Demo issues are created in the project you name.</span>');
     return;
   }
   state.seeding = true;
+  state.view = 'queue';
   render();
-  const result = await callResolver('seedDemo', { projectKey: state.projectKey }, () => ({
-    created: [], skipped: [], failures: [],
-    note: 'Demo mode already shows seeded sample data. Inside Jira this creates nine labelled sample issues.',
-  }));
+  const streaming = streamToolCalls([
+    { name: 'seedDemoIssues', desc: `Creating the nine labelled sample issues in ${state.projectKey || 'the demo project'}, skipping any already present.`, sources: ['tidy-demo-seed label'], ms: 700 },
+    { name: 'scanQueue', desc: 'Scanning the seeded issues in the same press, from their known keys rather than the search index.', sources: ['Classification rubric'], ms: 640 },
+    { name: 'matchPrecedent', desc: 'Matching each sample against recorded decisions, with duplicates flagged.', sources: ['Decision log'], ms: 600 },
+    { name: 'proposeTriage', desc: 'Proposals stored inert. Every write waits for a named approver who is not the requester.', finalState: 'held', sources: ['Approval gate'], ms: 560 },
+  ]);
+  const result = await callResolver('seedDemo', { projectKey: state.projectKey }, () => {
+    const queue = demoQueue();
+    return {
+      ...queue,
+      created: [], skipped: [], failures: [],
+      loop: {
+        firstKey: queue.proposals[0]?.issueKey || null,
+        followUpKey: queue.proposals[1]?.issueKey || null,
+        duplicateKeys: [],
+        firstDecided: false,
+        citationLive: false,
+        steps: [
+          { id: 'seeded', title: 'Seeded and scanned in one press', detail: 'Demo data is already showing. Inside Jira this press creates nine labelled sample issues and stores their proposals.' },
+          { id: 'decide', title: 'A second person overrides the weak call', detail: 'Whoever pressed the button requested these proposals, so a different named human decides, with a reason.' },
+          { id: 'rescan', title: 'Scan the project again', detail: 'Stored proposals refresh against the new memory.' },
+          { id: 'cite', title: 'The similar follow up cites that decision', detail: 'The follow up follows the recorded call and flags the contradiction. That citation is the loop closing.' },
+        ],
+      },
+    };
+  });
+  await streaming;
   state.seeding = false;
   if (result && result.error) {
     render();
-    toast(`<span>⚠</span><span><b>Seeding refused.</b> ${esc(result.error)}</span>`);
+    toast(`<span>⚠</span><span><b>Judge demo refused.</b> ${esc(result.error)}</span>`);
     return;
   }
+  // One press, one result: the proposals arrive with the seed, so the
+  // inbox fills from this response alone. No second scan round trip,
+  // and no dependence on the Jira search index catching up.
+  applyQueue(result);
+  if (result.settings) applySettings(result);
   const created = result?.created?.length || 0;
   const skipped = result?.skipped?.length || 0;
   const failed = result?.failures?.length || 0;
-  pushHistory('Demo issues seeded',
-    `${created} created, ${skipped} already present${failed ? `, ${failed} failed` : ''} · just now`, '');
+  if (result.loop) {
+    state.demoLoop = {
+      ...result.loop,
+      stage: result.loop.citationLive ? 4 : result.loop.firstDecided ? 2 : 1,
+    };
+    if (state.demoLoop.firstKey
+      && state.proposals.some((p) => p.issueKey === state.demoLoop.firstKey)) {
+      state.selectedKey = state.demoLoop.firstKey;
+    }
+  }
+  pushHistory('Judge demo seeded and scanned',
+    `${created} created, ${skipped} already present${failed ? `, ${failed} failed` : ''} · ${state.proposals.length} proposals waiting · just now`, '');
   render();
-  toast(`<span>✓</span><span><b>Demo issues ready.</b> ${created} created, ${skipped} already present${failed ? `, ${failed} failed` : ''}. Labelled tidy-demo-seed, safe to delete. No decision was created. Override the weak checkout call, scan again, and watch the similar report cite it.</span>`);
-  if (!state.demo) await scan();
+  toast(`<span>✓</span><span><b>Judge demo ready.</b> ${created} sample issues created, ${skipped} already present${failed ? `, ${failed} failed` : ''}, ${state.proposals.length} proposals waiting, every write held. No decision was created. A second named person overrides the weak checkout call, then scan again and watch the similar report cite it.</span>`);
 }
-
 
 async function decide(decision) {
   const p = selected();
@@ -1017,6 +1228,9 @@ async function decide(decision) {
   const row = document.getElementById(`row-${CSS.escape(p.issueKey)}`);
   if (row) { row.classList.add('leaving'); await wait(430); }
 
+  if (state.demoLoop && p.issueKey === state.demoLoop.firstKey && state.demoLoop.stage === 1) {
+    state.demoLoop = { ...state.demoLoop, stage: 2 };
+  }
   if (state.demo) state.decidedDemoKeys.add(p.issueKey);
   state.proposals = state.proposals.filter((x) => x.issueKey !== p.issueKey);
   state.sessionDecisions += 1;
@@ -1044,6 +1258,7 @@ async function decide(decision) {
       }, ...state.log];
     }
   }
+  ensureLinkedContext(state.selectedKey);
   pushHistory(
     `${p.issueKey} ${decision}${held ? ' and held' : ''}`,
     `${p.category} · ${p.priority} · ${p.component} · just now`,
@@ -1051,10 +1266,6 @@ async function decide(decision) {
   );
   render();
   toast(`<span>${held ? '⛔' : '✓'}</span><span><b>${esc(p.issueKey)} ${esc(decision)}${held ? ', write held' : ''}.</b> ${esc(reason)}</span>`);
-  if (state.proposals.length) {
-    const next = selected();
-    if (next) streamToolCalls(selectSteps(next));
-  }
 }
 
 async function toggleFreeze() {
@@ -1095,13 +1306,14 @@ async function loadIssuePanel(issueKey) {
     render();
     return;
   }
-  const proposal = normalize(panel.verdict ? { ...panel.verdict, proposalId: panel.proposal?.id, summary: panel.issue?.summary, current: panel.issue } : panel, 0);
+  if (panel.currentAccountId) state.currentAccountId = panel.currentAccountId;
+  const proposal = normalize(panel.verdict ? { ...panel.verdict, linkedContext: panel.linkedContext || null, proposalId: panel.proposal?.id, requestedBy: panel.requestedBy || panel.proposal?.requestedBy || null, summary: panel.issue?.summary, current: panel.issue } : panel, 0);
+  if (panel.linkedContext) state.contextByKey[proposal.issueKey] = panel.linkedContext;
   state.proposals = [proposal];
   state.selectedKey = proposal.issueKey;
   applySettings(settings);
   state.loading = false;
   render();
-  streamToolCalls(selectSteps(proposal));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1113,6 +1325,18 @@ $root.addEventListener('click', (event) => {
   const action = el.dataset.action;
   if (action === 'scan') scan();
   else if (action === 'seed') seedDemo();
+  else if (action === 'loop-close') { state.demoLoop = null; render(); }
+  else if (action === 'loop-rescan') scan();
+  else if (action === 'loop-open') {
+    if (el.dataset.key && state.proposals.some((p) => p.issueKey === el.dataset.key)) {
+      state.selectedKey = el.dataset.key;
+      state.overrideOpen = false;
+      render();
+      ensureLinkedContext(el.dataset.key);
+      document.getElementById(`row-${CSS.escape(el.dataset.key)}`)
+        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
   else if (action === 'decide') decide(el.dataset.decision);
   else if (action === 'freeze') toggleFreeze();
   else if (action === 'toggle-override') { state.overrideOpen = !state.overrideOpen; render(); }
@@ -1123,8 +1347,7 @@ $root.addEventListener('click', (event) => {
       state.selectedKey = el.dataset.key;
       state.overrideOpen = false;
       render();
-      const p = selected();
-      if (p) streamToolCalls(selectSteps(p));
+      ensureLinkedContext(el.dataset.key);
     }
   }
 });
