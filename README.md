@@ -123,7 +123,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.4.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 2.5.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -146,7 +146,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-253 tests cover classification, precedent citation, contradiction
+293 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, agreement rates, label
@@ -164,3 +164,8 @@ never be invented.
 
 
 Impact model, labelled not measured revenue: typical 4.35 minutes saved per issue, 14.5 hours monthly at 200 issues. Proposed pricing free up to 10 users, $1.50 per user monthly for 11 to 100, untested, no revenue claimed. External pilot pack prepared.
+
+## Evaluation update
+
+Production 2.5. 293 tests. Duplicate detection 4/5. Kafka precedent 57.5 vs 49 baseline, a gain of 8.5. Spark was a negative result, reported as such. Pricing: free core, Team $1.50 per user per month. Submitted to Codegeist 2026 on Devpost: https://devpost.com/software/tidy-rvcj0f
+
