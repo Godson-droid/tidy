@@ -144,7 +144,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.6.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 2.8.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -167,13 +167,16 @@ keeps the Sharing installation link path open.
 
 npm test
 
-302 tests cover classification, precedent citation, contradiction
+304 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
 guard, title imperative feature signals, agreement rates, label
 vocabulary guards, modern and legacy priority mapping, one press
-demo seeding and the MCP tool surface. A continuous integration workflow
+demo seeding, the MCP tool surface and the requester rule: the
+signed in person who scans or proposes is the requester, so that
+person cannot approve their own proposal and a second named human
+must decide. A continuous integration workflow
 for the tests, lint and gate demonstration is prepared in
 .github/workflows and awaits a repository permission to land. The trust
 model is in docs/SECURITY.md.

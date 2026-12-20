@@ -16,7 +16,7 @@ frozen gain interval including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 2.6.0
+A Forge demo site with Rovo Enterprise has Tidy production 2.8.0
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -65,8 +65,10 @@ without it.
 Seeded demo data in one press: enter a project key on the Tidy
 global page and press Seed demo issues. Nine labelled sample issues
 are created in that project, idempotently and safe to delete, with no
-decision or precedent created. Scan, override the weak checkout call,
-scan again, and the similar follow up report cites your decision.
+decision or precedent created. Scan, then have a second named person override the weak checkout
+call, because the person who scans is the requester and cannot
+decide their own proposals. Scan again, and the similar follow up
+report cites that decision.
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
 honest limits are in the README. The trust model is in SECURITY.md
@@ -76,7 +78,7 @@ in this folder.
 
 npm test
 
-302 tests cover classification, precedent citation, contradiction
+304 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy

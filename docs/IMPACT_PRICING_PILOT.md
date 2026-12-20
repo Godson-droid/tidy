@@ -3,11 +3,13 @@
 deploy or outreach sent in this slice. No manufactured user or revenue.
 
 Superseded in part later on 20 Dec 2026, kept as the dated record of
-this slice. Since it was written: tests rose from 253 to 302, the
+this slice. Since it was written: tests rose from 253 to 304, the
 duplicate flag from 2 of 5 to 4 of 5 with flags on 4 of 23 non
-duplicates, production reached 2.6.0 with one press demo seeding and
+duplicates, production reached 2.8.0 with one press demo seeding,
 rovo:mcp tools widened so external agents can scan and propose while
-no tool can approve or apply, the entry was submitted, preregistered
+no tool can approve or apply, and the requester taken from the
+signed in context so the person who scans cannot approve their own
+proposal, the entry was submitted, preregistered
 real backlog studies landed with precedent gains excluding zero on
 Kafka and Flink after the Spark negative and a fourth on Cassandra
 whose frozen gain interval included zero, a live Rovo proposal was

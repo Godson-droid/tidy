@@ -115,20 +115,24 @@ and Rovo run, QA gate and resweep 20 December, video and page final
 
 ## Current state, 20 December 2026 QA gate
 
-Production 2.6.0 deployed 20 December 2026. Since 2.5.0: one press
+Production 2.8.0 deployed 20 December 2026. Since 2.5.0: one press
 demo seeding of nine labelled sample issues from the global page,
 idempotent, creating no decision or precedent and refused while
 frozen; rovo:mcp tools widened from read only to all six actions so
 external agents can scan and propose, with no tool able to approve
 or apply; a continuous integration workflow prepared and awaiting a
 repository permission to land; a written trust
-model in docs/SECURITY.md; and a fourth preregistered real backlog
+model in docs/SECURITY.md; the requester taken from the signed in
+context, so the person who scans or proposes cannot approve their
+own proposal and a second named human must decide, with field
+writes sent separately so one rejected field cannot block the rest;
+and a fourth preregistered real backlog
 study on Apache Cassandra where the frozen gain of 5.5 points had an
 interval including zero, reported as no measured frozen gain. The
 triage core measured by the studies is unchanged. Clean site Sharing
 link run under a second account done 13 December 2026, three faults
 found and fixed in 2.2.0 and 2.3.0, regression tests replay the
-sequence. 302 tests pass, experiment rerun reproduces 46.4 to 92.9
+sequence. 304 tests pass, experiment rerun reproduces 46.4 to 92.9
 percent exact match on 28 measured issues. Duplicate matching stems
 tokens, uses a standard stop word list and ignores long instance
 numbers, with its thresholds unchanged: the flag catches 4 of 5 seeded

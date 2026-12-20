@@ -152,7 +152,11 @@ function latestProposalFor(proposals, issueKey) {
   return matches[0] ?? null;
 }
 
-export async function scanQueue(payload) {
+export function requesterForContext(context) {
+  return context?.accountId ?? "rovo";
+}
+
+export async function scanQueue(payload, context) {
   const projectKey = validProjectKey(payload);
   if (!projectKey) {
     return { error: "Give a valid Jira project key, for example APP." };
@@ -178,7 +182,7 @@ export async function scanQueue(payload) {
       (p) => p.issueKey === classification.issueKey,
     );
     if (!proposal) {
-      proposal = makeProposal(classification, "rovo", {
+      proposal = makeProposal(classification, requesterForContext(context), {
         at: new Date().toISOString(),
       });
       proposals[proposal.id] = proposal;
@@ -194,6 +198,9 @@ export async function scanQueue(payload) {
         proposalsRefreshed += 1;
       }
       proposal = refreshed;
+      if (proposal.requestedBy === "rovo" && context?.accountId) {
+        proposal = { ...proposal, requestedBy: context.accountId };
+      }
       proposals[proposal.id] = proposal;
       proposalsChanged = true;
       proposalsReused += 1;
@@ -293,7 +300,7 @@ export async function checkPrecedent(payload) {
   };
 }
 
-export async function proposeTriage(payload) {
+export async function proposeTriage(payload, context) {
   const issueKey = validIssueKey(payload);
   if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
   const [issue, memory, proposals, settings] = await Promise.all([
@@ -340,7 +347,7 @@ export async function proposeTriage(payload) {
   // The requester is always the agent. Accepting a caller supplied
   // requester would let a caller name someone else and bend the self
   // approval check, so the payload field is ignored on purpose.
-  const proposal = makeProposal(classification, "rovo", {
+  const proposal = makeProposal(classification, requesterForContext(context), {
     id: `proposal:${issueKey}:${Date.now()}`,
     at: new Date().toISOString(),
   });
@@ -377,23 +384,43 @@ export async function readTriageLog(payload) {
   };
 }
 
+export function fieldWritesForPlan(plan) {
+  const writes = [];
+  if (plan.addLabels.length) writes.push({ field: "labels", value: plan.mergedLabels });
+  if (plan.setPriority) writes.push({ field: "priority", value: { name: plan.setPriorityName ?? mapPriority(plan.setPriority) } });
+  if (plan.setComponent) writes.push({ field: "components", value: plan.mergedComponents.map((name) => ({ name })) });
+  return writes;
+}
+
+async function jiraErrorDetail(response) {
+  try {
+    const body = await response.json();
+    return (body.errorMessages ?? []).join(" ")
+      || Object.entries(body.errors ?? {}).map(([k, v]) => `${k}: ${v}`).join(" ")
+      || body.message || "";
+  } catch { return ""; }
+}
+
+// Write field by field. A project screen may not carry priority or
+// components, and Jira then rejects the whole update with 400. Sending
+// fields separately lets the writable fields land and names the skipped
+// field instead of failing the approved write outright.
 async function executePlan(plan) {
-  const fields = {};
-  if (plan.addLabels.length) fields.labels = plan.mergedLabels;
-  // The plan already carries the priority name in the scheme the live
-  // issue uses, modern or legacy. Remapping here would write a name
-  // the project may not have.
-  if (plan.setPriority) fields.priority = { name: plan.setPriorityName ?? mapPriority(plan.setPriority) };
-  if (plan.setComponent) {
-    fields.components = plan.mergedComponents.map((name) => ({ name }));
-  }
-  if (Object.keys(fields).length) {
+  const notes = [];
+  for (const write of fieldWritesForPlan(plan)) {
     const response = await api.asUser().requestJira(route`/rest/api/3/issue/${plan.issueKey}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields }),
+      body: JSON.stringify({ fields: { [write.field]: write.value } }),
     });
-    if (!response.ok) throw new Error(`Jira update failed with ${response.status}`);
+    if (!response.ok) {
+      const detail = await jiraErrorDetail(response);
+      if (response.status === 400) {
+        notes.push(`Skipped ${write.field}: Jira rejected it with 400${detail ? ` (${detail})` : ""}. The field may not be on this project screen.`);
+        continue;
+      }
+      throw new Error(`Jira update failed with ${response.status}${detail ? `: ${detail}` : ""}`);
+    }
   }
   if (plan.comment) {
     const response = await api
@@ -409,8 +436,12 @@ async function executePlan(plan) {
           },
         }),
       });
-    if (!response.ok) throw new Error(`Jira comment failed with ${response.status}`);
+    if (!response.ok) {
+      const detail = await jiraErrorDetail(response);
+      throw new Error(`Jira comment failed with ${response.status}${detail ? `: ${detail}` : ""}`);
+    }
   }
+  return notes;
 }
 
 async function recordOutcome(proposal, options = {}) {
@@ -464,9 +495,10 @@ async function applyDecided(proposal, proposals) {
     requireKnownComponent: true,
   });
 
+  let writeNotes = [];
   if (!plan.alreadyApplied) {
     try {
-      await executePlan(plan);
+      writeNotes = await executePlan(plan);
     } catch (error) {
       const failed = { ...proposal, applyStatus: "failed", heldReason: error.message };
       proposals[proposal.id] = failed;
@@ -497,7 +529,7 @@ async function applyDecided(proposal, proposals) {
     deltaSummary: plan.deltaSummary,
     applyStatus: applied.applyStatus,
     alreadyApplied: plan.alreadyApplied,
-    notes: plan.notes,
+    notes: [...(plan.notes ?? []), ...writeNotes],
   });
   return {
     status: applied.status,
@@ -506,7 +538,7 @@ async function applyDecided(proposal, proposals) {
     alreadyApplied: plan.alreadyApplied,
     held: false,
     deltaSummary: plan.deltaSummary,
-    notes: plan.notes,
+    notes: [...(plan.notes ?? []), ...writeNotes],
     plan,
     proposal: applied,
     stats: agreementStats(await loadLog()),
@@ -646,7 +678,7 @@ resolver.define("getQueue", async ({ payload, context }) => {
     };
   }
   try {
-    return { ...(await scanQueue(payload)), currentAccountId: context?.accountId ?? null };
+    return { ...(await scanQueue(payload, context)), currentAccountId: context?.accountId ?? null };
   } catch (error) {
     return {
       error: error.message,

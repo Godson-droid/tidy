@@ -1,7 +1,7 @@
 # Tidy security and trust model
 
 What Tidy can do, what it cannot do, and where each claim is tested.
-Production 2.6.0, Runs on Atlassian eligible. Four scopes only:
+Production 2.8.0, Runs on Atlassian eligible. Four scopes only:
 read:jira-work, write:jira-work, read:jira-user, storage:app.
 
 ## Data flow
@@ -21,9 +21,13 @@ neither has a private write path.
    at most a pending proposal. Tested in test/gate.test.js and
    test/rovo-actions.test.js.
 2. The requester cannot decide their own proposal, and agent
-   identities can never decide. The approver identity comes from the
-   signed in context only; a caller supplied requester or approver
-   field is ignored, so it cannot bend the check.
+   identities can never decide. The requester is the signed in
+   person who scanned or proposed, taken from the signed in context
+   only, or the agent identity when no person invoked the action.
+   The approver identity also comes from the signed in context only;
+   a caller supplied requester or approver field is ignored, so it
+   cannot bend the check. Tested in
+   test/resolver-regression.test.js.
 3. The administrator freeze halts all writes, including demo seeding.
    Proposals can still be created and read while frozen, rejection
    still records because it writes nothing, and approval lands after
