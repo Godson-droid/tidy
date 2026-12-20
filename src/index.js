@@ -12,7 +12,13 @@ import api, { route } from "@forge/api";
 const Resolver = ResolverImport.default ?? ResolverImport;
 import { kvs } from "@forge/kvs";
 import { classify, scan } from "./core/triage.js";
-import { planDemoSeed, DEMO_SEED_LABEL } from "./core/demo-seed.js";
+import {
+  planDemoSeed,
+  demoLoopGuide,
+  DEMO_ISSUES,
+  DEMO_SEED_LABEL,
+} from "./core/demo-seed.js";
+import { buildLinkedContext } from "./core/context.js";
 import {
   makeProposal,
   decide,
@@ -76,6 +82,13 @@ function normaliseIssue(issue) {
     reporter: fields.reporter?.accountId ?? null,
     projectKey: fields.project?.key ?? String(issue.key ?? "").split("-")[0],
     comments: (fields.comment?.comments ?? []).map((c) => flattenDescription(c.body)),
+    // Raw link bearing fields for the linked context panel. These stay
+    // server side; only the built context list reaches the interface.
+    issueLinks: fields.issuelinks ?? [],
+    parent: fields.parent ?? null,
+    subtasks: fields.subtasks ?? [],
+    descriptionNode: fields.description ?? null,
+    commentNodes: (fields.comment?.comments ?? []).map((c) => c.body),
   };
 }
 
@@ -90,7 +103,7 @@ async function fetchIssues(projectKey) {
   const jql = jqlForProject(projectKey);
   const response = await api
     .asUser()
-    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,description,labels,priority,components,status,created,reporter,project`);
+    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,description,labels,priority,components,status,created,reporter,project,issuelinks,parent,subtasks`);
   if (!response.ok) {
     let detail = "";
     try {
@@ -106,10 +119,55 @@ async function fetchIssues(projectKey) {
 async function fetchIssue(issueKey) {
   const response = await api
     .asUser()
-    .requestJira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,priority,components,status,created,reporter,project,comment`);
+    .requestJira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,priority,components,status,created,reporter,project,comment,issuelinks,parent,subtasks`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Jira issue read failed with ${response.status}`);
   return normaliseIssue(await response.json());
+}
+
+// Remote links are where Jira records a linked Confluence page on the
+// issue. Reading them needs only the existing read:jira-work scope.
+// A failure here never fails triage: the panel shows issue and
+// description links and says remote links could not be read.
+async function fetchRemoteLinks(issueKey) {
+  try {
+    const response = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/issue/${issueKey}/remotelink`);
+    if (!response.ok) return { links: [], unavailable: true };
+    const body = await response.json();
+    return { links: Array.isArray(body) ? body : [], unavailable: false };
+  } catch {
+    return { links: [], unavailable: true };
+  }
+}
+
+export function linkedContextFromIssue(issue, remote = null) {
+  return buildLinkedContext({
+    issueKey: issue.key,
+    issueLinks: issue.issueLinks,
+    parent: issue.parent,
+    subtasks: issue.subtasks,
+    remoteLinks: remote?.links ?? [],
+    description: issue.descriptionNode,
+    comments: issue.commentNodes,
+    remoteLinksChecked: remote !== null,
+    remoteLinksUnavailable: Boolean(remote?.unavailable),
+  });
+}
+
+export async function getLinkedContext(payload, context) {
+  const issueKey = validIssueKey(payload, context);
+  if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
+  const issue = await fetchIssue(issueKey);
+  if (!issue) return { error: `Issue ${issueKey} was not found.` };
+  const remote = await fetchRemoteLinks(issueKey);
+  return {
+    issueKey,
+    linkedContext: linkedContextFromIssue(issue, remote),
+    readOnly: true,
+    writesToJira: false,
+  };
 }
 
 // Null means the component list could not be read. The planner then skips
@@ -146,6 +204,35 @@ function pendingProposals(proposals) {
   return Object.values(proposals).filter((p) => p.status === "pending");
 }
 
+// A stored proposal as the approval queue renders it. The classification
+// is flattened beside the proposal identity, and requestedBy is carried
+// exactly as stored: loading the waiting queue must never re-request a
+// proposal as the viewer, or the original requester is lost and the
+// viewer becomes self blocked on a call they only came to decide.
+export function proposalView(proposal) {
+  const classification = proposal.classification ?? {};
+  return {
+    ...classification,
+    proposalId: proposal.id,
+    issueKey: proposal.issueKey,
+    status: proposal.status,
+    requestedBy: proposal.requestedBy,
+    requestedAt: proposal.requestedAt ?? null,
+    summary: classification.issueSummary || classification.summary || "",
+    verdict: classification.summary ?? null,
+    proposedCall: proposal.proposedCall ?? null,
+  };
+}
+
+// Every proposal still waiting for a decision, oldest request first, in
+// queue shape. This is what another approver loads on open, server side,
+// with no scan and no re-request in their name.
+export function waitingProposals(proposals) {
+  return pendingProposals(proposals ?? {})
+    .sort((a, b) => String(a.requestedAt ?? "").localeCompare(String(b.requestedAt ?? "")))
+    .map(proposalView);
+}
+
 function latestProposalFor(proposals, issueKey) {
   const matches = Object.values(proposals).filter((p) => p.issueKey === issueKey);
   matches.sort((a, b) => String(b.requestedAt ?? "").localeCompare(String(a.requestedAt ?? "")));
@@ -156,22 +243,12 @@ export function requesterForContext(context) {
   return context?.accountId ?? "rovo";
 }
 
-export async function scanQueue(payload, context) {
-  const projectKey = validProjectKey(payload);
-  if (!projectKey) {
-    return { error: "Give a valid Jira project key, for example APP." };
-  }
-  const [issues, memory, settings, proposals, log] = await Promise.all([
-    fetchIssues(projectKey),
-    loadMemory(),
-    loadSettings(),
-    loadProposals(),
-    loadLog(),
-  ]);
-  const result = scan(issues, memory, { precedent: payload?.precedent !== false });
-  // A scan proposes. Each fresh classification gets a stored pending
-  // proposal, reused on rescan, so the interface approve action always
-  // decides a real proposal and nothing is written before that decision.
+// A scan proposes. Each fresh classification gets a stored pending
+// proposal, reused on rescan, so the interface approve action always
+// decides a real proposal and nothing is written before that decision.
+// Shared by the queue scan and the one press demo so the two paths can
+// never store proposals differently.
+async function storeScanProposals(result, issues, context, proposals) {
   const byKey = new Map(issues.map((i) => [i.key, i]));
   let proposalsChanged = false;
   let proposalsCreated = 0;
@@ -197,10 +274,11 @@ export async function scanQueue(payload, context) {
         || refreshed.classification?.precedentKey !== proposal.classification?.precedentKey) {
         proposalsRefreshed += 1;
       }
+      // The stored requester stands. A rescan by another person refreshes
+      // the classification only; it never re-requests the proposal in the
+      // viewer's name, so the self approval check keeps judging the
+      // person who actually asked for the call.
       proposal = refreshed;
-      if (proposal.requestedBy === "rovo" && context?.accountId) {
-        proposal = { ...proposal, requestedBy: context.accountId };
-      }
       proposals[proposal.id] = proposal;
       proposalsChanged = true;
       proposalsReused += 1;
@@ -213,6 +291,10 @@ export async function scanQueue(payload, context) {
       summary: classification.issueSummary || issue.summary || "",
       verdict: classification.summary,
       owner: issue.reporter ?? null,
+      // Issue and description links only in a scan. Remote links, where
+      // a Confluence page is recorded, load lazily for the selected
+      // issue so a fifty issue scan stays one search call.
+      linkedContext: issue.key ? linkedContextFromIssue(issue) : null,
       current: {
         labels: issue.labels ?? [],
         priority: issue.priority ?? null,
@@ -222,20 +304,37 @@ export async function scanQueue(payload, context) {
     };
   });
   if (proposalsChanged) await kvs.set(PROPOSALS_KEY, proposals);
+  return { enriched, proposalsCreated, proposalsReused, proposalsRefreshed };
+}
+
+export async function scanQueue(payload, context) {
+  const projectKey = validProjectKey(payload);
+  if (!projectKey) {
+    return { error: "Give a valid Jira project key, for example APP." };
+  }
+  const [issues, memory, settings, proposals, log] = await Promise.all([
+    fetchIssues(projectKey),
+    loadMemory(),
+    loadSettings(),
+    loadProposals(),
+    loadLog(),
+  ]);
+  const result = scan(issues, memory, { precedent: payload?.precedent !== false });
+  const stored = await storeScanProposals(result, issues, context, proposals);
   return {
     ...result,
-    proposals: enriched,
+    proposals: stored.enriched,
     projectKey,
     settings,
     writesToJira: false,
-    proposalsCreated,
-    proposalsReused,
-    proposalsRefreshed,
+    proposalsCreated: stored.proposalsCreated,
+    proposalsReused: stored.proposalsReused,
+    proposalsRefreshed: stored.proposalsRefreshed,
     note: settings.frozen
       ? "Pending proposals are stored and nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
       : "Pending proposals are stored and nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides each one in Tidy.",
     stats: agreementStats(log.length ? log : memory),
-    pendingProposals: pendingProposals(proposals),
+    pendingProposals: waitingProposals(proposals),
   };
 }
 
@@ -245,16 +344,17 @@ export async function explainIssue(payload) {
   const [issue, memory] = await Promise.all([fetchIssue(issueKey), loadMemory()]);
   if (!issue) return { error: `Issue ${issueKey} was not found.` };
   let queue = [];
-  try {
-    queue = await fetchIssues(issue.projectKey);
-  } catch {
-    queue = [];
-  }
+  let remote = { links: [], unavailable: true };
+  [queue, remote] = await Promise.all([
+    fetchIssues(issue.projectKey).catch(() => []),
+    fetchRemoteLinks(issueKey),
+  ]);
   return {
     ...classify(issue, memory, {
       queue,
       precedent: payload?.precedent !== false,
     }),
+    linkedContext: linkedContextFromIssue(issue, remote),
     readOnly: true,
     writesToJira: false,
   };
@@ -288,6 +388,7 @@ export async function checkPrecedent(payload) {
     priority: explanation.priority,
     risk: explanation.risk,
     reasons: explanation.reasons,
+    linkedContext: explanation.linkedContext ?? null,
     readOnly: true,
     writesToJira: false,
     proposalCreated: false,
@@ -589,12 +690,17 @@ async function decideProposal(payload, context) {
 }
 
 
-// One press demo seeding for a judge on a fresh site. Creates the nine
-// labelled sample issues in the named project and nothing else: no
-// decision, no precedent, no memory, so the first decision is still a
-// human one. Idempotent by summary, so a second press creates nothing.
-// Refused while writes are frozen, because the freeze halts all writes
-// and seeding is a write. The presser must be a named signed in person.
+// One press judge demo for a fresh site. A single press creates the
+// nine labelled sample issues in the named project, scans them and
+// stores the inert proposals, so the approval inbox is populated
+// before the judge has to find a second button. It writes no decision,
+// no precedent and no memory: the first decision is still a human one.
+// Idempotent by summary, so a second press creates nothing and simply
+// rescans, which is also how the follow up citation appears after the
+// weak checkout call is overridden. Refused while writes are frozen,
+// because the freeze halts all writes and seeding is a write. The
+// presser must be a named signed in person, and becomes the requester
+// of the stored proposals, so self approval stays refused.
 export async function seedDemoIssues(payload, context) {
   const projectKey = validProjectKey(payload);
   if (!projectKey) return { error: "Give a valid Jira project key, for example APP." };
@@ -605,13 +711,19 @@ export async function seedDemoIssues(payload, context) {
   }
   const jql = `project = ${projectKey} AND labels = ${DEMO_SEED_LABEL}`;
   const search = await api.asUser().requestJira(
-    route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary`,
+    route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,labels`,
   );
   if (!search.ok) return { error: `Jira search failed with ${search.status}` };
-  const existing = ((await search.json()).issues ?? []).map((i) => i.fields?.summary ?? "");
-  const plan = planDemoSeed(existing);
+  const existingBySummary = new Map(
+    ((await search.json()).issues ?? []).map((i) => [
+      String(i.fields?.summary ?? "").trim().toLowerCase().replace(/\s+/g, " "),
+      i.key,
+    ]),
+  );
+  const plan = planDemoSeed([...existingBySummary.keys()]);
   const created = [];
   const failures = [];
+  const keyBySummary = new Map(existingBySummary);
   for (const issue of plan.toCreate) {
     const response = await api.asUser().requestJira(route`/rest/api/3/issue`, {
       method: "POST",
@@ -633,6 +745,10 @@ export async function seedDemoIssues(payload, context) {
     if (response.ok) {
       const body = await response.json();
       created.push({ key: body.key, summary: issue.summary, role: issue.role });
+      keyBySummary.set(
+        issue.summary.trim().toLowerCase().replace(/\s+/g, " "),
+        body.key,
+      );
     } else {
       let detail = "";
       try {
@@ -643,16 +759,92 @@ export async function seedDemoIssues(payload, context) {
       failures.push({ summary: issue.summary, status: response.status, detail });
     }
   }
+  const skipped = plan.skipped.map((issue) => ({
+    key: keyBySummary.get(
+      issue.summary.trim().toLowerCase().replace(/\s+/g, " "),
+    ) ?? null,
+    summary: issue.summary,
+    role: issue.role,
+  }));
+  // Scan from the keys this press created or found, never from a fresh
+  // JQL search: a just created issue can lag the search index, and a
+  // judge whose one press returns an empty inbox has seen no loop.
+  // The sample text is known exactly, so classification needs no read
+  // back. Decided samples split out inside scan, exactly as a queue
+  // scan splits them.
+  const demoIssues = DEMO_ISSUES.flatMap((issue) => {
+    const key = keyBySummary.get(
+      issue.summary.trim().toLowerCase().replace(/\s+/g, " "),
+    );
+    return key
+      ? [{
+          key,
+          summary: issue.summary,
+          description: issue.description,
+          labels: [DEMO_SEED_LABEL],
+          priority: null,
+          components: [],
+          status: "",
+          reporter: null,
+          projectKey,
+        }]
+      : [];
+  });
+  if (!demoIssues.length) {
+    return {
+      error: "No demo issues could be created in this project. "
+        + "Check that the project exists and that you can create issues in it.",
+      projectKey,
+      label: DEMO_SEED_LABEL,
+      created,
+      skipped,
+      failures,
+      total: plan.total,
+    };
+  }
+  const [memory, proposals, log] = await Promise.all([
+    loadMemory(),
+    loadProposals(),
+    loadLog(),
+  ]);
+  const result = scan(demoIssues, memory);
+  const stored = await storeScanProposals(result, demoIssues, context, proposals);
+  const loop = demoLoopGuide(
+    DEMO_ISSUES.map((issue) => keyBySummary.get(
+      issue.summary.trim().toLowerCase().replace(/\s+/g, " "),
+    ) ?? null),
+  );
+  const followUp = stored.enriched.find((p) => p.issueKey === loop.followUpKey);
   return {
+    ...result,
+    proposals: stored.enriched,
+    pendingProposals: waitingProposals(proposals),
     projectKey,
+    settings,
     label: DEMO_SEED_LABEL,
     created,
-    skipped: plan.skipped.map((i) => i.summary),
+    skipped,
     failures,
     total: plan.total,
-    note: "Sample issues only, labelled " + DEMO_SEED_LABEL + " and safe to delete. "
-      + "No decision or precedent was created. Scan the queue, override the weak "
-      + "checkout call, then scan again and watch the similar report cite it.",
+    proposalsCreated: stored.proposalsCreated,
+    proposalsReused: stored.proposalsReused,
+    proposalsRefreshed: stored.proposalsRefreshed,
+    // The seed issues themselves are the only Jira writes in this press.
+    // Every proposed triage write stays held for a named approver.
+    proposalWritesToJira: false,
+    loop: {
+      ...loop,
+      firstDecided: result.alreadyTriagedKeys.includes(loop.firstKey),
+      citationLive: Boolean(
+        followUp && followUp.precedentKey === loop.firstKey,
+      ),
+    },
+    stats: agreementStats(log.length ? log : memory),
+    note: "One press seeded and scanned. Sample issues are labelled "
+      + DEMO_SEED_LABEL + " and safe to delete. No decision or precedent "
+      + "was created, and every proposed write is held. A second named "
+      + "person overrides the weak checkout call, then this button or a "
+      + "scan shows the similar report citing that decision.",
   };
 }
 
@@ -660,21 +852,30 @@ const resolver = new Resolver();
 
 resolver.define("getQueue", async ({ payload, context }) => {
   if (!validProjectKey(payload)) {
+    // Opening Tidy loads what is already waiting, server side. Another
+    // approver sees every pending proposal with its stored requester and
+    // can decide it straight away: no scan, and nothing is re-requested
+    // in the viewer's name. Scanning stays an explicit action.
     const [settings, proposals, log, memory] = await Promise.all([
       loadSettings(),
       loadProposals(),
       loadLog(),
       loadMemory(),
     ]);
+    const waiting = waitingProposals(proposals);
     return {
       fetchedCount: 0,
       newKeys: [],
       alreadyTriagedKeys: [],
-      proposals: [],
-      note: "Give a project key to scan its open queue.",
+      proposals: waiting,
+      waitingLoaded: waiting.length,
+      note: waiting.length
+        ? `${waiting.length} proposal${waiting.length === 1 ? "" : "s"} already waiting for a named approver, loaded as stored. Nothing was re-requested in your name.`
+        : "Nothing is waiting. Give a project key to scan its open queue.",
       settings,
       stats: agreementStats(log.length ? log : memory),
-      pendingProposals: pendingProposals(proposals),
+      pendingProposals: waiting,
+      currentAccountId: context?.accountId ?? null,
     };
   }
   try {
@@ -714,7 +915,10 @@ resolver.define("getIssuePanel", async ({ payload, context }) => {
     proposals[proposal.id] = proposal;
     await kvs.set(PROPOSALS_KEY, proposals);
   }
-  const projectComponents = await fetchProjectComponents(issue.projectKey);
+  const [projectComponents, remote] = await Promise.all([
+    fetchProjectComponents(issue.projectKey),
+    fetchRemoteLinks(issueKey),
+  ]);
   const proposedWrites = previewWrites(
     issue,
     proposal && proposal.status !== "pending" ? proposal : classification,
@@ -733,16 +937,23 @@ resolver.define("getIssuePanel", async ({ payload, context }) => {
       status: issue.status,
     },
     verdict: classification,
+    linkedContext: linkedContextFromIssue(issue, remote),
     precedent: classification.precedent,
     contradiction: classification.contradiction,
     duplicate: classification.duplicate,
     risk: classification.risk,
     proposedWrites,
     proposal,
+    requestedBy: proposal?.requestedBy ?? null,
+    currentAccountId: context?.accountId ?? null,
     settings,
     frozen: settings.frozen,
   };
 });
+
+resolver.define("getLinkedContext", async ({ payload, context }) =>
+  getLinkedContext(payload, context),
+);
 
 resolver.define("seedDemo", async ({ payload, context }) => seedDemoIssues(payload, context));
 
@@ -755,13 +966,14 @@ resolver.define("getDecisionLog", async ({ payload, context }) => ({
   currentAccountId: context?.accountId ?? null,
 }));
 
-resolver.define("getProposals", async () => {
+resolver.define("getProposals", async ({ context }) => {
   const proposals = await loadProposals();
   const all = Object.values(proposals);
   return {
-    pending: all.filter((p) => p.status === "pending"),
+    pending: waitingProposals(proposals),
     decided: all.filter((p) => p.status !== "pending"),
     total: all.length,
+    currentAccountId: context?.accountId ?? null,
   };
 });
 
