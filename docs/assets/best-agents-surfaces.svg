@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Tidy Best Agents surfaces and approval gate</title>
+  <desc id="desc">Rovo agent, MCP tools and Rovo skill all call the same six typed actions. Proposals wait for a named human approver before any Jira write, and every decision becomes precedent memory.</desc>
+  <rect width="1200" height="520" fill="#0a1e38"/>
+  <text x="48" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff">One gate on every surface</text>
+  <text x="48" y="88" font-family="Arial, sans-serif" font-size="16" fill="#a9bedd">Four scopes. No graph scopes. No calls outside Atlassian.</text>
+
+  <g font-family="Arial, sans-serif">
+    <rect x="48" y="122" width="300" height="92" rx="14" fill="#122c4f" stroke="#12c2a4" stroke-width="3"/>
+    <text x="72" y="158" font-size="21" font-weight="bold" fill="#ffffff">Rovo agent</text>
+    <text x="72" y="186" font-size="15" fill="#c7d6ee">Six typed actions, cited precedent</text>
+
+    <rect x="48" y="238" width="300" height="92" rx="14" fill="#122c4f" stroke="#8b6fe8" stroke-width="3"/>
+    <text x="72" y="274" font-size="21" font-weight="bold" fill="#ffffff">MCP tools</text>
+    <text x="72" y="302" font-size="15" fill="#c7d6ee">External agents scan and propose</text>
+
+    <rect x="48" y="354" width="300" height="92" rx="14" fill="#122c4f" stroke="#0e7fd8" stroke-width="3"/>
+    <text x="72" y="390" font-size="21" font-weight="bold" fill="#ffffff">Rovo skill</text>
+    <text x="72" y="418" font-size="15" fill="#c7d6ee">Reusable skill, same six actions</text>
+
+    <path d="M348 168 H430 M348 284 H430 M348 400 H430" stroke="#5fe3c8" stroke-width="3" fill="none"/>
+    <rect x="430" y="196" width="300" height="176" rx="14" fill="#ffffff"/>
+    <text x="456" y="238" font-size="21" font-weight="bold" fill="#10243e">Pending proposal</text>
+    <text x="456" y="270" font-size="15" fill="#42526b">Scan, explain, propose,</text>
+    <text x="456" y="294" font-size="15" fill="#42526b">check precedent, dry run,</text>
+    <text x="456" y="318" font-size="15" fill="#42526b">read the decision log.</text>
+    <text x="456" y="348" font-size="15" font-weight="bold" fill="#c92a2a">Nothing written to Jira yet.</text>
+
+    <path d="M730 284 H812" stroke="#f5b544" stroke-width="4" fill="none"/>
+    <rect x="812" y="196" width="340" height="176" rx="14" fill="#fdf0dd" stroke="#f5b544" stroke-width="3"/>
+    <text x="838" y="238" font-size="21" font-weight="bold" fill="#10243e">Named human decides</text>
+    <text x="838" y="270" font-size="15" fill="#42526b">Approver is never the requester.</text>
+    <text x="838" y="294" font-size="15" fill="#42526b">No agent tool can approve or apply.</text>
+    <text x="838" y="318" font-size="15" fill="#42526b">Approval applies a delta write only.</text>
+    <text x="838" y="348" font-size="15" font-weight="bold" fill="#087a68">Every outcome becomes memory.</text>
+  </g>
+</svg>
