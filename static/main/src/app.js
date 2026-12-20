@@ -188,6 +188,7 @@ const state = {
   toolCalls: [],
   history: [],
   scanning: false,
+  seeding: false,
   deciding: false,
   overrideOpen: false,
   freshKeys: new Set(),
@@ -382,6 +383,10 @@ function topbar() {
         <button class="btn btn-scan" data-action="scan" ${state.scanning ? 'disabled' : ''}>
           ${state.scanning ? '<span class="spinner" aria-hidden="true"></span> Scanning' : 'Scan queue'}
         </button>
+        <button class="btn" data-action="seed" ${state.seeding || state.scanning ? 'disabled' : ''}
+          title="Create nine labelled sample issues in this project so the loop can be tried without writing any by hand. Creates issues only, no decisions. Safe to delete, labelled tidy-demo-seed.">
+          ${state.seeding ? '<span class="spinner" aria-hidden="true"></span> Seeding' : 'Seed demo issues'}
+        </button>
       </div>
       <div class="segmented" role="tablist" aria-label="Views">
         <button data-action="view" data-view="queue" class="${state.view === 'queue' ? 'active' : ''}">Approval inbox</button>
@@ -432,7 +437,7 @@ function queuePanel() {
             ? 'Try another filter, or scan again for fresh issues.'
             : state.projectKey
               ? 'No open undecided issues were returned for this project. Scan again when new issues land.'
-              : 'Tidy does not guess a project on a fresh site. Enter your Jira project key above and scan its open queue.'}</p>
+              : 'Tidy does not guess a project on a fresh site. Enter your Jira project key above, press Seed demo issues for nine labelled samples, or scan its open queue.'}</p>
           <button class="btn btn-primary" data-action="scan" ${state.scanning ? 'disabled' : ''}>Scan again</button>
         </div>`}
     </div>
@@ -928,6 +933,39 @@ async function scan() {
     : `<span>✓</span><span><b>Scan complete.</b> ${state.proposals.length} proposals waiting, every write held for approval.</span>`);
 }
 
+async function seedDemo() {
+  if (state.seeding || state.scanning) return;
+  const input = document.getElementById('projectKey');
+  if (input) state.projectKey = input.value.trim().toUpperCase();
+  if (!state.projectKey && !state.demo) {
+    state.resolverError = 'Enter a Jira project key before seeding demo issues.';
+    render();
+    toast('<span>⚠</span><span><b>Project key needed.</b> Demo issues are created in the project you name.</span>');
+    return;
+  }
+  state.seeding = true;
+  render();
+  const result = await callResolver('seedDemo', { projectKey: state.projectKey }, () => ({
+    created: [], skipped: [], failures: [],
+    note: 'Demo mode already shows seeded sample data. Inside Jira this creates nine labelled sample issues.',
+  }));
+  state.seeding = false;
+  if (result && result.error) {
+    render();
+    toast(`<span>⚠</span><span><b>Seeding refused.</b> ${esc(result.error)}</span>`);
+    return;
+  }
+  const created = result?.created?.length || 0;
+  const skipped = result?.skipped?.length || 0;
+  const failed = result?.failures?.length || 0;
+  pushHistory('Demo issues seeded',
+    `${created} created, ${skipped} already present${failed ? `, ${failed} failed` : ''} · just now`, '');
+  render();
+  toast(`<span>✓</span><span><b>Demo issues ready.</b> ${created} created, ${skipped} already present${failed ? `, ${failed} failed` : ''}. Labelled tidy-demo-seed, safe to delete. No decision was created. Override the weak checkout call, scan again, and watch the similar report cite it.</span>`);
+  if (!state.demo) await scan();
+}
+
+
 async function decide(decision) {
   const p = selected();
   if (!p || state.deciding) return;
@@ -1074,6 +1112,7 @@ $root.addEventListener('click', (event) => {
   if (!el) return;
   const action = el.dataset.action;
   if (action === 'scan') scan();
+  else if (action === 'seed') seedDemo();
   else if (action === 'decide') decide(el.dataset.decision);
   else if (action === 'freeze') toggleFreeze();
   else if (action === 'toggle-override') { state.overrideOpen = !state.overrideOpen; render(); }

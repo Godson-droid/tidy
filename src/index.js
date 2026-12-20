@@ -12,6 +12,7 @@ import api, { route } from "@forge/api";
 const Resolver = ResolverImport.default ?? ResolverImport;
 import { kvs } from "@forge/kvs";
 import { classify, scan } from "./core/triage.js";
+import { planDemoSeed, DEMO_SEED_LABEL } from "./core/demo-seed.js";
 import {
   makeProposal,
   decide,
@@ -283,9 +284,12 @@ export async function checkPrecedent(payload) {
     readOnly: true,
     writesToJira: false,
     proposalCreated: false,
-    note: explanation.precedent
+    precedentApplied: explanation.precedentApplied ?? false,
+    note: explanation.precedent && explanation.precedentApplied
       ? "Read only. The cited precedent is the recorded call this issue would follow. No proposal was created."
-      : "Read only. No recorded decision matches this issue yet. No proposal was created.",
+      : explanation.precedent
+        ? "Read only. A recorded decision resembles this issue and is cited, but the match is moderate against a clear rubric call, so the rubric call stands. No proposal was created."
+        : "Read only. No recorded decision matches this issue yet. No proposal was created.",
   };
 }
 
@@ -376,7 +380,10 @@ export async function readTriageLog(payload) {
 async function executePlan(plan) {
   const fields = {};
   if (plan.addLabels.length) fields.labels = plan.mergedLabels;
-  if (plan.setPriority) fields.priority = { name: mapPriority(plan.setPriority) };
+  // The plan already carries the priority name in the scheme the live
+  // issue uses, modern or legacy. Remapping here would write a name
+  // the project may not have.
+  if (plan.setPriority) fields.priority = { name: plan.setPriorityName ?? mapPriority(plan.setPriority) };
   if (plan.setComponent) {
     fields.components = plan.mergedComponents.map((name) => ({ name }));
   }
@@ -549,6 +556,74 @@ async function decideProposal(payload, context) {
   }
 }
 
+
+// One press demo seeding for a judge on a fresh site. Creates the nine
+// labelled sample issues in the named project and nothing else: no
+// decision, no precedent, no memory, so the first decision is still a
+// human one. Idempotent by summary, so a second press creates nothing.
+// Refused while writes are frozen, because the freeze halts all writes
+// and seeding is a write. The presser must be a named signed in person.
+export async function seedDemoIssues(payload, context) {
+  const projectKey = validProjectKey(payload);
+  if (!projectKey) return { error: "Give a valid Jira project key, for example APP." };
+  if (!context?.accountId) return { error: "A named signed in person is required to seed demo issues." };
+  const settings = await loadSettings();
+  if (settings.frozen) {
+    return { error: "Writes are frozen, so demo seeding is refused until the freeze lifts." };
+  }
+  const jql = `project = ${projectKey} AND labels = ${DEMO_SEED_LABEL}`;
+  const search = await api.asUser().requestJira(
+    route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary`,
+  );
+  if (!search.ok) return { error: `Jira search failed with ${search.status}` };
+  const existing = ((await search.json()).issues ?? []).map((i) => i.fields?.summary ?? "");
+  const plan = planDemoSeed(existing);
+  const created = [];
+  const failures = [];
+  for (const issue of plan.toCreate) {
+    const response = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          project: { key: projectKey },
+          summary: issue.summary,
+          description: {
+            type: "doc",
+            version: 1,
+            content: [{ type: "paragraph", content: [{ type: "text", text: issue.description }] }],
+          },
+          issuetype: { name: "Task" },
+          labels: [DEMO_SEED_LABEL],
+        },
+      }),
+    });
+    if (response.ok) {
+      const body = await response.json();
+      created.push({ key: body.key, summary: issue.summary, role: issue.role });
+    } else {
+      let detail = "";
+      try {
+        const body = await response.json();
+        detail = (body.errorMessages ?? []).join(" ")
+          || Object.values(body.errors ?? {}).join(" ") || "";
+      } catch { /* status alone still reported */ }
+      failures.push({ summary: issue.summary, status: response.status, detail });
+    }
+  }
+  return {
+    projectKey,
+    label: DEMO_SEED_LABEL,
+    created,
+    skipped: plan.skipped.map((i) => i.summary),
+    failures,
+    total: plan.total,
+    note: "Sample issues only, labelled " + DEMO_SEED_LABEL + " and safe to delete. "
+      + "No decision or precedent was created. Scan the queue, override the weak "
+      + "checkout call, then scan again and watch the similar report cite it.",
+  };
+}
+
 const resolver = new Resolver();
 
 resolver.define("getQueue", async ({ payload, context }) => {
@@ -636,6 +711,8 @@ resolver.define("getIssuePanel", async ({ payload, context }) => {
     frozen: settings.frozen,
   };
 });
+
+resolver.define("seedDemo", async ({ payload, context }) => seedDemoIssues(payload, context));
 
 resolver.define("decideProposal", async ({ payload, context }) =>
   decideProposal(payload, context),

@@ -44,7 +44,8 @@ Cite the precedent issue key, the person who recorded that decision and
 the date, and quote the recorded call. Give confidence with its reasons,
 never as a bare score. Flag any contradiction between the rubric and the
 recorded decision, quote the recorded decision with its owner named, and
-say the approver should confirm it still stands. Flag any likely
+say whether the recorded call was applied or only cited against a clear
+rubric call, and that the approver should confirm which stands. Flag any likely
 duplicate with one evidence sentence and suggest linking the two issues.
 When no precedent matches, say so plainly.
 
@@ -63,7 +64,8 @@ the decision and never offer to approve it yourself.
 
 That human may override the category, priority, component or labels.
 The override is recorded as the final call and becomes the precedent
-the next similar issue follows. A rejection is recorded too, and a
+for the next similar issue, applied there when the match is strong or
+the rubric call is weak, and cited for the approver otherwise. A rejection is recorded too, and a
 rejected call never becomes precedent.
 
 While the freeze switch is on, proposals can still be created and read,

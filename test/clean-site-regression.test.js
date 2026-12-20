@@ -77,17 +77,21 @@ test("stale pending proposal refreshes to precedent call before approval", () =>
   assert.equal(fresh.category, "bug");
   assert.equal(fresh.priority, "high");
   assert.equal(fresh.precedent.issueKey, "KAN-4");
+  // KAN-5 reports the same signed out problem again, so the duplicate
+  // flag now names KAN-4 as well. The flag is a proposal for the
+  // approver to confirm, and its label rides with the refreshed call.
+  assert.equal(fresh.duplicate.issueKey, "KAN-4");
 
   const refreshed = refreshPendingProposal(stale, fresh);
   assert.equal(refreshed.id, stale.id);
   assert.equal(refreshed.requestedBy, "rovo");
   assert.deepEqual(refreshed.proposedCall, {
-    category: "bug", priority: "high", component: "auth", labels: ["bug"],
+    category: "bug", priority: "high", component: "auth", labels: ["bug", "duplicate"],
   });
 
   const decided = decide(refreshed, "approved", "george-account");
   const plan = planApply(live, decided, noComponents);
-  assert.deepEqual(plan.addLabels, ["bug"]);
+  assert.deepEqual(plan.addLabels, ["bug", "duplicate"]);
   assert.equal(plan.setPriority, "high");
   assert.equal(plan.isEmpty, false);
   assert.match(plan.comment, /Final call: high priority bug for auth/);
@@ -96,7 +100,7 @@ test("stale pending proposal refreshes to precedent call before approval", () =>
   assert.ok(!plan.comment.includes("medium priority other"));
 
   const preview = previewWrites(live, decided, noComponents);
-  assert.deepEqual(preview.addLabels, ["bug"]);
+  assert.deepEqual(preview.addLabels, ["bug", "duplicate"]);
   assert.equal(preview.setPriority, "high");
 });
 

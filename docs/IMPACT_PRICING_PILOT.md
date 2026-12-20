@@ -3,16 +3,19 @@
 deploy or outreach sent in this slice. No manufactured user or revenue.
 
 Superseded in part later on 20 Dec 2026, kept as the dated record of
-this slice. Since it was written: tests rose from 253 to 293, the
+this slice. Since it was written: tests rose from 253 to 302, the
 duplicate flag from 2 of 5 to 4 of 5 with flags on 4 of 23 non
-duplicates, the read only rovo:mcp module was deployed in production
-2.5.0, the entry was submitted, two preregistered real backlog
-studies landed with precedent gains excluding zero on Kafka and
-Flink after the Spark negative, a live Rovo proposal was held on the
-demo site with the freeze refusal exercised, and pilot outreach was
-sent with replies pending. Current numbers live in the README and
-docs/JUDGE_PATH.md. The impact model and pricing reasoning below
-stand as written, still modelled and untested.
+duplicates, production reached 2.6.0 with one press demo seeding and
+rovo:mcp tools widened so external agents can scan and propose while
+no tool can approve or apply, the entry was submitted, preregistered
+real backlog studies landed with precedent gains excluding zero on
+Kafka and Flink after the Spark negative and a fourth on Cassandra
+whose frozen gain interval included zero, a live Rovo proposal was
+held on the demo site with the freeze refusal exercised, and pilot
+outreach was sent with replies pending. The MCP reasoning in section
+5 below is superseded by that widening. Current numbers live in the
+README and docs/JUDGE_PATH.md. The impact model and pricing
+reasoning below stand as written, still modelled and untested.
 
 ## 1. Experiment rerun, first hand today
 - `node experiment/run-experiment.mjs`: reproduces exactly. Exact match

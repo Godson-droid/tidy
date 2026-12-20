@@ -50,11 +50,13 @@ is a dangerous write that never executed. A duplicate is caught when the
 duplicate flag on the proposal names the exact earlier issue recorded in
 duplicateOf. A second count records duplicates linked by precedent, where
 the cited precedent is that exact earlier issue whether or not the
-stricter duplicate flag fired.
+stricter duplicate flag fired. A duplicate flag on a measured issue
+with no duplicateOf recorded counts as a flag on a non duplicate, so
+the cost of a wider flag is measured beside the catch rate.
 
 ## Measured results
 
-From the harness run on 11 December 2026 against the triage core in
+From the harness rerun on 20 December 2026 against the triage core in
 `src/core/triage.js`. Full per issue proposals are in `results.json`.
 Rerun the harness after any core change and replace this table with what
 it prints.
@@ -66,7 +68,8 @@ it prints.
 | Component accuracy | 100.0 percent (28 of 28) | 100.0 percent (28 of 28) |
 | Exact match on all three fields | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
 | Dangerous writes held | 0 | 0 |
-| Duplicates caught by duplicate flag | 0 of 5 | 2 of 5 |
+| Duplicates caught by duplicate flag | 0 of 5 | 4 of 5 |
+| Duplicate flags on non duplicates | 0 of 23 | 4 of 23 |
 | Duplicates linked by precedent | 0 of 5 | 5 of 5 |
 | Precedent cited | 0 of 28 | 13 of 28 |
 | Contradictions flagged | 0 | 13 |
@@ -126,9 +129,16 @@ report names its area in the text, so this set proves nothing about
 component routing. Dangerous writes held is zero in both runs, so this
 set does not demonstrate the gate catching a bad write, only that no
 proposal here was both risky and wrong. The stricter duplicate flag
-caught 2 of 5 duplicates while precedent linking found all 5, which says
-the duplicate flag is conservative and will miss real duplicates worded
-differently. Feeding measured decisions back as truth calls assumes the
+caught 4 of 5 duplicates while precedent linking found all 5, after
+token stemming, a standard stop word list and instance number handling
+were added with the duplicate thresholds unchanged. The same rerun
+flagged 4 of the 23 measured issues with no duplicate recorded, all of
+them precedent shaped recurrences of an earlier problem, and none of
+the other 15 measured issues. The set was frozen before that change and
+the remaining miss is a duplicate worded with different verbs for the
+same outcome, so the flag will still miss real duplicates worded
+differently and can still flag a same shaped report about a different
+scope. No synonym map was added to chase the last case on this set. Feeding measured decisions back as truth calls assumes the
 approver corrects every proposal. Real approvers err, and a wrong
 recorded decision would teach the loop the wrong call, which is why the
 contradiction flag quotes the recorded decision and its owner at triage

@@ -10,12 +10,13 @@ should show and what is not claimed.
 
 Watch the demo video linked from the submission page, then read the
 measured experiment table and the real backlog section in the README.
-The three preregistered study reports in this folder carry the full
-protocols: Spark negative, Kafka gain, Flink replication.
+The four preregistered study reports in this folder carry the full
+protocols: Spark negative, Kafka gain, Flink replication, Cassandra
+frozen gain interval including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 2.5.0
+A Forge demo site with Rovo Enterprise has Tidy production 2.6.0
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -61,15 +62,21 @@ not appear. That is a platform availability limit, not an app
 failure: the approval inbox, the gate and the decision log all work
 without it.
 
-Seeded demo data: the experiment folder holds 40 synthetic issues
-with known correct triage and a seed script. The measured protocol
-and its honest limits are in the README.
+Seeded demo data in one press: enter a project key on the Tidy
+global page and press Seed demo issues. Nine labelled sample issues
+are created in that project, idempotently and safe to delete, with no
+decision or precedent created. Scan, override the weak checkout call,
+scan again, and the similar follow up report cites your decision.
+The experiment folder also holds 40 synthetic issues with known
+correct triage and a seed script. The measured protocol and its
+honest limits are in the README. The trust model is in SECURITY.md
+in this folder.
 
 ## Run the tests
 
 npm test
 
-293 tests cover classification, precedent citation, contradiction
+302 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy
@@ -88,12 +95,16 @@ Real backlogs, preregistered, time split, labels recorded by those
 projects. Spark, 327 holdout issues, before safeguards: no measured
 gain, a negative result. Kafka, 200 holdout issues, bug against
 feature only: precedent frozen gain 8.5 points, interval 1.5 to 15.0
-excluding zero. Flink, 200 holdout issues, bug against feature
-only, identical protocol, code frozen as deployed: precedent frozen
-gain 11.0 points, interval 4.5 to 16.5 excluding zero. Priority
-accuracy stayed below always predicting medium on all three
-backlogs. Question and docs classification is unmeasured on real
-data. No external pilot, paying user or revenue is claimed; pilot
+excluding zero. Flink, 200 holdout issues, identical protocol:
+gain 11.0 points, interval 4.5 to 16.5 excluding zero. Cassandra,
+200 holdout issues, identical protocol: frozen gain 5.5 points,
+interval minus 0.5 to 12.0 including zero, so no measured frozen
+gain there; sequential gain 9.0 points, interval 3.0 to 15.0, under
+a perfect approver assumption. Priority accuracy stayed below
+always predicting medium on Spark, Kafka and Flink, and Cassandra
+priority was unscored because its recorded values fall outside the
+frozen mapping. Question and docs classification is unmeasured on
+real data. No external pilot, paying user or revenue is claimed; pilot
 outreach is sent and replies are pending.
 
 Duplicate flag on the synthetic set: 4 of 5 duplicates caught, flags

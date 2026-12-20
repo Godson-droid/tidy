@@ -189,11 +189,17 @@ modules:
   rovo:mcp:
     - key: tidy-mcp
       name: Tidy precedent tools
+      # External agents may read, scan and propose through MCP. Proposing
+      # stores a pending proposal and writes nothing to Jira, so the gate
+      # is unchanged: a named human who is not the requester still decides
+      # in Tidy, and no MCP tool can approve or apply.
       tools:
         - explain-issue
         - check-precedent
         - dry-run-triage
         - read-triage-log
+        - scan-queue
+        - propose-triage
 resources:
   - key: main
     path: static/main/build

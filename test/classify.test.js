@@ -166,12 +166,14 @@ test("precedent citation carries key, owner, date and recorded call", () => {
   assert.ok(result.precedent.matchScore >= 0.45);
 });
 
-test("the recorded call wins over the rubric in both directions", () => {
+test("a strong recorded call wins over the rubric in both directions", () => {
   const result = classify(
     issue("Login page wording confusing, crash reported", "New users find the login page wording confusing."),
     precedentMemory,
   );
   assert.equal(result.rubricCall.category, "bug");
+  assert.ok(result.precedent.matchScore >= 0.7);
+  assert.equal(result.precedentApplied, true);
   assert.equal(result.category, "docs");
   assert.equal(result.priority, "low");
 });
@@ -275,6 +277,39 @@ test("a near identical memory record flags as a likely duplicate", () => {
   }];
   const result = classify(duplicateB, memory);
   assert.equal(result.duplicate.issueKey, "APP-10");
+});
+
+test("a paraphrased duplicate flags across word forms and instance numbers", () => {
+  const earlier = issue(
+    "Weekly digest email stopped arriving on Mondays",
+    "The digest for account 481516 has not arrived for three weeks. " +
+      "Notification settings are unchanged and other product emails arrive fine.",
+    { key: "APP-20" },
+  );
+  const later = issue(
+    "Digest email stopped arriving again on Monday",
+    "Account 90210 digest has not arrived this Monday. " +
+      "Notification setting unchanged and other product emails arrive fine.",
+    { key: "APP-21" },
+  );
+  const found = findDuplicate(later, [earlier]);
+  assert.equal(found?.issueKey, "APP-20");
+});
+
+test("a similar title about a different scope does not flag as a duplicate", () => {
+  const phone = issue(
+    "Dark mode missing from settings on phone",
+    "The phone app settings page has no dark mode option while the web version does. " +
+      "The night shift team keeps asking for parity between the two.",
+    { key: "APP-22" },
+  );
+  const tablet = issue(
+    "Dark mode missing from settings on tablet",
+    "Tablet version of the mobile app has no dark mode in settings. " +
+      "Minor cosmetic thing, the night team would love it on larger screens.",
+    { key: "APP-23" },
+  );
+  assert.equal(findDuplicate(tablet, [phone]), null);
 });
 
 test("dissimilar issues do not flag as duplicates", () => {

@@ -20,13 +20,71 @@ export const JIRA_TO_PRIORITY = Object.fromEntries(
   Object.entries(PRIORITY_TO_JIRA).map(([internal, jira]) => [jira.toLowerCase(), internal]),
 );
 
-export function mapPriority(priority) {
-  return PRIORITY_TO_JIRA[priority] ?? null;
+// The legacy five level Jira scheme still used by long lived projects:
+// Blocker, Critical, Major, Minor, Trivial. Tidy has four internal
+// levels, so the mapping is ordinal and lossy at the bottom: Blocker
+// is critical, Critical is high, Major is medium, and Minor and
+// Trivial both read as low. Writing back into a legacy project, low
+// becomes Minor, never Trivial, because the internal call cannot tell
+// the two apart and Minor is the safer of the pair to assert. Reading
+// a legacy name and writing the same internal level back is stable,
+// which is what keeps the apply planner idempotent on those projects.
+export const PRIORITY_TO_LEGACY_JIRA = {
+  critical: "Blocker",
+  high: "Critical",
+  medium: "Major",
+  low: "Minor",
+};
+
+export const LEGACY_JIRA_TO_PRIORITY = {
+  blocker: "critical",
+  critical: "high",
+  major: "medium",
+  minor: "low",
+  trivial: "low",
+};
+
+const LEGACY_JIRA_NAMES = new Set(Object.values(PRIORITY_TO_LEGACY_JIRA).concat("Trivial"));
+const MODERN_JIRA_NAMES = new Set(Object.values(PRIORITY_TO_JIRA));
+
+// Which scheme a live Jira priority name belongs to. Exact display
+// names decide first, because Critical the legacy Jira name and
+// critical the internal name are the same word with different levels.
+// The Jira API returns display names, so an exact Critical is legacy
+// high, while a lower case critical is the internal name passing
+// through. Blocker, Major, Minor and Trivial have no internal meaning,
+// so they read as legacy in any case.
+export function prioritySchemeFor(jiraName) {
+  if (!jiraName) return null;
+  const name = String(jiraName).trim();
+  if (LEGACY_JIRA_NAMES.has(name)) return "legacy";
+  if (MODERN_JIRA_NAMES.has(name)) return "modern";
+  const lower = name.toLowerCase();
+  if (["blocker", "major", "minor", "trivial"].includes(lower)) return "legacy";
+  if (JIRA_TO_PRIORITY[lower]) return "modern";
+  return null;
+}
+
+function schemeOf(schemeOrOptions) {
+  if (typeof schemeOrOptions === "string") return schemeOrOptions;
+  return schemeOrOptions?.priorityScheme ?? schemeOrOptions?.scheme ?? null;
+}
+
+export function mapPriority(priority, schemeOrOptions = null) {
+  const table = schemeOf(schemeOrOptions) === "legacy"
+    ? PRIORITY_TO_LEGACY_JIRA
+    : PRIORITY_TO_JIRA;
+  return table[priority] ?? null;
 }
 
 export function unmapPriority(jiraName) {
   if (!jiraName) return null;
-  const lower = String(jiraName).toLowerCase();
+  const name = String(jiraName).trim();
+  if (LEGACY_JIRA_NAMES.has(name)) return LEGACY_JIRA_TO_PRIORITY[name.toLowerCase()];
+  const lower = name.toLowerCase();
+  if (["blocker", "major", "minor", "trivial"].includes(lower)) {
+    return LEGACY_JIRA_TO_PRIORITY[lower];
+  }
   if (JIRA_TO_PRIORITY[lower]) return JIRA_TO_PRIORITY[lower];
   if (PRIORITY_TO_JIRA[lower]) return lower;
   return null;
@@ -142,6 +200,15 @@ export function planDelta(current, target, options = {}) {
   const setPriority = target.priority && target.priority !== currentPriority
     ? target.priority
     : null;
+  // Write the priority name in the scheme the project already uses, as
+  // shown by the live issue, unless the caller names the scheme. A
+  // legacy project has no Highest to write, and a modern project has
+  // no Blocker.
+  const priorityScheme = schemeOf(options)
+    ?? current?.priorityScheme
+    ?? prioritySchemeFor(current?.priority)
+    ?? "modern";
+  const setPriorityName = setPriority ? mapPriority(setPriority, priorityScheme) : null;
 
   const currentComponents = current?.components ?? (current?.component ? [current.component] : []);
   const projectComponents = options.projectComponents ?? current?.projectComponents ?? null;
@@ -171,14 +238,15 @@ export function planDelta(current, target, options = {}) {
   }
   const summaryParts = [];
   if (addLabels.length) summaryParts.push(`labels added ${addLabels.join(", ")}`);
-  if (setPriority) summaryParts.push(`priority set to ${mapPriority(setPriority) ?? setPriority}`);
+  if (setPriority) summaryParts.push(`priority set to ${setPriorityName ?? setPriority}`);
   if (setComponent) summaryParts.push(`component set to ${setComponent}`);
 
   return {
     addLabels,
     mergedLabels,
     setPriority,
-    setPriorityName: setPriority ? mapPriority(setPriority) : null,
+    setPriorityName,
+    priorityScheme,
     setComponent,
     mergedComponents,
     skippedComponent,

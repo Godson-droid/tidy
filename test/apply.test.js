@@ -43,7 +43,7 @@ for (const [internal, jira] of [["critical", "Highest"], ["high", "High"], ["med
 
 test("unknown priorities map to null instead of guessing", () => {
   assert.equal(mapPriority("urgent"), null);
-  assert.equal(unmapPriority("Blocker"), null);
+  assert.equal(unmapPriority("urgent"), null);
   assert.equal(unmapPriority(null), null);
 });
 

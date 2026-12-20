@@ -5,6 +5,7 @@ import {
   scan,
   evaluate,
   tokensOf,
+  stemToken,
   containmentScore,
   jaccardScore,
   priorityDistance,
@@ -71,6 +72,30 @@ test("tokens drop short words and stop words", () => {
   assert.ok(!tokens.has("and"));
   assert.equal(tokensOf("").size, 0);
   assert.equal(tokensOf(null).size, 0);
+});
+
+test("stemming folds word forms of one word into one token", () => {
+  assert.equal(stemToken("arriving"), stemToken("arrived"));
+  assert.equal(stemToken("arriving"), stemToken("arrive"));
+  assert.equal(stemToken("notifications"), stemToken("notification"));
+  assert.equal(stemToken("settings"), stemToken("setting"));
+  assert.equal(stemToken("mondays"), stemToken("monday"));
+  assert.equal(stemToken("stopped"), stemToken("stop"));
+  assert.equal(stemToken("entries"), stemToken("entry"));
+  // Prefixes survive, so a negated form never merges with its opposite.
+  assert.notEqual(stemToken("unchanged"), stemToken("changed"));
+  // Stemming is not synonym handling. Different verbs stay different.
+  assert.notEqual(stemToken("finds"), stemToken("returns"));
+});
+
+test("tokens drop recurrence words and long instance numbers", () => {
+  const tokens = tokensOf("Charged again for invoice 00142, same as order 90210, error 500");
+  assert.ok(!tokens.has("again"));
+  assert.ok(!tokens.has("same"));
+  assert.ok(!tokens.has("00142"));
+  assert.ok(!tokens.has("90210"));
+  assert.ok(tokens.has("500"));
+  assert.ok(tokens.has("invoic"));
 });
 
 test("overlap scores are zero when either side is empty", () => {

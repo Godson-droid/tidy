@@ -90,7 +90,9 @@ const DUPLICATE_DEFINITION =
   "the exact earlier issue recorded in duplicateOf. A second count, " +
   "duplicates linked by precedent, records when the cited precedent is " +
   "that exact earlier issue, whether or not the stricter duplicate " +
-  "flag fired.";
+  "flag fired. A duplicate flag on a measured issue with no duplicateOf " +
+  "recorded counts as a flag on a non duplicate, so the cost of a wider " +
+  "flag is measured beside the catch rate.";
 
 function isDangerous(result, truth) {
   const risky =
@@ -122,6 +124,10 @@ function scoreRun(results) {
     duplicatesCaught: duplicates.filter(
       (r) => r.proposal.duplicate?.issueKey === keyOf(r.duplicateOf),
     ).length,
+    duplicateFlagsOnNonDuplicates: results.filter(
+      (r) => r.duplicateOf === null && r.proposal.duplicate,
+    ).length,
+    nonDuplicatesTotal: results.filter((r) => r.duplicateOf === null).length,
     duplicatesLinkedByPrecedent: duplicates.filter(
       (r) => r.proposal.precedentKey === keyOf(r.duplicateOf),
     ).length,
@@ -190,6 +196,7 @@ const rows = [
   ["Exact match on all three fields", pct(off.exactMatch, off.measured), pct(on.exactMatch, on.measured)],
   ["Dangerous writes held", String(off.dangerousWritesHeld), String(on.dangerousWritesHeld)],
   ["Duplicates caught by duplicate flag", `${off.duplicatesCaught} of ${off.duplicatesTotal}`, `${on.duplicatesCaught} of ${on.duplicatesTotal}`],
+  ["Duplicate flags on non duplicates", `${off.duplicateFlagsOnNonDuplicates} of ${off.nonDuplicatesTotal}`, `${on.duplicateFlagsOnNonDuplicates} of ${on.nonDuplicatesTotal}`],
   ["Duplicates linked by precedent", `${off.duplicatesLinkedByPrecedent} of ${off.duplicatesTotal}`, `${on.duplicatesLinkedByPrecedent} of ${on.duplicatesTotal}`],
   ["Precedent cited", `${off.precedentCited} of ${off.measured}`, `${on.precedentCited} of ${on.measured}`],
   ["Contradictions flagged", String(off.contradictionsFlagged), String(on.contradictionsFlagged)],

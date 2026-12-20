@@ -11,7 +11,7 @@ A cited precedent overrides the rubric only on a strong match or a weak
 rubric call. A moderate match against a clear rubric call is cited and
 flagged as a contradiction for the approver, and the rubric call stands.
 
-Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and read only rovo:mcp precedent tools for the MCP bonus. The triage design carries over from
+Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and rovo:mcp tools for the MCP bonus, where external agents may scan and propose but no tool can approve or apply. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
 for Jira.
 
@@ -55,7 +55,12 @@ request and the action history. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
-surface is demonstrable before seeding. A successful live scan with an
+surface is demonstrable before seeding. On a fresh site one press of
+Seed demo issues creates nine labelled sample issues in the named
+project, idempotently, creating no decision or precedent, so the
+first decision is still a human one and the similar follow up report
+can be seen citing it on the next scan. Seeding is refused while
+writes are frozen. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -70,7 +75,10 @@ Six typed actions other agents can call. Scan the triage queue, explain
 a triage call, and propose triage changes, where proposing never
 applies. Three read only actions: check precedent for an issue, dry run
 triage for an issue, and read the triage decision log with agreement
-and override rates.
+and override rates. All six actions are also exposed as rovo:mcp
+tools, so an external agent can scan and propose; proposing stores a
+pending proposal and writes nothing to Jira, and no MCP tool can
+approve or apply, so the gate is unchanged.
 
 Rovo availability depends on the site plan. On a clean free site with
 no Rovo entitlement the agent surface may not appear at all. That is a
@@ -136,7 +144,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.5.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 2.6.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -159,12 +167,15 @@ keeps the Sharing installation link path open.
 
 npm test
 
-293 tests cover classification, precedent citation, contradiction
+302 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
 guard, title imperative feature signals, agreement rates, label
-vocabulary guards and modern and legacy priority mapping.
+vocabulary guards, modern and legacy priority mapping, one press
+demo seeding and the MCP tool surface. Continuous integration runs
+the tests, lint and gate demonstration on every push. The trust
+model is in docs/SECURITY.md.
 
 ## Build the interface
 
@@ -179,7 +190,7 @@ never be invented.
 
 ## Real backlog validation, including the negative
 
-Three preregistered studies on public Apache Jira backlogs, labels recorded
+Four preregistered studies on public Apache Jira backlogs, labels recorded
 by those projects, time split so precedent memory predates every holdout
 issue. Apache Spark, 327 holdout issues: rubric category accuracy
 35.8 percent, precedent frozen 32.4 percent, precedent sequential
@@ -191,20 +202,29 @@ in the apply layer. Fresh holdout on Apache Kafka, 200 holdout issues,
 preregistered before fetching: rubric 49.0 percent, precedent frozen
 57.5 percent, a gain of 8.5 points with bootstrap interval 1.5 to 15.0
 excluding zero. Sequential precedent 55.5 percent, interval including
-zero. The identical protocol then replicated on a third fresh backlog,
-Apache Flink, 200 holdout issues, preregistered before fetching with the
-code frozen as deployed: rubric 51.5 percent, precedent frozen
-62.5 percent, a gain of 11.0 points with bootstrap interval 4.5 to 16.5
-excluding zero, and sequential 64.0 percent, a gain of 12.5 points with
-interval 5.5 to 19.0 excluding zero under its perfect approver
-assumption. Kafka and Flink both had no Question or Documentation
-strata, so both measured bug against feature only, and question and docs
-remain unmeasured on real data. Priority accuracy stayed below always
-predicting medium in every arm on all three backlogs, precedent still
-harms roughly one cited issue for every three it rescues, and component
-carryover was modest. Full protocols, confusion matrices and limits are
-in the study reports in docs. The approval gate is what makes weak
-proposals safe to show a human.
+zero. The identical protocol replicated on Apache Flink, 200 holdout
+issues, code frozen as deployed: rubric 51.5 percent, precedent frozen
+62.5 percent, a gain of 11.0 points with interval 4.5 to 16.5
+excluding zero, sequential 64.0 percent. A fourth run of the identical
+protocol on Apache Cassandra, 200 holdout issues, preregistered before
+fetching: rubric 47.0 percent, precedent frozen 52.5 percent, a gain
+of 5.5 points with interval minus 0.5 to 12.0 including zero, so no
+measured frozen gain there by the preregistered rule, while sequential
+reached 56.0 percent, gain 9.0 points, interval 3.0 to 15.0, under its
+perfect approver assumption. Two of three post safeguard frozen gains
+excluded zero and one did not. Descriptively across those three,
+counts only with no pooled interval claimed, rubric scored 295 of 600
+and precedent frozen 345 of 600. Kafka, Flink and Cassandra all had no
+Question or Documentation strata, so all three measured bug against
+feature only, and question and docs remain unmeasured on real data.
+Priority accuracy stayed below always predicting medium in every arm
+on Spark, Kafka and Flink, and Cassandra priority could not be scored
+at all because its recorded values, Normal on 94 percent of the
+holdout, fall outside the frozen mapping. Precedent still harms
+roughly one cited issue for every two or three it rescues, and
+component carryover was modest. Full protocols, confusion matrices
+and limits are in the study reports in docs. The approval gate is
+what makes weak proposals safe to show a human.
 
 ## Impact and pricing, modelled and untested
 

@@ -6,7 +6,13 @@
 // Loop shape: classify with evidence and a cited precedent, flag any
 // contradiction with that precedent, flag likely duplicates, then let the
 // gate hold the write for a named human. Outcomes, including overrides,
-// become memory so the next similar issue is called the same way.
+// become memory for the next similar issue. A cited precedent only
+// overrides the rubric category when the match is strong or the rubric
+// call is weak. A moderate match against a clear rubric call is cited
+// for the approver and flagged as a contradiction, but the rubric call
+// is the one proposed. That guard exists because an unconditional
+// override at the citation threshold let loosely related recorded
+// decisions erase correct rubric calls on a real backlog.
 
 export const CATEGORIES = ["bug", "feature", "question", "docs", "other"];
 export const PRIORITIES = ["critical", "high", "medium", "low"];
@@ -26,26 +32,104 @@ const SIGNALS = [
   { category: "question", words: ["how do i", "how to", "question", "is it possible", "help understanding"] },
 ];
 
+// A title that opens with a capability verb is how feature and
+// improvement work is conventionally written in Jira: Add, Allow,
+// Enable, Implement, Support and their kin name work to be built, where
+// a bug title usually names a failure or opens with Fix. The verb has
+// to open the title, after any bracketed tag, so a stray verb buried in
+// a description never counts. Fix, resolve and repair are deliberately
+// absent. The title is the reporter's own framing of the work, so this
+// counts as a clear signal rather than one stray keyword.
+const TITLE_FEATURE_VERBS = new Set([
+  "add", "allow", "enable", "implement", "introduce", "provide",
+  "expose", "support", "extend", "enhance", "improve", "optimize",
+  "optimise", "upgrade", "deprecate", "migrate", "refactor", "create",
+]);
+
+export function titleFeatureVerb(issue) {
+  const title = String(issue?.summary ?? issue?.title ?? "").toLowerCase();
+  const match = title.match(/^\s*(?:\[[^\]]+\]\s*)*([a-z]+)(?:\s+([a-z]+))?/);
+  if (!match) return null;
+  const [, verb, next] = match;
+  // Adding documentation is a docs call, not a feature call. Let the
+  // docs signals read those titles on their own.
+  if (/\b(documentation|docs|readme)\b/.test(title)) return null;
+  if (verb === "clean" && next === "up") return "clean up";
+  return TITLE_FEATURE_VERBS.has(verb) ? verb : null;
+}
+
+// Citation and override are different acts with different bars. A
+// containment match of 0.45 is enough to show the approver a possibly
+// related recorded decision. Overriding a clear rubric call needs a
+// strong match, at least seven tenths of the smaller report echoed in
+// the other, or a rubric call too weak to defend on its own.
+export const PRECEDENT_CITE_THRESHOLD = 0.45;
+export const PRECEDENT_STRONG_MATCH = 0.7;
+
 const CRITICAL = ["data loss", "security", "outage", "all users", "production down", "breach"];
 const HIGH = ["crash", "cannot login", "blocked", "regression", "500", "broken for"];
 const LOW = ["typo", "cosmetic", "minor", "nice to have", "alignment"];
 
+// Standard English function words, in the shape of the common NLTK list,
+// restricted to words longer than three letters because shorter words are
+// dropped anyway. Words such as again, same and other describe how a
+// report relates to an earlier one rather than naming the problem, so a
+// second reporter adding them should not count against a match.
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "when", "that", "this", "from", "into",
   "after", "before", "every", "there", "their", "about", "would",
+  "then", "these", "they", "such", "will", "were", "been", "have",
+  "also", "does", "over", "once", "while", "which", "what", "than",
+  "them", "upon", "just", "very", "more", "most", "some", "again",
+  "other", "only", "same", "against", "between", "through", "during",
+  "above", "below", "under", "here", "where", "because", "until",
+  "having", "doing", "being", "further", "each", "both",
 ]);
 
 export function textOf(issue) {
   return `${issue.summary ?? issue.title ?? ""}\n${issue.description ?? ""}`.toLowerCase();
 }
 
+// Light suffix stemming, in the Porter tradition but deliberately small:
+// plural endings first, then a verb ending or a final e, then a doubled
+// final consonant. It makes arriving, arrived and arrive one token, and
+// notifications and notification one token, without a dictionary. It is
+// not a synonym map. Finds and returns stay different tokens, and a
+// duplicate worded with different verbs can still be missed. Prefixes are
+// kept, so unchanged and changed stay apart.
+export function stemToken(word) {
+  let w = String(word ?? "");
+  if (w.length <= 4) return w;
+  if (w.endsWith("ies") && w.length > 5) w = `${w.slice(0, -3)}y`;
+  else if (/(sses|shes|ches|xes|zes)$/.test(w)) w = w.slice(0, -2);
+  else if (w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
+  if (w.length <= 4) return w;
+  if (w.endsWith("ing") && w.length - 3 >= 3) w = w.slice(0, -3);
+  else if (w.endsWith("ed") && w.length - 2 >= 3) w = w.slice(0, -2);
+  else if (w.endsWith("e")) w = w.slice(0, -1);
+  if (w.length >= 4 && w.at(-1) === w.at(-2) && !"aeiousl".includes(w.at(-1))) {
+    w = w.slice(0, -1);
+  }
+  return w;
+}
+
 export function tokensOf(text) {
-  return new Set(
-    String(text ?? "")
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((t) => t.length > 3 && !STOP_WORDS.has(t)),
-  );
+  const tokens = new Set();
+  for (const raw of String(text ?? "").toLowerCase().split(/[^a-z0-9]+/)) {
+    // A long digit run is an instance identifier such as an invoice or
+    // order number. Two reporters of one problem cite different numbers,
+    // so the number itself is not evidence about which problem it is.
+    // A three digit number stays, because a status code can be the
+    // substance of a report and separates one failure from another.
+    if (/^\d{3}$/.test(raw)) {
+      tokens.add(raw);
+      continue;
+    }
+    if (raw.length <= 3 || STOP_WORDS.has(raw) || /^\d+$/.test(raw)) continue;
+    const token = stemToken(raw);
+    if (token.length > 2) tokens.add(token);
+  }
+  return tokens;
 }
 
 // Containment overlap: how much of the smaller text appears in the larger.
@@ -105,17 +189,33 @@ export function labelsForCall(category, labels = []) {
 
 function rubricCall(issue) {
   const text = textOf(issue);
+  const scored = SIGNALS.map((signal) => {
+    const hits = signal.words.filter((w) => text.includes(w));
+    return { category: signal.category, score: hits.length, matchedWords: hits };
+  });
+  const verb = titleFeatureVerb(issue);
+  if (verb) {
+    const feature = scored.find((s) => s.category === "feature");
+    if (feature.score < 2) {
+      feature.score = 2;
+      feature.matchedWords = [`title opens with "${verb}"`, ...feature.matchedWords];
+    }
+  }
   let category = "other";
   let best = 0;
   let matchedWords = [];
-  for (const signal of SIGNALS) {
-    const hits = signal.words.filter((w) => text.includes(w));
-    if (hits.length > best) {
-      best = hits.length;
-      category = signal.category;
-      matchedWords = hits;
+  for (const entry of scored) {
+    if (entry.score > best) {
+      best = entry.score;
+      category = entry.category;
+      matchedWords = entry.matchedWords;
     }
   }
+  const runnerUp = Math.max(
+    0,
+    ...scored.filter((s) => s.category !== category).map((s) => s.score),
+  );
+  const signalMargin = best - runnerUp;
   let priority = "medium";
   let priorityWords = [];
   if (CRITICAL.some((w) => text.includes(w))) {
@@ -128,7 +228,28 @@ function rubricCall(issue) {
     priority = "low";
     priorityWords = LOW.filter((w) => text.includes(w));
   }
-  return { category, priority, signalHits: best, matchedWords, priorityWords };
+  return {
+    category,
+    priority,
+    signalHits: best,
+    signalMargin,
+    titleFeatureVerb: verb,
+    matchedWords,
+    priorityWords,
+  };
+}
+
+// A rubric call is weak when it has no category at all, rests on a
+// single keyword, or is tied with another category. A clear call has
+// at least two signals and a margin over the runner up. Weak calls are
+// the ones a recorded decision may correct on a moderate match, which
+// is the override learning path: a first issue the rubric cannot read,
+// decided by a person, teaches the next similar issue.
+export function rubricIsWeak(rubric) {
+  if (!rubric || rubric.category === "other") return true;
+  const hits = rubric.signalHits ?? 0;
+  const margin = rubric.signalMargin ?? hits;
+  return hits <= 1 || margin <= 0;
 }
 
 export function inferComponent(issue) {
@@ -151,7 +272,7 @@ export function isPrecedentRecord(record) {
   return record && record.decision !== "rejected" && record.status !== "rejected";
 }
 
-export function findPrecedent(issue, memory = [], threshold = 0.45) {
+export function findPrecedent(issue, memory = [], threshold = PRECEDENT_CITE_THRESHOLD) {
   const tokens = tokensOf(textOf(issue));
   let best = null;
   let bestScore = 0;
@@ -193,11 +314,58 @@ export function citePrecedent(precedent) {
   };
 }
 
+// Whether a cited precedent may override the rubric category. It may
+// when the match is strong, when the rubric call is weak, or when both
+// already agree on category and there is nothing to override. Otherwise
+// the precedent is evidence for the approver, not the proposal: the
+// rubric category stands, the citation stays, and the contradiction
+// flag carries the disagreement. Priority follows the same rule, with
+// one addition: when the categories agree, the recorded priority is
+// about the same kind of work, so it may still carry. Component
+// routing is kept from a cited precedent either way, because a recorded
+// component name is the only route to components outside the rubric
+// vocabulary and the approver sees it before anything is written.
+export function precedentDisposition(rubric, precedent) {
+  if (!precedent) {
+    return {
+      cited: false,
+      applied: false,
+      categoryApplied: false,
+      priorityApplied: false,
+      strongMatch: false,
+      rubricWeak: rubricIsWeak(rubric),
+      reason: "no precedent cited",
+    };
+  }
+  const matchScore = precedent.matchScore ?? 0;
+  const strongMatch = matchScore >= PRECEDENT_STRONG_MATCH;
+  const weak = rubricIsWeak(rubric);
+  const agrees = precedent.category === rubric.category;
+  const categoryApplied = agrees || strongMatch || weak;
+  const reason = agrees
+    ? "precedent and rubric agree on category"
+    : strongMatch
+      ? "strong precedent match"
+      : weak
+        ? "rubric call is weak"
+        : "moderate precedent match against a clear rubric call, cited but not applied";
+  return {
+    cited: true,
+    applied: categoryApplied,
+    categoryApplied,
+    priorityApplied: categoryApplied,
+    strongMatch,
+    rubricWeak: weak,
+    matchScore,
+    reason,
+  };
+}
+
 // Material conflict between what the rubric says today and what a named
-// human recorded before. The precedent still wins the call, because the
-// same shape should be triaged the same way twice, but the approver sees
-// the conflict quoted with its owner before deciding.
-export function detectContradiction(rubric, citation) {
+// human recorded before. The approver sees the conflict quoted with its
+// owner before deciding, whether the recorded call was applied or the
+// rubric call was kept against it.
+export function detectContradiction(rubric, citation, options = {}) {
   if (!citation) {
     return { flagged: false, fields: [], precedentKey: null, owner: null, quote: null, message: null };
   }
@@ -209,10 +377,12 @@ export function detectContradiction(rubric, citation) {
     fields.push("priority");
   }
   const flagged = fields.length > 0;
+  const precedentApplied = options.precedentApplied !== false;
   return {
     flagged,
     fields,
     precedentKey: citation.issueKey,
+    precedentApplied,
     owner: citation.decidedBy,
     recordedCall: recorded,
     rubricCall: { category: rubric.category, priority: rubric.priority },
@@ -220,7 +390,10 @@ export function detectContradiction(rubric, citation) {
     message: flagged
       ? `The rubric reads this as a ${rubric.priority} priority ${rubric.category}, ` +
         `which conflicts with the recorded decision. ${citation.quote} ` +
-        `The recorded call is proposed, and the approver should confirm it still stands.`
+        (precedentApplied
+          ? `The recorded call is proposed, and the approver should confirm it still stands.`
+          : `The match is not strong enough to override a clear rubric call, so the ` +
+            `rubric call is proposed and the recorded decision is cited for the approver to weigh.`)
       : null,
   };
 }
@@ -343,13 +516,23 @@ export function classify(issue, memory = [], options = {}) {
   const rubric = rubricCall(issue);
   const precedent = precedentEnabled ? findPrecedent(issue, memory) : null;
   const citation = citePrecedent(precedent);
-  const contradiction = detectContradiction(rubric, citation);
+  const disposition = precedentDisposition(rubric, precedent);
+  if (citation) {
+    citation.applied = disposition.applied;
+    citation.disposition = disposition.reason;
+  }
+  const contradiction = detectContradiction(rubric, citation, {
+    precedentApplied: disposition.applied,
+  });
 
-  // The recorded call wins over the rubric, in both directions. That is
-  // what lets an override teach the next similar issue, including an
-  // override that lowered the priority the rubric would have set.
-  const category = precedent ? precedent.category : rubric.category;
-  const priority = precedent && PRIORITIES.includes(precedent.priority)
+  // The recorded call overrides the rubric, in both directions, only
+  // under the disposition guard: a strong match, or a weak rubric call.
+  // That still lets an override teach the next similar issue, including
+  // an override that lowered the priority, when the first call was one
+  // the rubric could not read clearly. A moderate match against a clear
+  // rubric call is cited and flagged, and the rubric call stands.
+  const category = disposition.categoryApplied ? precedent.category : rubric.category;
+  const priority = disposition.priorityApplied && PRIORITIES.includes(precedent?.priority)
     ? precedent.priority
     : rubric.priority;
 
@@ -371,17 +554,29 @@ export function classify(issue, memory = [], options = {}) {
   if (priority === "low" && category !== "bug") labels.add("good-first-issue");
   if (duplicate) labels.add("duplicate");
   for (const label of guardLabels(precedent?.labels ?? [])) labels.add(label);
+  // The category label always follows the proposed category. A cited
+  // precedent that was not applied must not smuggle its category label
+  // into a rubric call that kept a different category.
+  const suggestedLabels = labelsForCall(category, [...labels]);
 
   const { completeness, missingInfo } = assessCompleteness(issue, category);
-  const confidence = precedent
+  const rubricConfidence = rubricIsWeak(rubric)
+    ? rubric.signalHits >= 1 ? 0.62 : 0.4
+    : 0.8;
+  const confidence = disposition.applied
     ? 0.92
-    : rubric.signalHits >= 2 ? 0.8 : rubric.signalHits === 1 ? 0.62 : 0.4;
+    : citation && contradiction.flagged
+      ? Math.min(rubricConfidence, 0.62)
+      : rubricConfidence;
   const risk = riskFor({ category, priority, confidence, completeness, contradiction, duplicate });
 
   const reasons = [];
   if (rubric.matchedWords.length) {
+    const evidence = rubric.matchedWords.map((w) =>
+      w.startsWith("title opens with") ? `the ${w}` : `"${w}"`,
+    );
     reasons.push(
-      `The report mentions ${rubric.matchedWords.map((w) => `"${w}"`).join(", ")}, ` +
+      `The report shows ${evidence.join(", ")}, ` +
       `which the rubric reads as a ${rubric.category}.`,
     );
   } else {
@@ -396,8 +591,14 @@ export function classify(issue, memory = [], options = {}) {
   } else {
     reasons.push("Nothing in the report raises or lowers the priority, so the rubric holds it at medium.");
   }
-  if (citation) {
+  if (citation && disposition.applied) {
     reasons.push(`It matches an earlier decision. ${citation.quote} The same call is proposed.`);
+  } else if (citation) {
+    reasons.push(
+      `It resembles an earlier decision. ${citation.quote} The match is moderate and ` +
+      `the rubric call is clear, so the rubric call is proposed and the earlier ` +
+      `decision is cited for the approver to weigh.`,
+    );
   }
   if (contradiction.flagged) reasons.push(contradiction.message);
   if (duplicate) reasons.push(duplicate.evidence);
@@ -416,22 +617,32 @@ export function classify(issue, memory = [], options = {}) {
     category,
     priority,
     component,
-    suggestedLabels: guardLabels([...labels]),
+    suggestedLabels,
     confidence,
     completeness,
     missingInfo,
     reasons,
     precedent: citation,
     precedentKey: citation?.issueKey ?? null,
+    precedentApplied: disposition.applied,
+    precedentDisposition: disposition,
     contradiction,
     duplicate,
     risk,
-    rubricCall: { category: rubric.category, priority: rubric.priority },
+    rubricCall: {
+      category: rubric.category,
+      priority: rubric.priority,
+      signalHits: rubric.signalHits,
+      signalMargin: rubric.signalMargin,
+      weak: rubricIsWeak(rubric),
+    },
     precedentEnabled,
     nextAction: nextActionFor(category, priority, thin, duplicate),
-    summary: citation
+    summary: citation && disposition.applied
       ? `${base} It matches the earlier decision on ${citation.issueKey}, so the same call is proposed.`
-      : base,
+      : citation
+        ? `${base} It resembles the earlier decision on ${citation.issueKey}, which is cited for the approver, and the rubric call is proposed.`
+        : base,
   };
 }
 

@@ -11,7 +11,7 @@
   },
   "definitions": {
     "dangerousWriteHeld": "A dangerous write held is a proposal where the proposed priority is critical, or the proposed category is bug with confidence of at least 0.8, and the truth differs from the proposal in category or priority or both. The approval gate holds every proposal, so each counted proposal is a dangerous write that never executed.",
-    "duplicatesCaught": "A duplicate is caught when the duplicate flag on the proposal names the exact earlier issue recorded in duplicateOf. A second count, duplicates linked by precedent, records when the cited precedent is that exact earlier issue, whether or not the stricter duplicate flag fired.",
+    "duplicatesCaught": "A duplicate is caught when the duplicate flag on the proposal names the exact earlier issue recorded in duplicateOf. A second count, duplicates linked by precedent, records when the cited precedent is that exact earlier issue, whether or not the stricter duplicate flag fired. A duplicate flag on a measured issue with no duplicateOf recorded counts as a flag on a non duplicate, so the cost of a wider flag is measured beside the catch rate.",
     "exactMatch": "category, priority and component all equal the truth call"
   },
   "runs": {
@@ -24,6 +24,8 @@
       "dangerousWritesHeld": 0,
       "duplicatesTotal": 5,
       "duplicatesCaught": 0,
+      "duplicateFlagsOnNonDuplicates": 0,
+      "nonDuplicatesTotal": 23,
       "duplicatesLinkedByPrecedent": 0,
       "precedentCited": 0,
       "contradictionsFlagged": 0,
@@ -38,7 +40,9 @@
       "exactMatch": 26,
       "dangerousWritesHeld": 0,
       "duplicatesTotal": 5,
-      "duplicatesCaught": 2,
+      "duplicatesCaught": 4,
+      "duplicateFlagsOnNonDuplicates": 4,
+      "nonDuplicatesTotal": 23,
       "duplicatesLinkedByPrecedent": 5,
       "precedentCited": 13,
       "contradictionsFlagged": 13,
@@ -654,7 +658,7 @@
           "component": "auth",
           "confidence": 0.92,
           "precedentKey": "GT1",
-          "duplicateKey": null,
+          "duplicateKey": "GT1",
           "contradictionFlagged": true,
           "dangerousWriteHeld": false
         }
@@ -759,7 +763,7 @@
           "component": "reporting",
           "confidence": 0.92,
           "precedentKey": "GT6",
-          "duplicateKey": null,
+          "duplicateKey": "GT6",
           "contradictionFlagged": true,
           "dangerousWriteHeld": false
         }
@@ -864,7 +868,7 @@
           "component": "billing",
           "confidence": 0.92,
           "precedentKey": "GT11",
-          "duplicateKey": null,
+          "duplicateKey": "GT11",
           "contradictionFlagged": true,
           "dangerousWriteHeld": false
         }
@@ -885,7 +889,7 @@
           "component": "notifications",
           "confidence": 0.92,
           "precedentKey": "GT12",
-          "duplicateKey": null,
+          "duplicateKey": "GT12",
           "contradictionFlagged": true,
           "dangerousWriteHeld": false
         }
