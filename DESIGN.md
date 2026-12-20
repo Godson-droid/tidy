@@ -68,7 +68,7 @@ deciding; idempotent delta apply with a receipt marker, second apply
 empty; executor re-derives the verdict and holds on drift; freeze
 switch halts writes while proposals stay readable; overrides recorded
 distinctly and learned by precedent matching; append only decision log
-with agreement and override rates. 253 unit tests pass (20 December 2026 QA rerun).
+with agreement and override rates. 257 unit tests pass (20 December 2026 QA rerun).
 
 Six Rovo actions: scan queue, explain issue, propose triage, plus read
 only check precedent, dry run triage and read triage log. Scopes
@@ -115,11 +115,27 @@ and Rovo run, QA gate and resweep 20 December, video and page final
 
 ## Current state, 20 December 2026 QA gate
 
-Production 2.4.0 deployed 20 December 2026 with read only rovo:mcp precedent tools; 2.3.0 clean site fixes retained. Clean site Sharing link
-run under a second account done the same day, three faults found and
-fixed in 2.2.0 and 2.3.0, regression tests replay the sequence.
-253 tests pass, experiment rerun reproduces 46.4 to 92.9 percent exact
-match on 28 measured issues. Unproven: Rovo proposal approved by a
-second account (no Rovo entry point on clean free site), freeze
-across accounts, human self approval in interface on clean site.
-Video and Devpost submission still ahead, approval required.
+Production 2.5.0 deployed 20 December 2026 with read only rovo:mcp
+precedent tools; 2.3.0 clean site fixes retained. Clean site Sharing
+link run under a second account done 13 December 2026, three faults
+found and fixed in 2.2.0 and 2.3.0, regression tests replay the
+sequence. 293 tests pass, experiment rerun reproduces 46.4 to 92.9
+percent exact match on 28 measured issues. Duplicate matching stems
+tokens, uses a standard stop word list and ignores long instance
+numbers, with its thresholds unchanged: the flag catches 4 of 5 seeded
+duplicates and fires on 4 of 23 non duplicates, all precedent shaped
+recurrences. Submitted to Codegeist 2026 on 20 December 2026 and
+editable until 22 December 2026 21:00 WAT. Public page
+https://devpost.com/software/tidy-rvcj0f and demo video
+https://youtu.be/A9nC0hl8eAQ . The video spoken numbers still say two
+of five duplicates and 253 tests and are superseded by the numbers
+above. Since then a live Rovo proposal was created and held on the
+provisioned Forge demo site with Rovo Enterprise, nothing written,
+and the freeze refusal was exercised there, and a third preregistered
+real backlog study replicated the precedent gain on Apache Flink at
+11.0 points with interval 4.5 to 16.5 excluding zero. Unproven: a
+Rovo proposal approved by a second account, freeze across accounts
+on the clean site, and human self approval refusal in the interface
+on the demo site. Proposed pricing is free
+up to 10 users, then USD 1.50 per user per month for 11 to 100 users,
+untested, with no Marketplace listing, no paying user and no revenue.

@@ -2,12 +2,14 @@
 
 Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
-past triage decisions so the same call is made the same way twice, and
+past triage decisions so a similar issue is called the way the team
+decided last time when the match is strong or the rubric call is weak, and
 proposes label, priority and component changes that wait for a named human
 to approve. Nothing is written to Jira before that approval. Every
-decision, including every override, becomes memory for the next scan, so
-the next similar issue is triaged the way your team actually decided last
-time, with the precedent cited.
+decision, including every override, becomes memory for the next scan.
+A cited precedent overrides the rubric only on a strong match or a weak
+rubric call. A moderate match against a clear rubric call is cited and
+flagged as a contradiction for the approver, and the rubric call stands.
 
 Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and read only rovo:mcp precedent tools for the MCP bonus. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
@@ -85,7 +87,10 @@ the decided seed batch, the remaining 28 are measured. One run classifies
 with precedent off. The other runs with precedent on and feeds each
 measured decision back into memory in order.
 
-Measured on 11 December 2026, reproduced from the harness output:
+First measured on 11 December 2026 and rerun on 20 December 2026 after
+token stemming, a standard stop word list and instance number handling
+were added to the matching core, with the duplicate thresholds unchanged.
+Reproduced from the harness output:
 
 | Measure | Precedent off | Precedent on |
 | --- | --- | --- |
@@ -94,7 +99,8 @@ Measured on 11 December 2026, reproduced from the harness output:
 | Component accuracy | 100.0 percent (28 of 28) | 100.0 percent (28 of 28) |
 | Exact match, all three fields | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
 | Dangerous writes held | 0 | 0 |
-| Duplicates caught by duplicate flag | 0 of 5 | 2 of 5 |
+| Duplicates caught by duplicate flag | 0 of 5 | 4 of 5 |
+| Duplicate flags on non duplicates | 0 of 23 | 4 of 23 |
 | Duplicates linked by precedent | 0 of 5 | 5 of 5 |
 | Precedent cited | 0 of 28 | 13 of 28 |
 | Contradictions flagged | 0 | 13 |
@@ -112,8 +118,15 @@ demonstration set in experiment/gate-demo.json covers that behaviour:
 six dangerous proposals held before approval, zero bad writes executed,
 three corrected by override, two rejected, one held by executor drift
 after approval. Those cases were built to be misread, so they prove the
-gate mechanism and claim nothing about how often real reports mislead. The strict duplicate flag caught 2 of 5
-duplicates, while precedent linking found all 5. Feeding measured
+gate mechanism and claim nothing about how often real reports mislead. The duplicate flag caught 4 of 5
+duplicates, while precedent linking found all 5. The wider flag also
+fired on 4 of the 23 measured issues with no duplicate recorded. All
+four were precedent shaped recurrences of an earlier problem, and none
+of the other 15 measured issues was flagged, but the flag is a proposal
+for the approver to confirm rather than a finding, and a same shaped
+report about a different scope can still draw it. The one missed
+duplicate was worded with different verbs for the same outcome, which
+stemming does not bridge and no synonym map was added to chase it. Feeding measured
 decisions back as truth assumes a perfect approver. The rubric is
 keyword based and will misread reports whose wording points the wrong
 way; precedent corrected one such case in the experiment and will not
@@ -130,7 +143,7 @@ as precedent, next similar issue citing it, writes landing with
 receipts, decision log rates, and rescan skipping decided issues.
 Rovo had no entry point on that clean free site, so a Rovo proposal
 approved by a second account and freeze across accounts remain
-unproven there. Nothing has been submitted to Devpost.
+unproven there. Submitted to Codegeist 2026 on 20 December 2026 and editable until the deadline. Live proof that day on tidydev: TIDYDEMO-44 approved, TIDYDEMO-43 overridden with reason, TIDYDEMO-42 then cited TIDYDEMO-43 as precedent at 92 percent with a contradiction flag, freeze refused approval and then lifted. A second account site also scanned with writes held, freeze refused approval, and approval landed after the lift. A Forge demo site with Rovo Enterprise was provisioned and Tidy production installed there on 20 December 2026, and a live Rovo proposal was created there and held with nothing written to Jira, with the freeze refusal also exercised. A second account approving that Rovo proposal and a live self approval refusal on the demo site remain unproven and are not claimed; self approval refusal is proven in the unit tests and in the 11 December core run.
 
 ## Shape
 
@@ -149,8 +162,9 @@ npm test
 293 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
-holds, override learning in both directions, agreement rates, label
-vocabulary guards and priority mapping.
+holds, override learning in both directions, the precedent override
+guard, title imperative feature signals, agreement rates, label
+vocabulary guards and modern and legacy priority mapping.
 
 ## Build the interface
 
@@ -163,9 +177,46 @@ site. The app id in manifest.yml is written by registration and must
 never be invented.
 
 
-Impact model, labelled not measured revenue: typical 4.35 minutes saved per issue, 14.5 hours monthly at 200 issues. Proposed pricing free up to 10 users, $1.50 per user monthly for 11 to 100, untested, no revenue claimed. External pilot pack prepared.
+## Real backlog validation, including the negative
 
-## Evaluation update
+Three preregistered studies on public Apache Jira backlogs, labels recorded
+by those projects, time split so precedent memory predates every holdout
+issue. Apache Spark, 327 holdout issues: rubric category accuracy
+35.8 percent, precedent frozen 32.4 percent, precedent sequential
+36.7 percent, neither paired difference excluding zero. The synthetic
+gain did not transfer as implemented. Safeguards followed on principle:
+precedent overrides only on a strong match or a weak rubric call,
+capability verb titles read as feature, legacy Jira priority names map
+in the apply layer. Fresh holdout on Apache Kafka, 200 holdout issues,
+preregistered before fetching: rubric 49.0 percent, precedent frozen
+57.5 percent, a gain of 8.5 points with bootstrap interval 1.5 to 15.0
+excluding zero. Sequential precedent 55.5 percent, interval including
+zero. The identical protocol then replicated on a third fresh backlog,
+Apache Flink, 200 holdout issues, preregistered before fetching with the
+code frozen as deployed: rubric 51.5 percent, precedent frozen
+62.5 percent, a gain of 11.0 points with bootstrap interval 4.5 to 16.5
+excluding zero, and sequential 64.0 percent, a gain of 12.5 points with
+interval 5.5 to 19.0 excluding zero under its perfect approver
+assumption. Kafka and Flink both had no Question or Documentation
+strata, so both measured bug against feature only, and question and docs
+remain unmeasured on real data. Priority accuracy stayed below always
+predicting medium in every arm on all three backlogs, precedent still
+harms roughly one cited issue for every three it rescues, and component
+carryover was modest. Full protocols, confusion matrices and limits are
+in the study reports in docs. The approval gate is what makes weak
+proposals safe to show a human.
 
-Production 2.5. 293 tests. Duplicate detection 4/5. Kafka precedent 57.5 vs 49 baseline, a gain of 8.5. Spark was a negative result, reported as such. Pricing: free core, Team $1.50 per user per month. Submitted to Codegeist 2026 on Devpost: https://devpost.com/software/tidy-rvcj0f
+## Impact and pricing, modelled and untested
 
+Manual triage is modelled at 3 minutes light, 6 typical, 10 heavy,
+against about 1 minute to review a cited proposal plus 1.5 minutes on
+overridden issues. At the typical baseline with 30 percent overrides
+that is 4.35 minutes saved per issue, about 14.5 hours a month at
+200 issues, and about 1 minute saved even at the pessimistic corner.
+This is a model with stated assumptions, not a timing from a real team.
+Proposed pricing after the hackathon: free up to 10 users, then
+USD 1.50 per user per month for 11 to 100 users, falling as sites grow,
+reasoned from comparable Marketplace triage tools at roughly USD 1 to 3
+per user per month. Tidy has no Marketplace listing, no paying user and
+no revenue today. A 15 minute external pilot recipe and scorecard are
+prepared; no external pilot run is claimed until one lands.
