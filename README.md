@@ -1,6 +1,6 @@
 # Tidy
 
-Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
+**Start here — Video:** https://youtu.be/pkoV69DhjrE · **Install:** Devpost installation link, Apps > Tidy, Scan queue · **TD-3 proof:** second approver approved without scanning, writes applied, log recorded · **Numbers:** production 2.12, 322 tests, duplicate 4/5, Flink gain 11, Kafka gain 8.5, Cassandra gain 5.5 interval includes zero, Spark negative.  Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
 past triage decisions so a similar issue is called the way the team
 decided last time when the match is strong or the rubric call is weak, and
