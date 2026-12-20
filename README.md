@@ -13,7 +13,7 @@ flagged as a contradiction for the approver, and the rubric call stands.
 
 Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and rovo:mcp tools for the MCP bonus, where external agents may scan and propose but no tool can approve or apply. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
-for Jira.
+for Jira. Production 2.11, 306 tests. Live proof: TD-3 second approver approved without scanning, writes applied, decision log recorded. Video: https://youtu.be/pkoV69DhjrE Devpost: https://devpost.com/software/tidy-rvcj0f
 
 Triage tools, decision registers and approval gates each exist elsewhere,
 and Tidy claims none of them as new. The claim is the closed loop:
