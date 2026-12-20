@@ -1,7 +1,7 @@
 # Tidy security and trust model
 
 What Tidy can do, what it cannot do, and where each claim is tested.
-Production 2.8.0, Runs on Atlassian eligible. Four scopes only:
+Production 2.13.0, Runs on Atlassian eligible. Four scopes only:
 read:jira-work, write:jira-work, read:jira-user, storage:app.
 
 ## Data flow
@@ -10,7 +10,11 @@ Tidy runs inside Atlassian Forge on the customer's site. It makes no
 calls to outside servers. Issue text is read through the Jira REST
 API as the signed in user, classified by deterministic code in
 src/core, and proposals, decision memory, the decision log and
-settings are stored in Forge app storage inside the site. See
+settings are stored in Forge app storage inside the site. Linked
+context, live in production 2.13.0, reads
+only links stored on the issue itself under read:jira-work, renders
+plain https links only, and never reads Confluence page content.
+See
 PRIVACY.md. The Rovo agent and MCP tools call the same typed actions;
 neither has a private write path.
 
@@ -60,8 +64,11 @@ proposes, explains and cites, and says so whenever it proposes.
 
 ## Known limits
 
-Self approval refusal is proven in unit tests and a core run, not yet
-by a second account approving a Rovo proposal on the demo site.
+Self approval refusal is proven in unit tests, a core run and the
+live interface. A second account approval has landed live, with the
+stored proposal loading under its original requester and the writes
+applying only after that approval. The agent panel surface listing is
+live in production 2.13.0.
 There is no Marketplace listing, no external pilot and no revenue
 claimed. The classification evidence and its limits are in the
-README and the four real backlog study reports in this folder.
+README and the five real backlog study reports in this folder.

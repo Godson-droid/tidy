@@ -10,13 +10,13 @@ should show and what is not claimed.
 
 Watch the demo video linked from the submission page, then read the
 measured experiment table and the real backlog section in the README.
-The four preregistered study reports in this folder carry the full
+The five preregistered study reports in this folder carry the full
 protocols: Spark negative, Kafka gain, Flink replication, Cassandra
-frozen gain interval including zero.
+and Hadoop frozen gain intervals including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 2.8.0
+A Forge demo site with Rovo Enterprise has Tidy production 2.13.0
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -43,15 +43,16 @@ installed: https://one-atlas-a3z0g.atlassian.net
    agreement, override and rejection rates computed from it.
 
 Self approval is refused by design: the requester cannot decide
-their own proposal, and agent identities can never decide. That
-refusal is proven in the unit tests and in a core run against the
-developer site. A live self approval refusal and a second account
-approval of a Rovo proposal on the demo site are not yet proven and
-are not claimed.
+their own proposal, and agent identities can never decide. A second
+account approval has landed live: the main account scanned, the
+second account opened Tidy without scanning, the stored proposal
+loaded with the original requester intact, approval applied the
+writes, and the decision log recorded the approval. Self refusal and
+freeze refusal have also been exercised in the live interface.
 
 ## Install route on your own site
 
-Use the Sharing installation link on the submission page. The app
+Use the public Sharing installation link: https://developer.atlassian.com/console/install/5429e5b0-a842-4355-b662-f24e6f4710a8?signature=AYABeDaVY%2Brfxt9DPxr0ruAgdu0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBj7UhzwM4ZUS5bYhaCb0AcwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNJGk8czTmM9Mb6dlQIBEIA7DIwOsg8fTNt1%2BKVEs32gdK0jt1GlktGYM%2BslO9jvoDtzaxhLmjDDcDd4XQSj8ptymOzQJgrI3%2BB8yzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHMZJk9oL%2B9BrYfaIziFHcmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMWWUNkgIENyQwoyYXAgEQgDuIVS9l4iq3xTcc85ITPWQV5KAhiRWfgI198UeTAQ8fC3%2FelAEHeMj7V5lxDwLbDL6JxjKM1klHEf3FXwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdzqOJct2L5UWY0mlNHdIMkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwfnsyiOvbiM5p%2BcwkCARCAO56WCsbBlRKvLWzxX4ZqgNJ4zctblYH2VOKQDBemzkIEDXUR%2FFNtbiR8pjJPFl%2FcUe4sBN4e0alJPtuZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOLkmOWgPMrzuKeEzDh26pj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJb7WS8yKizP6F%2BP7ddYGyGPGwtw1FvfXTQVlfd8nkNr%2FHIIHEjhVid%2Fes5ObcXlTKPG8nt%2BrjyF2obNlnmZfaacFk%3D&product=jira . It is also in the submission Try it out links and testing instructions. The app
 requests exactly four scopes: read:jira-work, write:jira-work,
 read:jira-user and storage:app. It makes no calls to outside
 servers and stores proposals, decisions and the decision log in
@@ -63,22 +64,43 @@ failure: the approval inbox, the gate and the decision log all work
 without it.
 
 Seeded demo data in one press: enter a project key on the Tidy
-global page and press Seed demo issues. Nine labelled sample issues
-are created in that project, idempotently and safe to delete, with no
-decision or precedent created. Scan, then have a second named person override the weak checkout
-call, because the person who scans is the requester and cannot
-decide their own proposals. Scan again, and the similar follow up
-report cites that decision.
+global page and press Run judge demo. One press creates nine labelled
+sample issues in that project, scans them and stores the proposals,
+so the approval inbox is filled with no second scan. It is
+idempotent, the samples are safe to delete, and no decision or
+precedent is created. The page then shows the four step loop with
+the real issue keys: seeded and scanned, a second named person
+overrides the weak checkout call, because the person who pressed is
+the requester and cannot decide their own proposals, rescan, and the
+similar follow up report cites that decision. Pressing Run judge
+demo again after the override performs that rescan itself. This one
+press flow is in the repository and lands with the next production
+deploy; production 2.13.0 carries the one press judge demo.
+The bonus surfaces, and why Teamwork Graph is absent rather than
+claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
+version: graph queries need new per object graph scopes and an
+organisation admin grant at install, which would break the four
+scope install above, so the stack stays at the Rovo agent, MCP tools
+and Rovo skill on one gate. The safe fallback is a Linked context
+panel reading links stored on the Jira issue itself, including a
+linked Confluence page title from its remote link, under the
+existing read:jira-work scope with Confluence content never read.
+It is live in production 2.13.0.
+
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
 honest limits are in the README. The trust model is in SECURITY.md
 in this folder.
 
+## Sandbox route, no real backlog, no shared credentials
+
+Install on a Jira Cloud site you administer, press Run judge demo in a test project, review the nine seeded proposals with Freeze on so no writes are enabled, then lift freeze and have a second named person decide. Shared judge credentials are deliberately not published: a shared login cannot prove named approver or self approval refusal. Permissions, retention and uninstall deletion are stated in the README sandbox section and PRIVACY.md.
+
 ## Run the tests
 
 npm test
 
-304 tests cover classification, precedent citation, contradiction
+338 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy
@@ -103,10 +125,16 @@ gain 11.0 points, interval 4.5 to 16.5 excluding zero. Cassandra,
 interval minus 0.5 to 12.0 including zero, so no measured frozen
 gain there; sequential gain 9.0 points, interval 3.0 to 15.0, under
 a perfect approver assumption. Priority accuracy stayed below
-always predicting medium on Spark, Kafka and Flink, and Cassandra
-priority was unscored because its recorded values fall outside the
-frozen mapping. Question and docs classification is unmeasured on
-real data. No external pilot, paying user or revenue is claimed; pilot
+always predicting medium on Spark, Kafka, Flink and Hadoop, and
+Cassandra priority was unscored because its recorded values fall
+outside the frozen mapping. Hadoop, 181 holdout issues, identical
+protocol, first real backlog reading of the deployed 2.12.0
+classifier: rubric 53.0 percent, precedent frozen 57.5 percent,
+gain 4.5 points, interval minus 3.9 to 12.7 including zero, so no
+measured frozen gain; bug precision fell 0.850 to 0.721 and feature
+precision 0.824 to 0.553 as recall rose. Two of four post safeguard
+frozen gains excluded zero and two did not. Question and docs
+classification is unmeasured on real data. No external pilot, paying user or revenue is claimed; pilot
 outreach is sent and replies are pending.
 
 Duplicate flag on the synthetic set: 4 of 5 duplicates caught, flags
@@ -116,3 +144,5 @@ is a proposal for the approver to confirm, not a finding.
 Pricing is proposed and untested: free up to 10 users, then
 USD 1.50 per user per month for 11 to 100 users. There is no
 Marketplace listing today.
+
+Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Human time saved remains modelled at 4.35 minutes per typical issue, not measured with a real team.
