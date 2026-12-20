@@ -1,6 +1,6 @@
 # Tidy
 
-**Start here — Video:** https://youtu.be/pkoV69DhjrE · **Install:** Devpost installation link, Apps > Tidy, Scan queue · **TD-3 proof:** second approver approved without scanning, writes applied, log recorded · **Numbers:** production 2.12, 322 tests, duplicate 4/5, Flink gain 11, Kafka gain 8.5, Cassandra gain 5.5 interval includes zero, Spark negative.  Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
+**Start here — Video:** https://youtu.be/pkoV69DhjrE · **Install:** Devpost installation link, Apps > Tidy, Scan queue · **TD-3 proof:** second approver approved without scanning, writes applied, log recorded · **Numbers:** production 2.13, 338 tests, duplicate 4/5, Flink gain 11, Kafka gain 8.5, Cassandra gain 5.5 interval includes zero, Spark negative, Hadoop pilot 15. One-press judge demo verified live, linked context shown.  Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
 past triage decisions so a similar issue is called the way the team
 decided last time when the match is strong or the rubric call is weak, and
@@ -13,7 +13,7 @@ flagged as a contradiction for the approver, and the rubric call stands.
 
 Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and rovo:mcp tools for the MCP bonus, where external agents may scan and propose but no tool can approve or apply. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
-for Jira. Production 2.12, 322 tests. Bonus stack: Apps for Software Teams + Best Agents (Rovo) + MCP bonus (scan/propose, no approve). Measured machine-time classifier timing included in 2.12. Live proof: TD-3 second approver approved without scanning, writes applied, decision log recorded. Video: https://youtu.be/pkoV69DhjrE Devpost: https://devpost.com/software/tidy-rvcj0f
+for Jira. production 2.13, 338 tests. Bonus stack: Apps for Software Teams + Best Agents (Rovo) + MCP bonus (scan/propose, no approve). Measured machine-time classifier timing included in 2.12. Live proof: TD-3 second approver approved without scanning, writes applied, decision log recorded. Video: https://youtu.be/pkoV69DhjrE Devpost: https://devpost.com/software/tidy-rvcj0f
 
 Triage tools, decision registers and approval gates each exist elsewhere,
 and Tidy claims none of them as new. The claim is the closed loop:
@@ -167,7 +167,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-322 tests cover classification, precedent citation, contradiction
+338 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
