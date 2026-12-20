@@ -173,8 +173,9 @@ approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
 guard, title imperative feature signals, agreement rates, label
 vocabulary guards, modern and legacy priority mapping, one press
-demo seeding and the MCP tool surface. Continuous integration runs
-the tests, lint and gate demonstration on every push. The trust
+demo seeding and the MCP tool surface. A continuous integration workflow
+for the tests, lint and gate demonstration is prepared in
+.github/workflows and awaits a repository permission to land. The trust
 model is in docs/SECURITY.md.
 
 ## Build the interface

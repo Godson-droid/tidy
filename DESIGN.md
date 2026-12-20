@@ -120,7 +120,8 @@ demo seeding of nine labelled sample issues from the global page,
 idempotent, creating no decision or precedent and refused while
 frozen; rovo:mcp tools widened from read only to all six actions so
 external agents can scan and propose, with no tool able to approve
-or apply; continuous integration on every push; a written trust
+or apply; a continuous integration workflow prepared and awaiting a
+repository permission to land; a written trust
 model in docs/SECURITY.md; and a fourth preregistered real backlog
 study on Apache Cassandra where the frozen gain of 5.5 points had an
 interval including zero, reported as no measured frozen gain. The
