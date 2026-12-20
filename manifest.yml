@@ -46,10 +46,7 @@ modules:
     - key: scan-queue
       function: scan-action
       name: Scan the triage queue
-      description: Scan one project for undecided open issues. Returns proposed category,
-        priority, component, labels, reasons, cited precedent, flags, missing
-        information and risk. Stores one pending proposal per new issue and
-        writes nothing to Jira.
+      description: Scan one project, propose triage with precedent and linked context, Stores one pending proposal per new issue and writes nothing to Jira.
       actionVerb: CREATE
       inputs:
         projectKey:
@@ -69,10 +66,7 @@ modules:
     - key: explain-issue
       function: explain-action
       name: Explain a triage call
-      description: Read only. Explain one issue classification with confidence and reasons,
-        missing information, risk, cited precedent with owner and date, any
-        contradiction and any likely duplicate. Creates no proposal and writes
-        nothing.
+      description: Read only. Explain triage, precedent, duplicate and linked Confluence pages. Creates no proposal, writes nothing.
       actionVerb: GET
       inputs:
         issueKey:
@@ -107,10 +101,7 @@ modules:
     - key: check-precedent
       function: precedent-action
       name: Check precedent for an issue
-      description: Read only. Report the recorded decision one issue matches, cited with
-        issue key, owner, date and recorded call, plus any contradiction and any
-        likely duplicate. Precedent matching is always on. Creates no proposal
-        and writes nothing.
+      description: Read only. Report matched precedent, contradiction, duplicate and linked context. Creates no proposal.
       actionVerb: GET
       inputs:
         issueKey:
@@ -122,10 +113,7 @@ modules:
     - key: dry-run-triage
       function: dry-run-action
       name: Dry run triage for an issue
-      description: Read only. Classify one issue with reasons, missing information, risk
-        and precedent citation, exactly as a proposal would read, but create no
-        proposal and write nothing. Use when the user only wants to see the
-        call.
+      description: Read only. Classify with precedent and linked context, create no proposal, write nothing.
       actionVerb: GET
       inputs:
         issueKey:
