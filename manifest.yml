@@ -186,6 +186,14 @@ modules:
           - check-precedent
           - dry-run-triage
           - read-triage-log
+  rovo:mcp:
+    - key: tidy-mcp
+      name: Tidy precedent tools
+      tools:
+        - explain-issue
+        - check-precedent
+        - dry-run-triage
+        - read-triage-log
 resources:
   - key: main
     path: static/main/build

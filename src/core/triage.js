@@ -81,6 +81,28 @@ export function unknownLabels(labels = []) {
   return [...new Set(labels)].filter((l) => !LABEL_VOCABULARY.includes(l));
 }
 
+export const CATEGORY_LABELS = {
+  bug: "bug",
+  feature: "enhancement",
+  question: "question",
+  docs: "documentation",
+};
+
+export function categoryLabelFor(category) {
+  return CATEGORY_LABELS[category] ?? null;
+}
+
+// Labels for a decided call. The category label always follows the final
+// category, never the rubric category an override corrected, and stale
+// category labels from the proposed call are dropped. Non category labels
+// such as needs-info or help-wanted are kept.
+export function labelsForCall(category, labels = []) {
+  const categoryLabels = new Set(Object.values(CATEGORY_LABELS));
+  const kept = guardLabels(labels).filter((l) => !categoryLabels.has(l));
+  const own = categoryLabelFor(category);
+  return guardLabels(own ? [own, ...kept] : kept);
+}
+
 function rubricCall(issue) {
   const text = textOf(issue);
   let category = "other";
@@ -294,7 +316,7 @@ function riskFor({ category, priority, confidence, completeness, contradiction, 
   return "low";
 }
 
-function nextActionFor(category, priority, thin, duplicate) {
+export function nextActionFor(category, priority, thin, duplicate) {
   if (duplicate) return `Confirm this is the same problem as ${duplicate.issueKey}, then link the two issues and close one`;
   if (priority === "critical") return "Escalate to the on call owner now and link the incident";
   if (thin && category === "bug") return "Ask the reporter for steps to reproduce and expected behaviour";

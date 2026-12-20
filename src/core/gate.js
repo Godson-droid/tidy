@@ -7,6 +7,7 @@ import {
   CATEGORIES,
   PRIORITIES,
   guardLabels,
+  labelsForCall,
   unknownLabels,
 } from "./triage.js";
 import { assertNotFrozen, planApply } from "./apply.js";
@@ -60,6 +61,28 @@ export function makeProposal(classification, requestedBy, options = {}) {
   };
 }
 
+// A pending proposal must always carry the freshest classification. On a
+// clean site both sample issues can be scanned before either is decided,
+// so the second proposal is stored with the rubric call. After the first
+// decision becomes memory, a rescan classifies it from precedent. Without
+// this refresh the interface showed the precedent call while approval
+// applied the stale stored call. Decided proposals are never refreshed.
+export function refreshPendingProposal(proposal, classification, options = {}) {
+  if (!proposal || proposal.status !== "pending") return proposal;
+  if (!classification || classification.issueKey !== proposal.issueKey) return proposal;
+  const proposedCall = callFromClassification(classification);
+  return {
+    ...proposal,
+    classification,
+    proposedCall,
+    changes: { ...proposedCall },
+    contradiction: classification.contradiction ?? null,
+    duplicate: classification.duplicate ?? null,
+    risk: classification.risk ?? proposal.risk ?? "medium",
+    refreshedAt: options.at ?? new Date().toISOString(),
+  };
+}
+
 function normaliseDecision(decision) {
   const value = String(decision ?? "").trim().toLowerCase();
   if (["approved", "approve", "approval"].includes(value)) return "approved";
@@ -98,7 +121,10 @@ function validateOverride(override) {
     }
     clean.labels = guardLabels(override.labels);
   }
-  if (!Object.keys(clean).length) {
+  const note = override.note ?? override.reason;
+  if (note !== undefined && String(note).trim()) clean.note = String(note).trim();
+  const fields = Object.keys(clean).filter((k) => k !== "note");
+  if (!fields.length) {
     throw new Error("An override needs at least one changed field");
   }
   return clean;
@@ -151,9 +177,19 @@ export function decide(proposal, decision, decidedBy, atOrOptions = {}) {
   const proposedCall = proposal.proposedCall ?? callFromClassification(proposal.classification);
   let finalCall = { ...proposedCall, labels: [...(proposedCall.labels ?? [])] };
   let override = null;
+  let overrideReason = null;
   if (hasOverride) {
     override = validateOverride(overrideInput ?? {});
-    finalCall = { ...finalCall, ...override };
+    overrideReason = override.note ?? null;
+    const { note, ...fields } = override;
+    finalCall = { ...finalCall, ...fields };
+  }
+  // The decided category drives the labels that get written. An override
+  // from other to bug must add the bug label even though the rubric call
+  // suggested none, and a plain approval of a legacy proposal with no
+  // labels still writes its category label.
+  if (kind !== "rejected") {
+    finalCall = { ...finalCall, labels: labelsForCall(finalCall.category, finalCall.labels) };
   }
   const overrideFields = changedFields(proposedCall, finalCall);
   const overridden = kind !== "rejected" && overrideFields.length > 0;
@@ -170,6 +206,7 @@ export function decide(proposal, decision, decidedBy, atOrOptions = {}) {
     finalCall: kind === "rejected" ? null : finalCall,
     changes: kind === "rejected" ? { ...proposedCall } : { ...finalCall },
     override: overridden ? override : null,
+    overrideReason: overridden ? overrideReason : null,
     overridden,
     overrideFields,
     decidedBy,
@@ -219,6 +256,7 @@ export function toMemoryRecord(proposal, options = {}) {
     status: proposal.status,
     overridden: Boolean(proposal.overridden),
     overrideFields: proposal.overrideFields ?? [],
+    overrideReason: proposal.overrideReason ?? proposal.override?.note ?? null,
     requestedBy: proposal.requestedBy,
     decidedBy: proposal.decidedBy,
     decidedAt: proposal.decidedAt,
@@ -240,6 +278,8 @@ export function makeDecisionLogEntry(proposal, options = {}) {
     loggedAt: options.at ?? new Date().toISOString(),
     overridden: Boolean(proposal.overridden),
     overrideFields: proposal.overrideFields ?? [],
+    overrideReason: proposal.overrideReason ?? proposal.override?.note ?? null,
+    precedentKey: proposal.classification?.precedent?.issueKey ?? proposal.classification?.precedentKey ?? null,
     proposedCall: proposal.proposedCall ?? null,
     finalCall: proposal.finalCall ?? null,
     contradictionFlagged: Boolean(proposal.contradiction?.flagged),
@@ -260,11 +300,26 @@ export function appendDecisionLog(log, entry) {
 // Agreement and override rates over memory records or log entries. Rates
 // are null when nothing has been decided yet, never an invented number.
 export function agreementStats(records = []) {
-  const decided = (records ?? []).filter((r) =>
-    ["approved", "override", "rejected"].includes(r.decision ?? r.status),
-  );
-  const overridden = decided.filter((r) => r.decision === "override" || r.overridden).length;
-  const rejected = decided.filter((r) => (r.decision ?? r.status) === "rejected").length;
+  const kindOf = (r) => {
+    const value = String(r?.decision ?? r?.status ?? "").trim().toLowerCase();
+    if (["override", "overridden"].includes(value) || r?.overridden) return "override";
+    if (["approved", "approve"].includes(value)) return "approved";
+    if (["rejected", "reject"].includes(value)) return "rejected";
+    return null;
+  };
+  // The append only log can hold a held entry and a later applied entry
+  // for one proposal. Count each proposal once, by its latest entry.
+  const byProposal = new Map();
+  const unkeyed = [];
+  for (const record of records ?? []) {
+    if (!kindOf(record)) continue;
+    const key = record.proposalId ?? null;
+    if (key) byProposal.set(key, record);
+    else unkeyed.push(record);
+  }
+  const decided = [...byProposal.values(), ...unkeyed];
+  const overridden = decided.filter((r) => kindOf(r) === "override").length;
+  const rejected = decided.filter((r) => kindOf(r) === "rejected").length;
   const approvedPlain = decided.length - overridden - rejected;
   const approvals = approvedPlain + overridden;
   return {

@@ -7,7 +7,7 @@
 // write if the issue drifted since approval. The apply planner is
 // idempotent: a receipt marker on the issue makes a second apply empty.
 
-import { classify, guardLabels, priorityDistance } from "./triage.js";
+import { classify, guardLabels, labelsForCall, nextActionFor, priorityDistance } from "./triage.js";
 
 export const PRIORITY_TO_JIRA = {
   critical: "Highest",
@@ -94,28 +94,39 @@ export function hasReceipt(current, proposalId) {
   });
 }
 
-export function receiptComment(proposal, deltaSummary) {
+export function receiptComment(proposal, deltaSummary, notes = []) {
   const who = proposal.decidedBy ?? "a named approver";
   const verb = proposal.overridden ? "approved with an override" : "approved";
+  // The receipt states the decided call. The classification summary holds
+  // the rubric call, which an override deliberately corrected and a
+  // precedent approval deliberately superseded, so it must never be the
+  // headline of the receipt.
+  const final = finalCallOf(proposal);
+  const component = final.component && final.component !== "unassigned"
+    ? ` for ${final.component}` : "";
+  const precedent = proposal.classification?.precedent;
+  const reason = proposal.overrideReason ?? proposal.override?.note ?? null;
   const parts = [
     `Tidy triage ${verb} by ${who}.`,
-    proposal.classification?.summary ?? "",
+    `Final call: ${final.priority} priority ${final.category}${component}.`,
+    precedent?.quote && !proposal.overridden ? `Precedent: ${precedent.quote}` : "",
+    reason ? `Override reason: ${reason}.` : "",
     deltaSummary ? `Applied: ${deltaSummary}.` : "The issue already matched the approved call, so no field changed.",
-    proposal.classification?.nextAction
-      ? `Next step: ${proposal.classification.nextAction}.`
-      : "",
+    ...(notes ?? []),
+    `Next step: ${nextActionFor(final.category, final.priority, false, proposal.classification?.duplicate ?? null)}.`,
     receiptMarker(proposal.id),
   ];
   return parts.filter(Boolean).join(" ");
 }
 
 function finalCallOf(proposal) {
-  return proposal.finalCall ?? {
+  const call = proposal.finalCall ?? {
     category: proposal.changes?.category ?? proposal.classification?.category,
     priority: proposal.changes?.priority ?? proposal.classification?.priority,
     component: proposal.changes?.component ?? proposal.classification?.component,
     labels: proposal.changes?.labels ?? proposal.classification?.suggestedLabels ?? [],
   };
+  return { ...call, labels: labelsForCall(call.category, call.labels ?? []) };
 }
 
 // Delta between the live issue state and a target call. Labels merge and
@@ -220,7 +231,7 @@ export function planApply(current, proposal, options = {}) {
     };
   }
   const delta = planDelta(current, finalCallOf(proposal), options);
-  const comment = receiptComment(proposal, delta.summary);
+  const comment = receiptComment(proposal, delta.summary, delta.notes);
   const writes = [];
   if (delta.addLabels.length) writes.push({ type: "labels", add: delta.addLabels, merged: delta.mergedLabels });
   if (delta.setPriority) writes.push({ type: "priority", set: delta.setPriority, jiraName: delta.setPriorityName });

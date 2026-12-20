@@ -14,8 +14,10 @@ async function ensureBridge() {
     const mod = await import('@forge/bridge');
     bridgeInvoke = mod.invoke;
     bridgeView = mod.view;
-  } catch {
-    markDemo();
+  } catch (err) {
+    // Inside an Atlassian frame a bridge failure is a real error to
+    // surface, never a reason to silently show demo data.
+    state.resolverError = `Forge bridge failed to load: ${err?.message || err}`;
   }
 }
 
@@ -32,8 +34,8 @@ const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------ */
-/* Seeded demo data. Shown only when the Forge bridge is unavailable   */
-/* or a resolver call fails, and always labelled with a badge.         */
+/* Seeded demo data. Shown only outside an Atlassian frame, where no   */
+/* Forge bridge exists, and always labelled with a badge.              */
 /* ------------------------------------------------------------------ */
 const DEMO_PROPOSALS = [
   {
@@ -170,7 +172,8 @@ const state = {
   demo: false,
   view: 'queue', // queue | log
   issuePanelKey: null,
-  projectKey: 'APP',
+  projectKey: '',
+  resolverError: null,
   proposals: [],
   selectedKey: null,
   filter: 'all',
@@ -190,6 +193,7 @@ const state = {
   freshKeys: new Set(),
   decidedDemoKeys: new Set(),
   queueMeta: null,
+  currentAccountId: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -199,23 +203,50 @@ function bridgeAvailable() {
   try { return window.parent !== window; } catch { return false; }
 }
 
+function emptyLiveShape(name, message) {
+  if (name === 'getQueue') return { error: message, fetchedCount: 0, newKeys: [], alreadyTriagedKeys: [], proposals: [] };
+  if (name === 'getDecisionLog') return { error: message, entries: [], stats: null };
+  if (name === 'getSettings') return { error: message, settings: { frozen: state.frozen, frozenBy: state.frozenBy, reason: state.freezeReason } };
+  return { error: message };
+}
+
 async function callResolver(name, payload, fallback) {
   await ensureBridge();
-  if (bridgeInvoke) {
+  if (!bridgeInvoke) {
+    // Demo data only outside an Atlassian frame. Inside Jira, a missing
+    // bridge is surfaced as an error with an honest empty state.
+    if (!bridgeAvailable()) { markDemo(); return fallback(); }
+    const message = state.resolverError || 'Forge bridge unavailable inside Jira.';
+    state.resolverError = message;
+    return emptyLiveShape(name, message);
+  }
+  const readOnly = name.startsWith('get');
+  let lastError = null;
+  // Cold Forge starts can take well over the old 3.5 second limit, which
+  // flipped the page into permanent demo mode on clean sites. Allow 20
+  // seconds and retry read only calls once.
+  for (let attempt = 0; attempt < (readOnly ? 2 : 1); attempt += 1) {
     try {
       const result = await Promise.race([
         bridgeInvoke(name, payload),
-        wait(3500).then(() => { throw new Error('timeout'); }),
+        wait(20000).then(() => { throw new Error('resolver timed out after 20 seconds'); }),
       ]);
       if (result === undefined || result === null) throw new Error('empty result');
-      return result;
+      // Defensive unwrap: some Forge surfaces wrap resolver returns.
+      const unwrapped = (result && typeof result === 'object' && 'result' in result
+        && result.result && typeof result.result === 'object')
+        ? result.result : result;
+      state.demo = false;
+      state.resolverError = unwrapped.error ? String(unwrapped.error) : null;
+      return unwrapped;
     } catch (err) {
-      markDemo();
-      return fallback();
+      lastError = err;
+      if (attempt === 0 && readOnly) await wait(800);
     }
   }
-  markDemo();
-  return fallback();
+  const message = `${name} failed: ${lastError?.message || lastError}`;
+  state.resolverError = message;
+  return emptyLiveShape(name, message);
 }
 
 function markDemo() {
@@ -258,32 +289,45 @@ function riskNote(p) {
   return 'Low blast radius. The write is still held for approval, and the outcome becomes memory either way.';
 }
 function normalize(p, i) {
+  const cap = (v) => v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v;
+  const contradiction = typeof p.contradiction === 'string'
+    ? p.contradiction
+    : (p.contradiction?.flagged ? (p.contradiction.message || p.contradiction.quote) : null);
+  const duplicateOf = p.duplicateOf || p.duplicate?.issueKey || null;
+  const precedentKey = p.precedentKey || p.precedent?.issueKey || null;
+  const current = p.current || {};
   return {
     proposalId: p.proposalId || p.id || p.issueKey || `proposal-${i}`,
     issueKey: p.issueKey || 'Unknown',
-    summary: p.summary || p.title || 'No summary provided',
-    category: p.category || p.type || 'Unclassified',
-    priority: p.priority || 'Medium',
-    component: p.component || 'None',
+    summary: p.issueSummary || p.summary || p.title || 'No summary provided',
+    category: cap(p.category || p.type || 'Unclassified'),
+    priority: cap(p.priority || 'Medium'),
+    component: cap(p.component || 'None'),
     suggestedLabels: Array.isArray(p.suggestedLabels) ? p.suggestedLabels : [],
     confidence: typeof p.confidence === 'number' ? p.confidence : 0.5,
-    precedentKey: p.precedentKey || null,
+    precedentKey,
     nextAction: p.nextAction || 'Review the proposal and decide.',
     reasons: Array.isArray(p.reasons) && p.reasons.length ? p.reasons : ['Confidence rests on the rubric match and the cited precedent.'],
     missingInfo: Array.isArray(p.missingInfo) ? p.missingInfo : [],
     completeness: typeof p.completeness === 'number' ? p.completeness : null,
-    contradiction: p.contradiction || null,
-    duplicateOf: p.duplicateOf || null,
+    contradiction,
+    duplicateOf,
     risk: p.risk ?? null,
     owner: p.owner || p.assignee || 'Unassigned',
     stakes: p.stakes || 'Stakes not recorded yet',
-    age: p.age || 'Waiting',
-    blocked: p.blocked || (p.contradiction ? 'Contradiction with precedent' : (p.missingInfo && p.missingInfo.length ? 'Needs information' : 'Waiting on approval')),
-    precedentNote: p.precedentNote || (p.precedentKey
-      ? `${p.precedentKey} is the closest recorded decision. Tidy matched this issue against it before proposing anything.`
+    age: p.age || current.status || 'Waiting',
+    blocked: p.blocked || (contradiction ? 'Contradiction with precedent' : (p.missingInfo && p.missingInfo.length ? 'Needs information' : 'Waiting on approval')),
+    precedentNote: p.precedentNote || p.precedent?.quote || (precedentKey
+      ? `${precedentKey} is the closest recorded decision. Tidy matched this issue against it before proposing anything.`
       : 'No close precedent exists yet. This decision will become the first one of its kind.'),
-    current: p.current || { category: 'Unclassified', priority: 'Medium', component: 'None', labels: 'None' },
+    current: {
+      category: current.category || 'Unclassified',
+      priority: current.priority || 'Medium',
+      component: Array.isArray(current.components) ? (current.components.join(', ') || 'None') : (current.component || 'None'),
+      labels: Array.isArray(current.labels) ? (current.labels.join(', ') || 'None') : (current.labels || 'None'),
+    },
     held: Boolean(p.held),
+    requestedBy: p.requestedBy || null,
     proposalState: p.proposalState || p.state || 'pending',
   };
 }
@@ -327,14 +371,14 @@ function topbar() {
         <div class="stat"><div class="num" data-count="${s.waiting}">0</div><div class="lbl">Waiting</div></div>
         <div class="stat warn"><div class="num" data-count="${s.held}">0</div><div class="lbl">Held by risk</div></div>
         <div class="stat"><div class="num" data-count="${s.decided}">0</div><div class="lbl">Decided today</div></div>
-        <div class="stat good"><div class="num" data-count="${s.agreement == null ? 0 : Math.round(s.agreement * 100)}" data-suffix="%">0</div><div class="lbl">Agreement rate</div></div>
+        <div class="stat good"><div class="num" ${s.agreement == null ? '' : `data-count="${Math.round(s.agreement * 100)}" data-suffix="%"`}>${s.agreement == null ? '—' : '0'}</div><div class="lbl">Agreement rate</div></div>
       </div>
     </div>
     <div class="controls">
       ${state.issuePanelKey ? '' : `
       <div class="project-box">
         <label for="projectKey">Project</label>
-        <input id="projectKey" value="${esc(state.projectKey)}" maxlength="12" aria-label="Project key" />
+        <input id="projectKey" value="${esc(state.projectKey)}" maxlength="12" placeholder="Project key, for example KAN" aria-label="Project key" />
         <button class="btn btn-scan" data-action="scan" ${state.scanning ? 'disabled' : ''}>
           ${state.scanning ? '<span class="spinner" aria-hidden="true"></span> Scanning' : 'Scan queue'}
         </button>
@@ -351,6 +395,7 @@ function topbar() {
           aria-checked="${state.frozen}" aria-label="Freeze all writes"></button>
       </div>
     </div>
+    ${state.resolverError ? `<div class="frozen-banner" role="alert"><span aria-hidden="true">⚠</span><span><b>Live data could not be read.</b> ${esc(state.resolverError)} No demo data is shown in its place. Check the project key and scan again.</span></div>` : ''}
     ${state.frozen ? `<div class="frozen-banner"><span aria-hidden="true">⛔</span><span><b>Freeze is on.</b> ${esc(state.freezeReason || 'Approvals and overrides are refused until the freeze lifts. Rejection still records, since it writes nothing.')}</span></div>` : ''}
   </header>`;
 }
@@ -382,10 +427,12 @@ function queuePanel() {
       ${rows.length ? rows.map((p, i) => queueRow(p, i)).join('') : `
         <div class="empty">
           <div class="e-mark" aria-hidden="true">✓</div>
-          <h3>${state.proposals.length ? 'Nothing matches this filter' : 'Queue is clear'}</h3>
+          <h3>${state.proposals.length ? 'Nothing matches this filter' : state.projectKey ? 'Queue is clear' : 'Enter a project key to scan'}</h3>
           <p>${state.proposals.length
             ? 'Try another filter, or scan again for fresh issues.'
-            : 'Every scanned issue has a recorded decision. Scan again when new issues land.'}</p>
+            : state.projectKey
+              ? 'No open undecided issues were returned for this project. Scan again when new issues land.'
+              : 'Tidy does not guess a project on a fresh site. Enter your Jira project key above and scan its open queue.'}</p>
           <button class="btn btn-primary" data-action="scan" ${state.scanning ? 'disabled' : ''}>Scan again</button>
         </div>`}
     </div>
@@ -548,11 +595,14 @@ function detailPanel() {
 
       ${state.overrideOpen ? overrideBox(p) : ''}
 
+      ${p.requestedBy && state.currentAccountId && String(p.requestedBy) === String(state.currentAccountId)
+        ? '<div class="frozen-banner"><span aria-hidden="true">⛔</span><span><b>Self approval is blocked.</b> You requested this proposal, so a different named human must decide it. Agent requested proposals can be approved by any named human.</span></div>'
+        : ''}
       <div class="decide-bar">
-        <button class="btn btn-approve" data-action="decide" data-decision="approved" ${state.deciding ? 'disabled' : ''}>
+        <button class="btn btn-approve" data-action="decide" data-decision="approved" ${state.deciding || (p.requestedBy && state.currentAccountId && String(p.requestedBy) === String(state.currentAccountId)) ? 'disabled' : ''}>
           ${state.frozen ? 'Approve (refused while frozen)' : 'Approve writes'}</button>
-        <button class="btn btn-reject" data-action="decide" data-decision="rejected" ${state.deciding ? 'disabled' : ''}>Reject</button>
-        <button class="btn btn-override" data-action="toggle-override" ${state.deciding ? 'disabled' : ''}>
+        <button class="btn btn-reject" data-action="decide" data-decision="rejected" ${state.deciding || (p.requestedBy && state.currentAccountId && String(p.requestedBy) === String(state.currentAccountId)) ? 'disabled' : ''}>Reject</button>
+        <button class="btn btn-override" data-action="toggle-override" ${state.deciding || (p.requestedBy && state.currentAccountId && String(p.requestedBy) === String(state.currentAccountId)) ? 'disabled' : ''}>
           ${state.overrideOpen ? 'Close override' : 'Override'}</button>
         <span class="decide-note">Nothing reaches Jira before approval. The outcome, including any override, becomes memory.</span>
       </div>
@@ -561,8 +611,8 @@ function detailPanel() {
 }
 
 function overrideBox(p) {
-  const categories = ['Bug', 'Story', 'Task', 'Incident', 'Question'];
-  const priorities = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
+  const categories = ['Bug', 'Feature', 'Question', 'Docs', 'Other'];
+  const priorities = ['Critical', 'High', 'Medium', 'Low'];
   return `
   <div class="override-box" aria-label="Override the proposal">
     <div class="override-grid">
@@ -762,7 +812,7 @@ function scanSteps(meta) {
   const fresh = meta && Array.isArray(meta.newKeys) ? meta.newKeys.length : state.proposals.length;
   const known = meta && Array.isArray(meta.alreadyTriagedKeys) ? meta.alreadyTriagedKeys.length : 0;
   return [
-    { name: 'scanQueue', desc: `Read project ${state.projectKey}. ${fetched} issues checked, ${known} already decided and skipped.`, sources: [`Project ${state.projectKey}`] },
+    { name: 'scanQueue', desc: state.projectKey ? `Read project ${state.projectKey}. ${fetched} issues checked, ${known} already decided and skipped.` : 'No project key given yet, so nothing was scanned.', sources: state.projectKey ? [`Project ${state.projectKey}`] : [] },
     { name: 'classifyIssues', desc: `${fresh} new issues classified by the same rubric every time: category, priority, component.`, sources: ['Classification rubric'] },
     { name: 'matchPrecedent', desc: 'Each issue matched against recorded decisions, with the closest precedent cited.', sources: ['Decision log'] },
     { name: 'checkContradictions', desc: 'Proposals checked against recorded decisions that point the other way.', sources: ['Decision log'] },
@@ -799,7 +849,14 @@ async function loadAll() {
   streamToolCalls(scanSteps(queue));
 }
 
+function applyStats(stats) {
+  if (!stats || typeof stats !== 'object') return;
+  if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;
+  if (typeof stats.overrideRate === 'number') state.overrideRate = stats.overrideRate;
+}
 function applyQueue(queue) {
+  if (queue?.currentAccountId) state.currentAccountId = queue.currentAccountId;
+  applyStats(queue?.stats);
   const proposals = (queue && Array.isArray(queue.proposals) ? queue.proposals : []).map(normalize);
   const before = new Set(state.proposals.map((p) => p.issueKey));
   state.freshKeys = new Set(proposals.filter((p) => !before.has(p.issueKey)).map((p) => p.issueKey));
@@ -812,31 +869,44 @@ function applyQueue(queue) {
 
 function applyLog(log) {
   const entries = log && Array.isArray(log.entries) ? log.entries : [];
+  if (log?.currentAccountId) state.currentAccountId = log.currentAccountId;
   state.log = entries.map((e) => ({
     issueKey: e.issueKey || 'Unknown',
-    decision: ['approved', 'rejected', 'overridden'].includes(e.decision) ? e.decision : 'approved',
+    decision: e.decision === 'override' || e.decision === 'overridden' || e.overridden
+      ? 'overridden'
+      : (['approved', 'rejected'].includes(e.decision) ? e.decision : 'approved'),
     actor: e.actor || e.decidedBy || 'Unknown',
     when: e.when || e.decidedAt || '',
     summary: e.summary || '',
     precedentKey: e.precedentKey || null,
-    note: e.note || e.reason || '',
+    note: e.note || e.overrideReason || e.appliedDeltaSummary || e.reason || '',
   }));
-  state.agreementRate = typeof log?.agreementRate === 'number' ? log.agreementRate : null;
-  state.overrideRate = typeof log?.overrideRate === 'number' ? log.overrideRate : null;
+  const stats = log?.stats || log || {};
+  // Only overwrite rates with measured numbers. A missing stats block must
+  // not erase rates the decide response just returned.
+  if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;
+  if (typeof stats.overrideRate === 'number') state.overrideRate = stats.overrideRate;
   state.decidedTodayBase = state.demo ? 11 : state.log.filter((e) => String(e.when).startsWith('Today')).length;
 }
 
-function applySettings(settings) {
+function applySettings(input) {
+  const settings = input?.settings || input;
   if (!settings) return;
   state.frozen = Boolean(settings.frozen);
-  state.frozenBy = settings.frozenBy || null;
+  state.frozenBy = settings.frozenBy || settings.frozenByAccountId || null;
   state.freezeReason = settings.reason || null;
 }
 
 async function scan() {
   if (state.scanning) return;
   const input = document.getElementById('projectKey');
-  if (input && input.value.trim()) state.projectKey = input.value.trim().toUpperCase();
+  if (input) state.projectKey = input.value.trim().toUpperCase();
+  if (!state.projectKey && !state.demo) {
+    state.resolverError = 'Enter a Jira project key before scanning.';
+    render();
+    toast('<span>⚠</span><span><b>Project key needed.</b> Enter the key for the project to scan.</span>');
+    return;
+  }
   state.scanning = true;
   render();
   const streaming = streamToolCalls([
@@ -853,7 +923,9 @@ async function scan() {
   pushHistory(`Scanned project ${state.projectKey}`,
     `${state.proposals.length} waiting for approval · just now`, '');
   render();
-  toast(`<span>✓</span><span><b>Scan complete.</b> ${state.proposals.length} proposals waiting, every write held for approval.</span>`);
+  toast(state.resolverError
+    ? `<span>⚠</span><span><b>Scan failed.</b> ${esc(state.resolverError)}</span>`
+    : `<span>✓</span><span><b>Scan complete.</b> ${state.proposals.length} proposals waiting, every write held for approval.</span>`);
 }
 
 async function decide(decision) {
@@ -862,8 +934,8 @@ async function decide(decision) {
   let override = null;
   if (decision === 'overridden') {
     override = {
-      category: document.getElementById('ovCategory')?.value || p.category,
-      priority: document.getElementById('ovPriority')?.value || p.priority,
+      category: (document.getElementById('ovCategory')?.value || p.category).toLowerCase(),
+      priority: (document.getElementById('ovPriority')?.value || p.priority).toLowerCase(),
       note: document.getElementById('ovNote')?.value?.trim() || '',
     };
   }
@@ -883,6 +955,13 @@ async function decide(decision) {
           : 'Writes applied once, with a receipt comment on the issue.',
     }),
   );
+  if (result && result.error) {
+    state.deciding = false;
+    render();
+    toast(`<span>⚠</span><span><b>Decision not recorded.</b> ${esc(result.error)}</span>`);
+    return;
+  }
+  applyStats(result?.stats);
   const held = Boolean(result && result.held);
   const applied = Boolean(result && result.applied);
   const reason = (result && result.reason) || '';
@@ -911,10 +990,22 @@ async function decide(decision) {
   const note = decision === 'overridden' && override && override.note
     ? override.note
     : reason || (applied ? 'Applied as decided, receipt posted.' : 'Recorded as memory.');
-  state.log = [{
-    issueKey: p.issueKey, decision, actor: 'You', when: 'Just now',
-    summary: p.summary, precedentKey: p.precedentKey, note,
-  }, ...state.log];
+  if (state.demo) {
+    state.log = [{
+      issueKey: p.issueKey, decision, actor: 'You', when: 'Just now',
+      summary: p.summary, precedentKey: p.precedentKey, note,
+    }, ...state.log];
+  } else {
+    // Rates and log come from the server record, never local arithmetic.
+    const freshLog = await callResolver('getDecisionLog', {}, demoLog);
+    if (freshLog && !freshLog.error) applyLog(freshLog);
+    else {
+      state.log = [{
+        issueKey: p.issueKey, decision, actor: 'You', when: 'Just now',
+        summary: p.summary, precedentKey: p.precedentKey, note,
+      }, ...state.log];
+    }
+  }
   pushHistory(
     `${p.issueKey} ${decision}${held ? ' and held' : ''}`,
     `${p.category} · ${p.priority} · ${p.component} · just now`,
@@ -931,9 +1022,15 @@ async function decide(decision) {
 async function toggleFreeze() {
   const next = !state.frozen;
   const reason = next ? 'Frozen from the Tidy page. Approvals record, writes wait.' : null;
-  const result = await callResolver('setFreeze', { frozen: next, reason }, () => ({ frozen: next, reason }));
-  state.frozen = result && typeof result.frozen === 'boolean' ? result.frozen : next;
-  state.freezeReason = state.frozen ? (result?.reason || reason) : null;
+  const result = await callResolver('setFreeze', { frozen: next, reason }, () => ({ settings: { frozen: next, reason } }));
+  if (result && result.error) {
+    render();
+    toast(`<span>⚠</span><span><b>Freeze unchanged.</b> ${esc(result.error)}</span>`);
+    return;
+  }
+  const settings = result?.settings || result || {};
+  state.frozen = typeof settings.frozen === 'boolean' ? settings.frozen : next;
+  state.freezeReason = state.frozen ? (settings.reason || reason) : null;
   state.frozenBy = state.frozen ? 'You' : null;
   pushHistory(state.frozen ? 'Freeze switched on' : 'Freeze lifted',
     state.frozen ? 'Approvals record, writes wait · just now' : 'Approved writes may apply again · just now',
@@ -952,7 +1049,15 @@ async function loadIssuePanel(issueKey) {
     }),
     callResolver('getSettings', {}, demoSettings),
   ]);
-  const proposal = normalize(panel, 0);
+  if (panel && panel.error) {
+    state.proposals = [];
+    state.selectedKey = null;
+    applySettings(settings);
+    state.loading = false;
+    render();
+    return;
+  }
+  const proposal = normalize(panel.verdict ? { ...panel.verdict, proposalId: panel.proposal?.id, summary: panel.issue?.summary, current: panel.issue } : panel, 0);
   state.proposals = [proposal];
   state.selectedKey = proposal.issueKey;
   applySettings(settings);

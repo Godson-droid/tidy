@@ -9,8 +9,7 @@ decision, including every override, becomes memory for the next scan, so
 the next similar issue is triaged the way your team actually decided last
 time, with the precedent cited.
 
-Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo
-agent for the Best Agents bonus. The triage design carries over from
+Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and read only rovo:mcp precedent tools for the MCP bonus. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
 for Jira.
 
@@ -71,6 +70,12 @@ applies. Three read only actions: check precedent for an issue, dry run
 triage for an issue, and read the triage decision log with agreement
 and override rates.
 
+Rovo availability depends on the site plan. On a clean free site with
+no Rovo entitlement the agent surface may not appear at all. That is a
+platform availability limit, not an app failure: the approval inbox,
+the gate and the decision log all work without it, and the typed
+actions are declared in the manifest for sites where Rovo is enabled.
+
 ## Measured experiment
 
 The experiment folder holds 40 synthetic issues with known correct
@@ -118,11 +123,14 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production is
-deployed at version 2.1.0. The Sharing installation link is generated in
-the developer console and its clean site test by a second account is
-still ahead, as is the two account interface run. Nothing has been
-submitted to Devpost.
+skipped because the demo project has no components. Production 2.4.0 is deployed. On 13 December 2026 the Sharing
+installation link was tested on a clean Jira site under a second
+account: install with exactly four scopes, live scan, override stored
+as precedent, next similar issue citing it, writes landing with
+receipts, decision log rates, and rescan skipping decided issues.
+Rovo had no entry point on that clean free site, so a Rovo proposal
+approved by a second account and freeze across accounts remain
+unproven there. Nothing has been submitted to Devpost.
 
 ## Shape
 
@@ -138,7 +146,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-247 tests cover classification, precedent citation, contradiction
+253 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, agreement rates, label
@@ -153,3 +161,6 @@ npm run build:ui
 forge lint, then forge deploy, then forge install against a developer
 site. The app id in manifest.yml is written by registration and must
 never be invented.
+
+
+Impact model, labelled not measured revenue: typical 4.35 minutes saved per issue, 14.5 hours monthly at 200 issues. Proposed pricing free up to 10 users, $1.50 per user monthly for 11 to 100, untested, no revenue claimed. External pilot pack prepared.

@@ -18,6 +18,7 @@ import {
   toMemoryRecord,
   makeDecisionLogEntry,
   appendDecisionLog,
+  refreshPendingProposal,
   agreementStats,
 } from "./core/gate.js";
 import {
@@ -77,14 +78,26 @@ function normaliseIssue(issue) {
   };
 }
 
+export function jqlForProject(projectKey) {
+  // Raw JQL only. The Forge route template encodes interpolated values
+  // itself, so pre-encoding here double encodes spaces and operators and
+  // Jira rejects the search. That was the clean site failure.
+  return `project = ${projectKey} AND statusCategory != Done ORDER BY created DESC`;
+}
+
 async function fetchIssues(projectKey) {
-  const jql = encodeURIComponent(
-    `project = ${projectKey} AND statusCategory != Done ORDER BY created DESC`,
-  );
+  const jql = jqlForProject(projectKey);
   const response = await api
     .asUser()
     .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,description,labels,priority,components,status,created,reporter,project`);
-  if (!response.ok) throw new Error(`Jira search failed with ${response.status}`);
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const body = await response.json();
+      detail = (body.errorMessages ?? []).join(" ") || body.message || "";
+    } catch { /* status alone still reported */ }
+    throw new Error(`Jira search failed with ${response.status}${detail ? `: ${detail}` : ""}`);
+  }
   const body = await response.json();
   return (body.issues ?? []).map(normaliseIssue);
 }
@@ -158,6 +171,7 @@ export async function scanQueue(payload) {
   let proposalsChanged = false;
   let proposalsCreated = 0;
   let proposalsReused = 0;
+  let proposalsRefreshed = 0;
   const enriched = result.proposals.map((classification) => {
     let proposal = pendingProposals(proposals).find(
       (p) => p.issueKey === classification.issueKey,
@@ -170,12 +184,24 @@ export async function scanQueue(payload) {
       proposalsChanged = true;
       proposalsCreated += 1;
     } else {
+      // Refresh the stored pending proposal with the fresh classification.
+      // Memory may have changed since it was stored, and approval must
+      // apply the call the interface is showing, never a stale one.
+      const refreshed = refreshPendingProposal(proposal, classification);
+      if (JSON.stringify(refreshed.proposedCall) !== JSON.stringify(proposal.proposedCall)
+        || refreshed.classification?.precedentKey !== proposal.classification?.precedentKey) {
+        proposalsRefreshed += 1;
+      }
+      proposal = refreshed;
+      proposals[proposal.id] = proposal;
+      proposalsChanged = true;
       proposalsReused += 1;
     }
     const issue = byKey.get(classification.issueKey) ?? {};
     return {
       ...classification,
       proposalId: proposal.id,
+      requestedBy: proposal.requestedBy,
       summary: classification.issueSummary || issue.summary || "",
       verdict: classification.summary,
       owner: issue.reporter ?? null,
@@ -196,6 +222,7 @@ export async function scanQueue(payload) {
     writesToJira: false,
     proposalsCreated,
     proposalsReused,
+    proposalsRefreshed,
     note: settings.frozen
       ? "Pending proposals are stored and nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
       : "Pending proposals are stored and nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides each one in Tidy.",
@@ -275,14 +302,26 @@ export async function proposeTriage(payload) {
 
   const existing = latestProposalFor(proposals, issueKey);
   if (existing && existing.status === "pending") {
+    let queue = [];
+    try {
+      queue = await fetchIssues(issue.projectKey);
+    } catch {
+      queue = [];
+    }
+    const refreshed = refreshPendingProposal(
+      existing,
+      classify(issue, memory, { queue }),
+    );
+    proposals[refreshed.id] = refreshed;
+    await kvs.set(PROPOSALS_KEY, proposals);
     return {
-      proposalId: existing.id,
-      status: existing.status,
+      proposalId: refreshed.id,
+      status: refreshed.status,
       note: settings.frozen
         ? "A pending proposal already exists for this issue. Nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
         : "A pending proposal already exists for this issue. Nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides this in Tidy.",
-      classification: existing.classification,
-      proposal: existing,
+      classification: refreshed.classification,
+      proposal: refreshed,
       settings,
     };
   }
@@ -512,7 +551,7 @@ async function decideProposal(payload, context) {
 
 const resolver = new Resolver();
 
-resolver.define("getQueue", async ({ payload }) => {
+resolver.define("getQueue", async ({ payload, context }) => {
   if (!validProjectKey(payload)) {
     const [settings, proposals, log, memory] = await Promise.all([
       loadSettings(),
@@ -531,7 +570,18 @@ resolver.define("getQueue", async ({ payload }) => {
       pendingProposals: pendingProposals(proposals),
     };
   }
-  return scanQueue(payload);
+  try {
+    return { ...(await scanQueue(payload)), currentAccountId: context?.accountId ?? null };
+  } catch (error) {
+    return {
+      error: error.message,
+      fetchedCount: 0,
+      newKeys: [],
+      alreadyTriagedKeys: [],
+      proposals: [],
+      projectKey: validProjectKey(payload),
+    };
+  }
 });
 
 resolver.define("getIssuePanel", async ({ payload, context }) => {
@@ -551,9 +601,17 @@ resolver.define("getIssuePanel", async ({ payload, context }) => {
     queue = [];
   }
   const classification = classify(issue, memory, { queue });
-  const proposal = latestProposalFor(proposals, issueKey);
+  let proposal = latestProposalFor(proposals, issueKey);
+  if (proposal && proposal.status === "pending") {
+    proposal = refreshPendingProposal(proposal, classification);
+    proposals[proposal.id] = proposal;
+    await kvs.set(PROPOSALS_KEY, proposals);
+  }
   const projectComponents = await fetchProjectComponents(issue.projectKey);
-  const proposedWrites = previewWrites(issue, proposal ?? classification, {
+  const proposedWrites = previewWrites(
+    issue,
+    proposal && proposal.status !== "pending" ? proposal : classification,
+    {
     projectComponents,
     requireKnownComponent: true,
   });
@@ -583,7 +641,10 @@ resolver.define("decideProposal", async ({ payload, context }) =>
   decideProposal(payload, context),
 );
 
-resolver.define("getDecisionLog", async ({ payload }) => readTriageLog(payload));
+resolver.define("getDecisionLog", async ({ payload, context }) => ({
+  ...(await readTriageLog(payload)),
+  currentAccountId: context?.accountId ?? null,
+}));
 
 resolver.define("getProposals", async () => {
   const proposals = await loadProposals();

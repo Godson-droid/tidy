@@ -1,0 +1,251 @@
+{
+  "site": "https://tidydev.atlassian.net",
+  "projectKey": "TIDYDEMO",
+  "projectName": "Tidy Demo",
+  "issueType": "Task",
+  "groundTruthIssues": 40,
+  "createdThisRun": 0,
+  "skippedExisting": 40,
+  "issues": [
+    {
+      "index": 0,
+      "key": "TIDYDEMO-1",
+      "summary": "Customers keep getting signed out every few minutes",
+      "created": false
+    },
+    {
+      "index": 1,
+      "key": "TIDYDEMO-2",
+      "summary": "Invoice totals rounding differs by a cent after tax",
+      "created": false
+    },
+    {
+      "index": 2,
+      "key": "TIDYDEMO-3",
+      "summary": "Export button does nothing in Safari",
+      "created": false
+    },
+    {
+      "index": 3,
+      "key": "TIDYDEMO-4",
+      "summary": "Dark mode missing from settings page",
+      "created": false
+    },
+    {
+      "index": 4,
+      "key": "TIDYDEMO-5",
+      "summary": "Password reset link arrives after it expires",
+      "created": false
+    },
+    {
+      "index": 5,
+      "key": "TIDYDEMO-6",
+      "summary": "Help centre article still shows old menu names",
+      "created": false
+    },
+    {
+      "index": 6,
+      "key": "TIDYDEMO-7",
+      "summary": "Can we merge two client records into one",
+      "created": false
+    },
+    {
+      "index": 7,
+      "key": "TIDYDEMO-8",
+      "summary": "CSV upload creates duplicate contacts every time",
+      "created": false
+    },
+    {
+      "index": 8,
+      "key": "TIDYDEMO-9",
+      "summary": "Search returns no results for invoice numbers with leading zeros",
+      "created": false
+    },
+    {
+      "index": 9,
+      "key": "TIDYDEMO-10",
+      "summary": "App freezes when opening large attachments on Android",
+      "created": false
+    },
+    {
+      "index": 10,
+      "key": "TIDYDEMO-11",
+      "summary": "Charged twice for the same subscription month",
+      "created": false
+    },
+    {
+      "index": 11,
+      "key": "TIDYDEMO-12",
+      "summary": "Weekly summary email stopped arriving on Mondays",
+      "created": false
+    },
+    {
+      "index": 12,
+      "key": "TIDYDEMO-13",
+      "summary": "Signed out every few minutes again on the web app",
+      "created": false
+    },
+    {
+      "index": 13,
+      "key": "TIDYDEMO-14",
+      "summary": "Totals rounding differs by a cent on credit notes",
+      "created": false
+    },
+    {
+      "index": 14,
+      "key": "TIDYDEMO-15",
+      "summary": "Export button does nothing in Safari for payroll",
+      "created": false
+    },
+    {
+      "index": 15,
+      "key": "TIDYDEMO-16",
+      "summary": "Dark mode missing from settings on tablet",
+      "created": false
+    },
+    {
+      "index": 16,
+      "key": "TIDYDEMO-17",
+      "summary": "Reset link arrives after it expires for new starters",
+      "created": false
+    },
+    {
+      "index": 17,
+      "key": "TIDYDEMO-18",
+      "summary": "Article still shows old menu names for reports",
+      "created": false
+    },
+    {
+      "index": 18,
+      "key": "TIDYDEMO-19",
+      "summary": "Merge two client records into one account",
+      "created": false
+    },
+    {
+      "index": 19,
+      "key": "TIDYDEMO-20",
+      "summary": "Upload creates duplicate contacts again this morning",
+      "created": false
+    },
+    {
+      "index": 20,
+      "key": "TIDYDEMO-21",
+      "summary": "Search finds nothing for invoice numbers with leading zeros",
+      "created": false
+    },
+    {
+      "index": 21,
+      "key": "TIDYDEMO-22",
+      "summary": "Android app freezes opening large receipt attachments",
+      "created": false
+    },
+    {
+      "index": 22,
+      "key": "TIDYDEMO-23",
+      "summary": "Charged twice again for one subscription month",
+      "created": false
+    },
+    {
+      "index": 23,
+      "key": "TIDYDEMO-24",
+      "summary": "Monday summary email stopped arriving again",
+      "created": false
+    },
+    {
+      "index": 24,
+      "key": "TIDYDEMO-25",
+      "summary": "Notifications badge count never clears on iPhone",
+      "created": false
+    },
+    {
+      "index": 25,
+      "key": "TIDYDEMO-26",
+      "summary": "API keys visible in page source for shared reports",
+      "created": false
+    },
+    {
+      "index": 26,
+      "key": "TIDYDEMO-27",
+      "summary": "Edits vanish after sync and deleted projects reappear",
+      "created": false
+    },
+    {
+      "index": 27,
+      "key": "TIDYDEMO-28",
+      "summary": "Please add recurring invoices for retainer clients",
+      "created": false
+    },
+    {
+      "index": 28,
+      "key": "TIDYDEMO-29",
+      "summary": "Would be nice to schedule monthly reports automatically",
+      "created": false
+    },
+    {
+      "index": 29,
+      "key": "TIDYDEMO-30",
+      "summary": "How do I change currency on an issued invoice",
+      "created": false
+    },
+    {
+      "index": 30,
+      "key": "TIDYDEMO-31",
+      "summary": "Typo in billing guide pricing table",
+      "created": false
+    },
+    {
+      "index": 31,
+      "key": "TIDYDEMO-32",
+      "summary": "Dashboard takes forty seconds to load for large accounts",
+      "created": false
+    },
+    {
+      "index": 32,
+      "key": "TIDYDEMO-33",
+      "summary": "Regression totals exclude credit notes since version 4.2",
+      "created": false
+    },
+    {
+      "index": 33,
+      "key": "TIDYDEMO-34",
+      "summary": "Button alignment off by a few pixels in settings",
+      "created": false
+    },
+    {
+      "index": 34,
+      "key": "TIDYDEMO-35",
+      "summary": "Cannot login after enabling two factor codes",
+      "created": false
+    },
+    {
+      "index": 35,
+      "key": "TIDYDEMO-36",
+      "summary": "Badge count never clears in notifications on iPhone",
+      "created": false
+    },
+    {
+      "index": 36,
+      "key": "TIDYDEMO-37",
+      "summary": "Feature request bulk import from spreadsheet files",
+      "created": false
+    },
+    {
+      "index": 37,
+      "key": "TIDYDEMO-38",
+      "summary": "Is it possible to save search filters for the team",
+      "created": false
+    },
+    {
+      "index": 38,
+      "key": "TIDYDEMO-39",
+      "summary": "How to update card details without cancelling plan",
+      "created": false
+    },
+    {
+      "index": 39,
+      "key": "TIDYDEMO-40",
+      "summary": "Vendor booth at spring conference needs power and wifi",
+      "created": false
+    }
+  ]
+}
