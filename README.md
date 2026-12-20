@@ -13,7 +13,7 @@ flagged as a contradiction for the approver, and the rubric call stands.
 
 Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent for Best Agents and rovo:mcp tools for the MCP bonus, where external agents may scan and propose but no tool can approve or apply. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
-for Jira. Production 2.11, 306 tests. Live proof: TD-3 second approver approved without scanning, writes applied, decision log recorded. Video: https://youtu.be/pkoV69DhjrE Devpost: https://devpost.com/software/tidy-rvcj0f
+for Jira. Production 2.12, 322 tests. Bonus stack: Apps for Software Teams + Best Agents (Rovo) + MCP bonus (scan/propose, no approve). Measured machine-time classifier timing included in 2.12. Live proof: TD-3 second approver approved without scanning, writes applied, decision log recorded. Video: https://youtu.be/pkoV69DhjrE Devpost: https://devpost.com/software/tidy-rvcj0f
 
 Triage tools, decision registers and approval gates each exist elsewhere,
 and Tidy claims none of them as new. The claim is the closed loop:
@@ -144,7 +144,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. production 2.11.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. production 2.12.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -167,7 +167,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-306 tests cover classification, precedent citation, contradiction
+322 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
