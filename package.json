@@ -6,9 +6,10 @@
   "description": "Tidy keeps a Jira backlog honest. It scans new issues, classifies them the same way every time, remembers past triage decisions, and applies changes only after a human approves.",
   "scripts": {
     "test": "node --test",
-    "lint": "node --check src/core/triage.js && node --check src/core/gate.js && node --check src/core/apply.js && node --check src/core/demo-seed.js && node --check src/index.js && node --check experiment/gate-demo.mjs",
+    "lint": "node --check src/core/triage.js && node --check src/core/gate.js && node --check src/core/apply.js && node --check src/core/demo-seed.js && node --check src/core/context.js && node --check src/index.js && node --check experiment/gate-demo.mjs",
     "build:ui": "node static/build.mjs",
-    "gate-demo": "node experiment/gate-demo.mjs"
+    "gate-demo": "node experiment/gate-demo.mjs",
+    "verify": "npm run build:ui && npm run lint && npm test"
   },
   "dependencies": {
     "@forge/api": "latest",
@@ -18,5 +19,6 @@
   "devDependencies": {
     "@forge/bridge": "^7.5.0",
     "esbuild": "^0.28.2"
-  }
+  },
+  "license": "MIT"
 }

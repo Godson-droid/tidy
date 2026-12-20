@@ -1,6 +1,6 @@
 # Tidy design, opening phase 11 December 2026
 
-Category: Apps for Software Teams. Bonus: Best Agents. MCP read tools are
+Category: Apps for Software Teams. Bonus entered: Best Agents (one bonus only; rules allow at most one grand prize and one bonus prize, so Tidy does not claim both Rovo and MCP bonuses). MCP tools are
 support only if time allows. Teamwork Graph only through named curated
 queries if it truly drives routing, never as decoration.
 
@@ -115,24 +115,31 @@ and Rovo run, QA gate and resweep 20 December, video and page final
 
 ## Current state, 20 December 2026 QA gate
 
-Production 2.8.0 deployed 20 December 2026. Since 2.5.0: one press
+Production 2.13.0 deployed 20 December 2026. Since 2.5.0: one press
 demo seeding of nine labelled sample issues from the global page,
 idempotent, creating no decision or precedent and refused while
 frozen; rovo:mcp tools widened from read only to all six actions so
 external agents can scan and propose, with no tool able to approve
-or apply; a continuous integration workflow prepared and awaiting a
-repository permission to land; a written trust
+or apply; a continuous integration workflow in .github/workflows/ci.yml running tests, lint and gate demo on push and pull request; a written trust
 model in docs/SECURITY.md; the requester taken from the signed in
 context, so the person who scans or proposes cannot approve their
 own proposal and a second named human must decide, with field
 writes sent separately so one rejected field cannot block the rest;
 and a fourth preregistered real backlog
 study on Apache Cassandra where the frozen gain of 5.5 points had an
-interval including zero, reported as no measured frozen gain. The
-triage core measured by the studies is unchanged. Clean site Sharing
-link run under a second account done 13 December 2026, three faults
+interval including zero, reported as no measured frozen gain. Production
+2.12.0 added question form and documentation artefact signals plus
+a precedent priority guard and the agent panel surface listing, so
+the first four studies measure the earlier core, not the 2.12.0
+classifier. A fifth preregistered study on Apache Hadoop, 181
+holdout issues, then measured the 2.12.0 classifier itself: rubric
+53.0 percent, precedent frozen 57.5, gain 4.5 points with interval
+including zero, no measured frozen gain, bug precision 0.850 to
+0.721 and feature precision 0.824 to 0.553, priority accuracy
+falling below the rubric arm and far below always medium.
+Clean site Sharing link run under a second account done 13 December 2026, three faults
 found and fixed in 2.2.0 and 2.3.0, regression tests replay the
-sequence. 304 tests pass, experiment rerun reproduces 46.4 to 92.9
+sequence. 338 tests pass, experiment rerun reproduces 46.4 to 92.9
 percent exact match on 28 measured issues. Duplicate matching stems
 tokens, uses a standard stop word list and ignores long instance
 numbers, with its thresholds unchanged: the flag catches 4 of 5 seeded
@@ -152,3 +159,8 @@ on the clean site, and human self approval refusal in the interface
 on the demo site. Proposed pricing is free
 up to 10 users, then USD 1.50 per user per month for 11 to 100 users,
 untested, with no Marketplace listing, no paying user and no revenue.
+
+
+## Current state, 20 December 2026
+
+Production 2.13.0 deployed, 338 tests pass, CI workflow in .github/workflows/ci.yml runs npm ci, npm test, npm run lint and npm run gate-demo on push and pull request. Package version 2.13.0 matches production. Bonus entered is Best Agents only.
