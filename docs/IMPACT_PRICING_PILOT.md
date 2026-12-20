@@ -3,10 +3,11 @@
 deploy or outreach sent in this slice. No manufactured user or revenue.
 
 Superseded in part later on 20 Dec 2026, kept as the dated record of
-this slice. Since it was written: tests rose from 253 to 304, the
+this slice. Since it was written: tests rose from 253 to 338, the
 duplicate flag from 2 of 5 to 4 of 5 with flags on 4 of 23 non
-duplicates, production reached 2.8.0 with one press demo seeding,
-rovo:mcp tools widened so external agents can scan and propose while
+duplicates, production reached 2.13.0 with one press demo seeding,
+the agent panel surface listing, question form and documentation
+signals and a precedent priority guard, rovo:mcp tools widened so external agents can scan and propose while
 no tool can approve or apply, and the requester taken from the
 signed in context so the person who scans cannot approve their own
 proposal, the entry was submitted, preregistered
@@ -244,7 +245,7 @@ the gate is strict: only deploy if Godson approves, forge lint passes
 in a TTY session, and the clean site install plus judge recipe are
 rerun end to end on the new version with time to spare before 22 Dec
 21:00 WAT. If any step fails, ship 2.3.0 and the depth copy below.
-Expected gain if it lands: eligibility in the MCP bonus pool with a
+MCP tools are a surface on the same gate, not a second bonus claim; Best Agents is the one bonus entered.
 read only safety angle. Expected loss if it breaks install: the whole
 entry. That asymmetry is why prepared is not the same as deployed.
 
