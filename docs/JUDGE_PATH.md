@@ -48,7 +48,7 @@ account approval has landed live: the main account scanned, the
 second account opened Tidy without scanning, the stored proposal
 loaded with the original requester intact, approval applied the
 writes, and the decision log recorded the approval. Self refusal and
-freeze refusal have also been exercised in the live interface.
+freeze refusal have also been exercised in the live interface. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
 
 ## Install route on your own site
 
@@ -137,8 +137,8 @@ gain 4.5 points, interval minus 3.9 to 12.7 including zero, so no
 measured frozen gain; bug precision fell 0.850 to 0.721 and feature
 precision 0.824 to 0.553 as recall rose. Two of four post safeguard
 frozen gains excluded zero and two did not. Question and docs
-classification is unmeasured on real data. No external pilot, paying user or revenue is claimed; pilot
-outreach is sent and replies are pending.
+classification is unmeasured on real data. No paying user or revenue is claimed; pilot
+outreach is separate: 15 pilot asks sent, zero replies. One sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed.
 
 Duplicate flag on the synthetic set: 4 of 5 duplicates caught, flags
 on 4 of 23 non duplicates, precedent linking found all 5. The flag
