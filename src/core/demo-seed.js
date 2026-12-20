@@ -1,14 +1,15 @@
-// One press demo seeding. A judge on a fresh site should not have to
-// hand write sample issues before the loop can be seen. Pressing the
-// seed button creates the nine sample issues below in the project the
-// judge names, each carrying the tidy-demo-seed label so they are easy
-// to find and delete. Seeding creates issues only. It writes no
+// One press judge demo. A judge on a fresh site should not have to
+// hand write sample issues, then hunt for a scan button, before the
+// loop can be seen. One press creates the nine sample issues below in
+// the project the judge names, each carrying the tidy-demo-seed label
+// so they are easy to find and delete, scans them and stores the
+// inert proposals, all in a single resolver call. Seeding writes no
 // decision, no precedent and no memory: the first decision is still a
 // human one, made in the approval inbox, and the second checkout
 // report is there so that decision can be seen citing itself on the
-// next scan. Seeding twice creates nothing the second time, because
+// next scan. Pressing twice creates nothing the second time, because
 // the planner skips any sample whose summary already exists in the
-// project.
+// project, and the scan half simply refreshes the stored proposals.
 
 export const DEMO_SEED_LABEL = "tidy-demo-seed";
 
@@ -119,4 +120,59 @@ export function planDemoSeed(existingSummaries = []) {
     else toCreate.push(issue);
   }
   return { toCreate, skipped, label: DEMO_SEED_LABEL, total: DEMO_ISSUES.length };
+}
+
+// The loop a judge is meant to walk, keyed to the real issue keys the
+// one press created or found. keys aligns with DEMO_ISSUES; a null
+// entry means that sample could not be created, and the guide says so
+// instead of pointing at an issue that does not exist. The presser is
+// the requester of every stored proposal, so step two needs a second
+// named person: self approval stays refused, demo or not.
+export function demoLoopGuide(keys = []) {
+  const keyFor = (index) => keys[index] ?? null;
+  const firstKey = keyFor(0);
+  const followUpKey = keyFor(1);
+  const duplicateKeys = [keyFor(3), keyFor(4)].filter(Boolean);
+  return {
+    firstKey,
+    followUpKey,
+    duplicateKeys,
+    steps: [
+      {
+        id: "seeded",
+        title: "Seeded and scanned in one press",
+        detail:
+          "Nine labelled sample issues, proposals stored inert. "
+          + "No decision or precedent was created.",
+      },
+      {
+        id: "decide",
+        title: firstKey
+          ? `A second person overrides ${firstKey}`
+          : "A second person overrides the weak checkout call",
+        detail:
+          "The first checkout report is a deliberately weak call. "
+          + "Whoever pressed the button requested these proposals, so "
+          + "a different named human decides, for example override to "
+          + "bug, high priority, with a reason.",
+      },
+      {
+        id: "rescan",
+        title: "Scan the project again",
+        detail:
+          "The stored proposals refresh against the new memory. "
+          + "Nothing is re-requested in the scanner name.",
+      },
+      {
+        id: "cite",
+        title: followUpKey
+          ? `${followUpKey} cites that decision`
+          : "The similar follow up cites that decision",
+        detail:
+          "The second checkout report follows the recorded call and "
+          + "flags the contradiction with the rubric. That citation "
+          + "is the loop closing.",
+      },
+    ],
+  };
 }

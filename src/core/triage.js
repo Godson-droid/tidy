@@ -12,7 +12,9 @@
 // for the approver and flagged as a contradiction, but the rubric call
 // is the one proposed. That guard exists because an unconditional
 // override at the citation threshold let loosely related recorded
-// decisions erase correct rubric calls on a real backlog.
+// decisions erase correct rubric calls on a real backlog. Priority
+// has its own guard: a moderate match fills a default rubric priority
+// but does not override explicit priority words in the new report.
 
 export const CATEGORIES = ["bug", "feature", "question", "docs", "other"];
 export const PRIORITIES = ["critical", "high", "medium", "low"];
@@ -27,9 +29,9 @@ export const KNOWN_COMPONENTS = [
 
 const SIGNALS = [
   { category: "bug", words: ["crash", "error", "broken", "regression", "fails", "exception", "500", "data loss", "security", "outage", "cannot login", "blank page"] },
-  { category: "docs", words: ["documentation", "readme", "typo", "guide", "example is wrong", "docs"] },
+  { category: "docs", words: ["documentation", "readme", "typo", "guide", "example is wrong", "docs", "javadoc", "tutorial", "user manual", "reference manual", "wiki page", "document the", "documenting"] },
   { category: "feature", words: ["feature request", "please add", "would be nice", "enhancement", "support for", "add support"] },
-  { category: "question", words: ["how do i", "how to", "question", "is it possible", "help understanding"] },
+  { category: "question", words: ["how do i", "how to", "question", "is it possible", "help understanding", "any suggestions", "any idea", "please help", "need help", "help needed", "clarification", "seeking advice", "is there a way", "does anyone", "confused about"] },
 ];
 
 // A title that opens with a capability verb is how feature and
@@ -56,6 +58,27 @@ export function titleFeatureVerb(issue) {
   if (/\b(documentation|docs|readme)\b/.test(title)) return null;
   if (verb === "clean" && next === "up") return "clean up";
   return TITLE_FEATURE_VERBS.has(verb) ? verb : null;
+}
+
+// A title in question form is the reporter asking, in the same way a
+// capability verb title is the reporter naming work to build. It ends
+// in a question mark or opens, after any bracketed tag, with an
+// interrogative word. It counts as one question signal and never
+// stacks with question phrases, so a clear bug, docs or feature call
+// still wins and a one signal docs or feature call wins the tie by
+// signal order. A question about a crash, with failure words behind
+// it, stays a bug.
+const TITLE_QUESTION_OPENERS = new Set([
+  "how", "why", "what", "when", "where", "which", "who",
+  "can", "could", "does", "is", "are", "should",
+]);
+
+export function titleQuestionForm(issue) {
+  const title = String(issue?.summary ?? issue?.title ?? "").trim().toLowerCase();
+  if (!title) return false;
+  if (title.endsWith("?")) return true;
+  const match = title.match(/^(?:\[[^\]]+\]\s*)*([a-z]+)\b/);
+  return Boolean(match && TITLE_QUESTION_OPENERS.has(match[1]));
 }
 
 // Citation and override are different acts with different bars. A
@@ -201,6 +224,14 @@ function rubricCall(issue) {
       feature.matchedWords = [`title opens with "${verb}"`, ...feature.matchedWords];
     }
   }
+  const questionForm = titleQuestionForm(issue);
+  if (questionForm) {
+    const question = scored.find((s) => s.category === "question");
+    if (question.score < 1) {
+      question.score = 1;
+      question.matchedWords = ["title in question form", ...question.matchedWords];
+    }
+  }
   let category = "other";
   let best = 0;
   let matchedWords = [];
@@ -234,8 +265,13 @@ function rubricCall(issue) {
     signalHits: best,
     signalMargin,
     titleFeatureVerb: verb,
+    titleQuestionForm: questionForm,
     matchedWords,
     priorityWords,
+    // Priority evidence is explicit only when priority words fired.
+    // A default medium, and a docs low with no low words behind it,
+    // are defaults a recorded decision may fill on a moderate match.
+    priorityExplicit: priorityWords.length > 0,
   };
 }
 
@@ -319,13 +355,19 @@ export function citePrecedent(precedent) {
 // already agree on category and there is nothing to override. Otherwise
 // the precedent is evidence for the approver, not the proposal: the
 // rubric category stands, the citation stays, and the contradiction
-// flag carries the disagreement. Priority follows the same rule, with
-// one addition: when the categories agree, the recorded priority is
-// about the same kind of work, so it may still carry. Component
-// routing is kept from a cited precedent either way, because a recorded
-// component name is the only route to components outside the rubric
-// vocabulary and the approver sees it before anything is written.
+// flag carries the disagreement. Priority has its own guard, because
+// carrying a recorded priority on every applied category lowered
+// priority accuracy on a real backlog: a moderate match may fill a
+// rubric priority that is only a default, but explicit priority words
+// in the new report are evidence about this issue and only a strong
+// match overrides them. Component routing is kept from a cited
+// precedent either way, because a recorded component name is the only
+// route to components outside the rubric vocabulary and the approver
+// sees it before anything is written.
 export function precedentDisposition(rubric, precedent) {
+  const rubricPriorityExplicit = Array.isArray(rubric?.priorityWords)
+    ? rubric.priorityWords.length > 0
+    : Boolean(rubric?.priority && rubric.priority !== "medium");
   if (!precedent) {
     return {
       cited: false,
@@ -334,7 +376,9 @@ export function precedentDisposition(rubric, precedent) {
       priorityApplied: false,
       strongMatch: false,
       rubricWeak: rubricIsWeak(rubric),
+      rubricPriorityExplicit,
       reason: "no precedent cited",
+      priorityReason: "no precedent cited",
     };
   }
   const matchScore = precedent.matchScore ?? 0;
@@ -342,6 +386,7 @@ export function precedentDisposition(rubric, precedent) {
   const weak = rubricIsWeak(rubric);
   const agrees = precedent.category === rubric.category;
   const categoryApplied = agrees || strongMatch || weak;
+  const priorityApplied = categoryApplied && (strongMatch || !rubricPriorityExplicit);
   const reason = agrees
     ? "precedent and rubric agree on category"
     : strongMatch
@@ -349,15 +394,24 @@ export function precedentDisposition(rubric, precedent) {
       : weak
         ? "rubric call is weak"
         : "moderate precedent match against a clear rubric call, cited but not applied";
+  const priorityReason = !categoryApplied
+    ? "precedent category not applied"
+    : strongMatch
+      ? "strong precedent match"
+      : rubricPriorityExplicit
+        ? "moderate precedent match against explicit rubric priority evidence, recorded priority cited but not carried"
+        : "rubric priority is a default with no priority words, recorded priority fills it";
   return {
     cited: true,
     applied: categoryApplied,
     categoryApplied,
-    priorityApplied: categoryApplied,
+    priorityApplied,
     strongMatch,
     rubricWeak: weak,
+    rubricPriorityExplicit,
     matchScore,
     reason,
+    priorityReason,
   };
 }
 
@@ -378,11 +432,13 @@ export function detectContradiction(rubric, citation, options = {}) {
   }
   const flagged = fields.length > 0;
   const precedentApplied = options.precedentApplied !== false;
+  const priorityApplied = options.priorityApplied !== false;
   return {
     flagged,
     fields,
     precedentKey: citation.issueKey,
     precedentApplied,
+    priorityApplied,
     owner: citation.decidedBy,
     recordedCall: recorded,
     rubricCall: { category: rubric.category, priority: rubric.priority },
@@ -390,10 +446,14 @@ export function detectContradiction(rubric, citation, options = {}) {
     message: flagged
       ? `The rubric reads this as a ${rubric.priority} priority ${rubric.category}, ` +
         `which conflicts with the recorded decision. ${citation.quote} ` +
-        (precedentApplied
-          ? `The recorded call is proposed, and the approver should confirm it still stands.`
-          : `The match is not strong enough to override a clear rubric call, so the ` +
-            `rubric call is proposed and the recorded decision is cited for the approver to weigh.`)
+        (!precedentApplied
+          ? `The match is not strong enough to override a clear rubric call, so the ` +
+            `rubric call is proposed and the recorded decision is cited for the approver to weigh.`
+          : !priorityApplied && fields.includes("priority")
+            ? `The recorded category is proposed, and the rubric priority is kept, ` +
+              `because a moderate match does not override explicit priority evidence ` +
+              `in the new report. The approver should confirm both still stand.`
+            : `The recorded call is proposed, and the approver should confirm it still stands.`)
       : null,
   };
 }
@@ -519,10 +579,13 @@ export function classify(issue, memory = [], options = {}) {
   const disposition = precedentDisposition(rubric, precedent);
   if (citation) {
     citation.applied = disposition.applied;
+    citation.priorityApplied = disposition.priorityApplied;
     citation.disposition = disposition.reason;
+    citation.priorityDisposition = disposition.priorityReason;
   }
   const contradiction = detectContradiction(rubric, citation, {
     precedentApplied: disposition.applied,
+    priorityApplied: disposition.priorityApplied,
   });
 
   // The recorded call overrides the rubric, in both directions, only
@@ -573,7 +636,9 @@ export function classify(issue, memory = [], options = {}) {
   const reasons = [];
   if (rubric.matchedWords.length) {
     const evidence = rubric.matchedWords.map((w) =>
-      w.startsWith("title opens with") ? `the ${w}` : `"${w}"`,
+      w.startsWith("title opens with") || w === "title in question form"
+        ? `the ${w}`
+        : `"${w}"`,
     );
     reasons.push(
       `The report shows ${evidence.join(", ")}, ` +
@@ -591,7 +656,13 @@ export function classify(issue, memory = [], options = {}) {
   } else {
     reasons.push("Nothing in the report raises or lowers the priority, so the rubric holds it at medium.");
   }
-  if (citation && disposition.applied) {
+  if (citation && disposition.applied && !disposition.priorityApplied) {
+    reasons.push(
+      `It matches an earlier decision. ${citation.quote} The recorded category is ` +
+      `proposed, and the rubric priority is kept, because a moderate match does not ` +
+      `override explicit priority evidence in the new report.`,
+    );
+  } else if (citation && disposition.applied) {
     reasons.push(`It matches an earlier decision. ${citation.quote} The same call is proposed.`);
   } else if (citation) {
     reasons.push(
@@ -625,6 +696,7 @@ export function classify(issue, memory = [], options = {}) {
     precedent: citation,
     precedentKey: citation?.issueKey ?? null,
     precedentApplied: disposition.applied,
+    precedentPriorityApplied: disposition.priorityApplied,
     precedentDisposition: disposition,
     contradiction,
     duplicate,
@@ -638,9 +710,11 @@ export function classify(issue, memory = [], options = {}) {
     },
     precedentEnabled,
     nextAction: nextActionFor(category, priority, thin, duplicate),
-    summary: citation && disposition.applied
-      ? `${base} It matches the earlier decision on ${citation.issueKey}, so the same call is proposed.`
-      : citation
+    summary: citation && disposition.applied && !disposition.priorityApplied
+      ? `${base} It matches the earlier decision on ${citation.issueKey}, so the recorded category is proposed and the rubric priority is kept.`
+      : citation && disposition.applied
+        ? `${base} It matches the earlier decision on ${citation.issueKey}, so the same call is proposed.`
+        : citation
         ? `${base} It resembles the earlier decision on ${citation.issueKey}, which is cited for the approver, and the rubric call is proposed.`
         : base,
   };
