@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DEMO_ISSUES, DEMO_SEED_LABEL, planDemoSeed } from "../src/core/demo-seed.js";
+import {
+  DEMO_ISSUES,
+  DEMO_SEED_LABEL,
+  planDemoSeed,
+  demoLoopGuide,
+} from "../src/core/demo-seed.js";
 import { classify } from "../src/core/triage.js";
 import { seedDemoIssues } from "../src/index.js";
 
@@ -90,4 +95,61 @@ test("MCP tools can scan and propose but never approve or apply", () => {
     assert.ok(mcp.includes(`- ${tool}`), tool);
   }
   assert.ok(!/approve|apply|decide/.test(mcp.replace(/#.*$/gm, "").replace(/name:.*/, "")), "no deciding tool over MCP");
+});
+
+test("loop guide keys the four steps to the real seeded issues", () => {
+  const keys = DEMO_ISSUES.map((_, i) => `APP-${i + 1}`);
+  const loop = demoLoopGuide(keys);
+  assert.equal(loop.firstKey, "APP-1");
+  assert.equal(loop.followUpKey, "APP-2");
+  assert.deepEqual(loop.duplicateKeys, ["APP-4", "APP-5"]);
+  assert.deepEqual(
+    loop.steps.map((step) => step.id),
+    ["seeded", "decide", "rescan", "cite"],
+  );
+  assert.match(loop.steps[1].title, /second person overrides APP-1/);
+  assert.match(loop.steps[3].title, /APP-2 cites that decision/);
+});
+
+test("loop guide never points at an issue that failed to create", () => {
+  const loop = demoLoopGuide([null, null]);
+  assert.equal(loop.firstKey, null);
+  assert.equal(loop.followUpKey, null);
+  assert.deepEqual(loop.duplicateKeys, []);
+  assert.ok(!/null|undefined/.test(JSON.stringify(loop.steps)));
+});
+
+test("one press seeds, scans and stores proposals in a single call", () => {
+  const index = read("../src/index.js");
+  const seed = index.split("export async function seedDemoIssues")[1]
+    .split("const resolver")[0];
+  // The scan half runs inside the seed call, from known keys, and the
+  // result carries everything the inbox needs to render at once.
+  assert.match(seed, /scan\(demoIssues, memory\)/);
+  assert.match(seed, /storeScanProposals\(result, demoIssues, context, proposals\)/);
+  assert.match(seed, /proposals: stored\.enriched/);
+  assert.match(seed, /pendingProposals: waitingProposals\(proposals\)/);
+  assert.match(seed, /demoLoopGuide\(/);
+  assert.match(seed, /proposalWritesToJira: false/);
+  assert.match(seed, /citationLive/);
+  // No decision, precedent or memory is written by seeding.
+  assert.ok(!/toMemoryRecord|recordOutcome|makeDecisionLogEntry/.test(seed));
+  // The queue scan and the demo share one proposal storing path.
+  assert.equal(index.match(/await storeScanProposals\(result,/g).length, 2);
+});
+
+test("interface runs the demo in one press and shows the loop", () => {
+  const ui = read("../static/main/src/app.js");
+  const bundle = read("../static/main/build/app.js");
+  const styles = read("../static/main/src/styles.css");
+  for (const text of ["Run judge demo", "Judge demo loop", "loop-rescan"]) {
+    assert.ok(ui.includes(text), `source carries ${text}`);
+    assert.ok(bundle.includes(text), `bundle carries ${text}`);
+  }
+  assert.match(styles, /\.loop-strip\{/);
+  const seed = ui.split("async function seedDemo()")[1].split("async function decide")[0];
+  assert.match(seed, /applyQueue\(result\)/);
+  // The old two step flow rescanned after seeding. One press must not.
+  assert.ok(!/await scan\(\)/.test(seed), "no second scan round trip");
+  assert.match(seed, /state\.demoLoop/);
 });

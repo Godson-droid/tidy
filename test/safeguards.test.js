@@ -5,6 +5,7 @@ import {
   precedentDisposition,
   rubricIsWeak,
   titleFeatureVerb,
+  titleQuestionForm,
   PRECEDENT_STRONG_MATCH,
 } from "../src/core/triage.js";
 import { makeProposal, decide, toMemoryRecord } from "../src/core/gate.js";
@@ -108,7 +109,7 @@ test("a moderate precedent match overrides a single keyword rubric call", () => 
   assert.equal(result.category, "docs");
 });
 
-test("a moderate precedent that agrees on category still carries its priority", () => {
+test("a moderate precedent that agrees on category does not carry its priority over explicit priority words", () => {
   const memory = [{ ...docsPrecedent[0], category: "bug", labels: ["bug"] }];
   const result = classify(
     {
@@ -119,9 +120,59 @@ test("a moderate precedent that agrees on category still carries its priority", 
     memory,
   );
   assert.equal(result.rubricCall.priority, "high");
+  assert.ok(result.precedent.matchScore < PRECEDENT_STRONG_MATCH);
   assert.equal(result.precedentApplied, true);
+  assert.equal(result.precedentPriorityApplied, false);
   assert.equal(result.category, "bug");
+  assert.equal(result.priority, "high");
+  assert.match(result.contradiction.message, /rubric priority is kept/);
+  assert.ok(result.reasons.some((r) => r.includes("rubric priority is kept")));
+});
+
+test("a moderate precedent fills a default rubric priority", () => {
+  const result = classify(
+    { key: "APP-1", summary: "Alpha bravo charlie delta echo", description: "" },
+    docsPrecedent,
+  );
+  assert.equal(result.rubricCall.priority, "medium");
+  assert.equal(result.precedentPriorityApplied, true);
   assert.equal(result.priority, "low");
+});
+
+test("a moderate precedent overrides a weak category but not explicit priority words", () => {
+  const result = classify(
+    {
+      key: "APP-1",
+      summary: "Crash alpha bravo charlie delta echo",
+      description: "kilo lima mike november oscar papa quebec romeo sierra tango uniform",
+    },
+    docsPrecedent,
+  );
+  assert.equal(result.rubricCall.weak, true);
+  assert.equal(result.rubricCall.priority, "high");
+  assert.ok(result.precedent.matchScore >= 0.45);
+  assert.ok(result.precedent.matchScore < PRECEDENT_STRONG_MATCH);
+  assert.equal(result.precedentApplied, true);
+  assert.equal(result.precedentPriorityApplied, false);
+  assert.equal(result.category, "docs");
+  assert.equal(result.priority, "high");
+});
+
+test("precedent priority disposition is exact at the strong match bar", () => {
+  const explicit = {
+    category: "bug", priority: "high", signalHits: 3, signalMargin: 2,
+    priorityWords: ["crash"],
+  };
+  const below = precedentDisposition(explicit, { category: "bug", matchScore: 0.699 });
+  assert.equal(below.categoryApplied, true);
+  assert.equal(below.priorityApplied, false);
+  const at = precedentDisposition(explicit, { category: "bug", matchScore: 0.7 });
+  assert.equal(at.priorityApplied, true);
+  const defaulted = { ...explicit, priority: "medium", priorityWords: [] };
+  assert.equal(
+    precedentDisposition(defaulted, { category: "bug", matchScore: 0.5 }).priorityApplied,
+    true,
+  );
 });
 
 test("rubric weakness is other, one signal, or a tie", () => {
@@ -232,6 +283,70 @@ test("a title imperative does not outvote a clear failure report", () => {
     description: "Error exception broken regression, the save fails for every user today.",
   });
   assert.equal(result.category, "bug");
+});
+
+const questionTitles = [
+  "What is the default retention window",
+  "Can we merge two client records into one",
+  "[billing] Why are invoices duplicated?",
+  "Should the export include archived records?",
+];
+for (const summary of questionTitles) {
+  test(`title in question form reads as question: ${summary}`, () => {
+    const result = classify({ key: "APP-1", summary, description: "" });
+    assert.equal(titleQuestionForm({ summary }), true);
+    assert.equal(result.category, "question", summary);
+    assert.equal(result.rubricCall.signalHits, 1, summary);
+    assert.equal(result.rubricCall.weak, true, summary);
+    assert.ok(result.suggestedLabels.includes("question"));
+  });
+}
+
+test("a question about a clear failure stays a bug", () => {
+  const result = classify({
+    key: "APP-1",
+    summary: "Why does the app crash on save?",
+    description: "Error exception broken regression on every save for the whole team.",
+  });
+  assert.equal(result.category, "bug");
+});
+
+test("question form does not stack against a one signal docs or feature call", () => {
+  const docs = classify({
+    key: "APP-1",
+    summary: "How to use the export guide?",
+    description: "",
+  });
+  assert.equal(docs.category, "docs");
+  const feature = classify({
+    key: "APP-2",
+    summary: "Support for recurring invoices?",
+    description: "",
+  });
+  assert.equal(feature.category, "feature");
+});
+
+test("question seeking phrases and documentation artefacts read plainly", () => {
+  assert.equal(
+    classify({ key: "APP-1", summary: "Seeking advice on retention settings", description: "" }).category,
+    "question",
+  );
+  assert.equal(
+    classify({ key: "APP-2", summary: "Any suggestions for splitting a workspace", description: "" }).category,
+    "question",
+  );
+  assert.equal(
+    classify({ key: "APP-3", summary: "Document the new export endpoint", description: "" }).category,
+    "docs",
+  );
+  assert.equal(
+    classify({ key: "APP-4", summary: "Javadoc for the client is missing", description: "" }).category,
+    "docs",
+  );
+  assert.equal(
+    classify({ key: "APP-5", summary: "Tutorial for the first import is stale", description: "" }).category,
+    "docs",
+  );
 });
 
 test("legacy Jira priorities read into internal levels", () => {
