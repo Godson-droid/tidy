@@ -23,7 +23,7 @@ with a control run where precedent is off.
 
 ## Judge path, architecture and impact
 
-Production 2.13.0, submitted to Codegeist 2026. This repository
+Production 2.14.0, submitted to Codegeist 2026. This release carries presentation fixes for raw names, decided state, and component/label display. This repository
 carries 338 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/pkoV69DhjrE
@@ -81,7 +81,7 @@ reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
 surface. It is in this repository and lands with the next production
-deploy; production 2.13.0 carries it. The issue panel shows the single issue
+deploy; production 2.14.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
@@ -93,7 +93,7 @@ proposals with a four step loop guide keyed to the real issue keys.
 It is idempotent, creates no decision or precedent, so the first
 decision is still a human one, and pressing again after that decision
 rescans and shows the similar follow up report citing it. Seeding is
-refused while writes are frozen. This one press flow is live in production 2.13.0. A successful live scan with an
+refused while writes are frozen. This one press flow is live in production 2.14.0. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -177,7 +177,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.13.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 2.14.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
