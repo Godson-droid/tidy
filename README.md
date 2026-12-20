@@ -144,7 +144,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. production 2.9.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. production 2.10.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
