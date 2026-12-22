@@ -3,6 +3,41 @@
 **Triage that remembers how your team decided last time, with every
 write held for a named human approver.**
 
+## The precedent loop, verified live
+
+1. George, a named second approver who was not the requester, overrode
+   KAN-4 to Bug/High with a recorded reason. Self approval is blocked.
+2. On rescan, the similar issue cited that override as precedent:
+   KAN-5 cites KAN-4 at 92 percent on tidy-sandbox-paul-20261220, and
+   KAN-6 cited KAN-4 on the separate seeded site
+   tidy-pilot-paul-20261222. Proposed writes stayed held.
+3. George approved KAN-6 Bug/High and Priority High landed in Jira,
+   receipt `tidy:receipt:proposal:KAN-6`. The first KAN-4 priority
+   write was rejected by Jira (400) and the receipt said so; no field
+   is claimed applied unless Jira accepted it.
+4. Rovo proof: a proposal created through the Tidy Rovo agent for TD-3
+   was decided by George as second approver and Priority Low landed,
+   receipt `proposal:TD-3:1797936732720`. The agent proposes; it can
+   never approve its own work.
+
+No customer pilot is claimed. The fresh site pilot below is disclosed
+as a newly created site, not a pre-existing customer backlog.
+
+| Timing, fresh site pilot 22 Dec | Measured |
+| --- | --- |
+| Scan | 11 issues checked in 521 ms |
+| Decisions | n=11 in 76.5 seconds, about 7 seconds each |
+| Split | 10 approved, 1 rejected, no overrides |
+| Agreement basis | 10 of 11 approved as written, 91 percent; header and decision log agree |
+| Label | Fresh site tidy-pilot-team-20261222, George and Paul only, not customer evidence |
+
+| Incumbent comparison, same triage job | Manual Jira triage | Tidy |
+| --- | --- | --- |
+| Human actions | 12: open, read, search duplicates, decide type, priority, component, set three fields, add labels, write note, return to queue | 3 on approval, 5 on override |
+| Precedent | Searched by hand, if at all | Cited with issue key, decider, date and recorded call |
+| Write safety | Direct edits | Held until a named non requester decides; freeze blocks writes |
+| Time saving | Baseline 6 minutes typical, assumed | Modelled 4.35 minutes saved per issue, 1.05 pessimistic; not measured with a customer team |
+
 | Judge question | Answer |
 | --- | --- |
 | What | Precedent cited Jira triage: rubric call, quoted past decision, contradiction flag |

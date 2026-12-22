@@ -91,3 +91,19 @@ account sandbox rehearsal, never customer timing. Falsification stays:
 median over 2 minutes or overrides over 50 percent after ten decisions
 breaks the modelled saving. Until that batch or a customer pilot
 lands, human saving remains modelled.
+
+## Fresh site pilot timing, 22 December 2026
+
+Fresh site tidy-pilot-team-20261222, newly created that day, George
+and Paul only. Not a customer pilot and not customer timing.
+
+| Measure | Result |
+| --- | --- |
+| Scan | 11 issues checked in 521 ms |
+| Decisions | n=11 in 76.5 seconds, about 7 seconds each |
+| Split | 10 approved, 1 rejected, no overrides |
+| Agreement | 10 of 11 approved as written, 91 percent, header and log agree |
+| Composition | Three sample tasks, eight manual issues approved Other/Medium as written |
+
+This times the judge path on a fresh site. It does not measure saving
+against manual triage; that saving stays modelled above.

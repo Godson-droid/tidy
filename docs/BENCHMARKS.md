@@ -5,7 +5,7 @@ README, the judge path, the pitch and the video description must quote these
 figures and no others. Older figures in dated study reports are history for
 the code version they measured and are labelled as such where they appear.
 
-Production 3.7.0, 349 tests, five scopes.
+Production 3.8.0, 350 tests, five scopes.
 
 Read held out first. The claim that matters is preregistered gain on real
 Apache backlogs the classifier never tuned on, with the Spark negative
@@ -63,3 +63,31 @@ Machine time measured: scan of 40 issues 20 to 83 ms median across runs,
 live approved write receipt 1.9 to 2.7 seconds. Human saving is modelled,
 not measured: 4.35 minutes per typical issue at 30 percent overrides, about
 14.5 hours a month at 200 issues, pessimistic corner 1.05 minutes.
+
+## Descriptions classifier rerun, 22 December 2026
+
+Ablation rerun on the frozen seeded set, 28 measured issues, same
+protocol as the canonical seeded run. It answers whether descriptions,
+not only summaries, carry the classifier.
+
+| Input | Precedent | Category | Written priority | Exact match | Precedent cited |
+| --- | --- | --- | --- | --- | --- |
+| Summary only | off | 35.7 percent (10 of 28) | 39.3 percent (11 of 28) | 10.7 percent (3 of 28) | 0 of 28 |
+| Summary only | on | 82.1 percent (23 of 28) | 71.4 percent (20 of 28) | 57.1 percent (16 of 28) | 14 of 28 |
+| Summary plus description | off | 46.4 percent (13 of 28) | 39.3 percent (11 of 28) | 21.4 percent (6 of 28) | 0 of 28 |
+| Summary plus description | on | 92.9 percent (26 of 28) | 60.7 percent (17 of 28) | 57.1 percent (16 of 28) | 13 of 28 |
+
+Descriptions add 10.7 category points in both arms. They cost written
+priority accuracy with precedent on, 71.4 to 60.7 percent, because
+description detail pulls priority away from the shrunk written call;
+exact match is unchanged. Published as measured, not tuned away.
+Seeded synthetic, mechanism check only, never a held out claim.
+
+## Incumbent comparison: manual triage
+
+| Same job, one issue triaged with recorded reason | Manual | Tidy |
+| --- | --- | --- |
+| Human actions | 12 | 3 approval, 5 override |
+| Duplicate and precedent search | By hand | Automatic, cited |
+| Record of the call | Hand written note | Receipt comment plus append only decision log |
+| Time | 6 minutes typical assumed baseline | Modelled saving 4.35 minutes, pessimistic 1.05, disclosed modelled |
