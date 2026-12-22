@@ -16,7 +16,7 @@ and Hadoop frozen gain intervals including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 2.16.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
+A Forge demo site with Rovo Enterprise has Tidy production 3.1.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -56,9 +56,8 @@ Use the short install page, https://godson-droid.github.io/tidy/install.html, wh
 
 
 ## Judge access
-Devpost's Try it out links include the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge install link, plus the GitHub repo. The signed link itself is too long for Devpost's Try field (255 characters), so it is also in Devpost Additional info and in the README. To try Tidy, install it on a Jira Cloud site you administer, open Apps > Tidy, enter a project key, and press Run judge demo once. No shared credentials are needed. The one-atlas demo site above is invite-only, not public self-serve, so judges without an invite should use this install route. The app requests exactly four scopes: read:jira-work, write:jira-work,
-read:jira-user and storage:app. It makes no calls to outside
-servers and stores proposals, decisions and the decision log in
+Devpost's Try it out links include the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge install link, plus the GitHub repo. The signed link itself is too long for Devpost's Try field (255 characters), so it is also in Devpost Additional info and in the README. To try Tidy, install it on a Jira Cloud site you administer, open Apps > Tidy, enter a project key, and press Run judge demo once. No shared credentials are needed. The one-atlas demo site above is invite-only, not public self-serve, so judges without an invite should use this install route. The app requests exactly five scopes: read:jira-work, write:jira-work,
+read:jira-user, storage:app and report:personal-data. It makes no calls to servers outside Atlassian and stores proposals, decisions and the decision log in
 Forge app storage inside your site. See PRIVACY.md.
 
 On a clean free site with no Rovo entitlement the agent surface may
@@ -78,7 +77,7 @@ the requester and cannot decide their own proposals, rescan, and the
 similar follow up report cites that decision. Pressing Run judge
 demo again after the override performs that rescan itself. This one
 press flow is in the repository and lands with the next production
-deploy; production 2.16.0 carries the one press judge demo.
+deploy; production 3.1.0 carries the one press judge demo.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an
@@ -88,7 +87,7 @@ and Rovo skill on one gate. The safe fallback is a Linked context
 panel reading links stored on the Jira issue itself, including a
 linked Confluence page title from its remote link, under the
 existing read:jira-work scope with Confluence content never read.
-It is live in production 2.16.0.
+It is live in production 3.1.0.
 
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
@@ -103,7 +102,7 @@ Install on a Jira Cloud site you administer, press Run judge demo in a test proj
 
 npm test
 
-341 tests cover classification, precedent citation, contradiction
+343 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy

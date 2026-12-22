@@ -11,7 +11,7 @@ import {
 // Linked context is the safe fallback for graph context. These tests
 // pin the scope story: context comes only from links stored on the
 // Jira issue, Confluence content is never read, unsafe links never
-// render, and the manifest keeps exactly four scopes with no graph
+// render, and the manifest keeps exactly five scopes with no graph
 // scope anywhere.
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -181,13 +181,13 @@ test("interface panel states the scope basis and claims no graph", () => {
   assert.ok(bundle.includes("Linked context"), "rebuild the interface with npm run build:ui");
 });
 
-test("manifest still carries exactly four scopes and no graph scope", () => {
+test("manifest still carries exactly five scopes and no graph scope", () => {
   const manifest = read("../manifest.yml");
   const scopes = manifest.split("scopes:")[1].split("\n")
     .filter((line) => line.trim().startsWith("- "))
     .map((line) => line.trim().slice(2));
   assert.deepEqual(scopes, [
-    "read:jira-work", "write:jira-work", "read:jira-user", "storage:app",
+    "read:jira-work", "write:jira-work", "read:jira-user", "storage:app", "report:personal-data",
   ]);
   assert.ok(!manifest.includes("read:graph"));
   assert.match(manifest, /linked Confluence pages/);

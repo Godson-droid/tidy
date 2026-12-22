@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 // Presentation and Best Agents surfaces guards. The submission claims one bonus
-// surfaces plus a skill on one gate, four scopes, and no Teamwork
+// surfaces plus a skill on one gate, five scopes, and no Teamwork
 // Graph. These tests keep the manifest, the interface source, the
 // built bundle and the docs telling the same story, so a late edit
 // cannot quietly break the scope story or strand the panel listing in
@@ -28,7 +28,7 @@ const ACTIONS = [
   "read-triage-log",
 ];
 
-test("manifest keeps exactly four scopes and no graph scopes", () => {
+test("manifest keeps exactly five scopes and no graph scopes", () => {
   const scopes = manifest
     .split("scopes:")[1]
     .split("\n")
@@ -39,6 +39,7 @@ test("manifest keeps exactly four scopes and no graph scopes", () => {
     "write:jira-work",
     "read:jira-user",
     "storage:app",
+    "report:personal-data",
   ]);
   assert.ok(!manifest.includes("read:graph"), "no Teamwork Graph scopes");
   assert.ok(!/teamwork/i.test(manifest), "no Teamwork Graph module claim");
@@ -70,7 +71,7 @@ test("agent panel lists the Best Agents surfaces and the gate line", () => {
   assert.match(uiSource, /No tool can approve, reject, override or apply/);
   assert.match(
     uiSource,
-    /One gate on every surface\. Four scopes, no graph scopes/,
+    /One gate on every surface\. Five scopes, no graph scopes/,
   );
   assert.match(uiStyles, /\.surfaces\{/);
 });
@@ -94,7 +95,7 @@ test("bonus doc states the Teamwork Graph verdict and its scope cost", () => {
   assert.match(bonusDoc, /Teamwork Graph verdict/);
   assert.match(bonusDoc, /read:graph:<object>:<product>/);
   assert.match(bonusDoc, /organisation admin must grant/);
-  assert.match(bonusDoc, /panel listing is live in production\s+2\.16\.0/);
+  assert.match(bonusDoc, /panel listing is live in production\s+3\.1\.0/);
   assert.ok(readme.includes("docs/BEST_AGENTS_SURFACES.md"), "README links the doc");
   assert.match(diagram, /One gate on every surface/);
   assert.match(diagram, /No agent tool can approve or apply/);

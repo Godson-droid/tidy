@@ -5,7 +5,7 @@
 // Deterministic code decides; the Rovo agent only proposes.
 
 import ResolverImport from "@forge/resolver";
-import api, { route } from "@forge/api";
+import api, { route, privacy } from "@forge/api";
 
 // The resolver package ships CommonJS. Unwrap its default export so the
 // class resolves the same under the Forge bundler and plain Node.
@@ -38,6 +38,7 @@ import {
   mapPriority,
   receiptForOutcome,
 } from "./core/apply.js";
+import { collectPersonalDataAccounts, eraseStoredNames } from "./core/privacy.js";
 
 const MEMORY_KEY = "tidy:decision-memory";
 const PROPOSALS_KEY = "tidy:proposals";
@@ -1026,3 +1027,28 @@ resolver.define("setFreeze", async ({ payload, context }) => {
 });
 
 export const handler = resolver.getDefinitions();
+
+// Weekly Personal Data Reporting API cycle. Approver display names are
+// stored beside accountIds, so those accounts are reported to Atlassian
+// and stored names erased for any account reported closed or updated.
+export async function reportPersonalDataTrigger() {
+  const state = {
+    proposals: await loadProposals(),
+    memory: await loadMemory(),
+    log: await loadLog(),
+  };
+  const accounts = collectPersonalDataAccounts(state);
+  if (!accounts.length) return { reported: 0, erased: 0 };
+  const updates = await privacy.reportPersonalData(accounts);
+  const targets = (updates ?? [])
+    .filter((u) => u?.status === "closed" || u?.status === "updated")
+    .map((u) => u.accountId);
+  if (!targets.length) return { reported: accounts.length, erased: 0 };
+  const next = eraseStoredNames(state, targets);
+  await Promise.all([
+    kvs.set(PROPOSALS_KEY, next.proposals),
+    kvs.set(MEMORY_KEY, next.memory),
+    kvs.set(LOG_KEY, next.log),
+  ]);
+  return { reported: accounts.length, erased: next.erased };
+}

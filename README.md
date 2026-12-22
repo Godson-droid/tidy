@@ -23,12 +23,12 @@ with a control run where precedent is off.
 
 ## Judge path, architecture and impact
 
-Production 2.16.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
-carries 341 tests, and the agent panel surface listing described
+Production 3.1.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
+carries 343 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/abCG4tO1Lu4
 
-Install publicly from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge sharing link: https://developer.atlassian.com/console/install/5429e5b0-a842-4355-b662-f24e6f4710a8?signature=AYABeDaVY%2Brfxt9DPxr0ruAgdu0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBj7UhzwM4ZUS5bYhaCb0AcwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNJGk8czTmM9Mb6dlQIBEIA7DIwOsg8fTNt1%2BKVEs32gdK0jt1GlktGYM%2BslO9jvoDtzaxhLmjDDcDd4XQSj8ptymOzQJgrI3%2BB8yzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHMZJk9oL%2B9BrYfaIziFHcmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMWWUNkgIENyQwoyYXAgEQgDuIVS9l4iq3xTcc85ITPWQV5KAhiRWfgI198UeTAQ8fC3%2FelAEHeMj7V5lxDwLbDL6JxjKM1klHEf3FXwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdzqOJct2L5UWY0mlNHdIMkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwfnsyiOvbiM5p%2BcwkCARCAO56WCsbBlRKvLWzxX4ZqgNJ4zctblYH2VOKQDBemzkIEDXUR%2FFNtbiR8pjJPFl%2FcUe4sBN4e0alJPtuZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOLkmOWgPMrzuKeEzDh26pj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJb7WS8yKizP6F%2BP7ddYGyGPGwtw1FvfXTQVlfd8nkNr%2FHIIHEjhVid%2Fes5ObcXlTKPG8nt%2BrjyF2obNlnmZfaacFk%3D&product=jira . The short link is in the Devpost Try it out links, and the signed link is in Devpost Additional info. Four scopes only: read:jira-work, write:jira-work, read:jira-user and storage:app. On a fresh site press Run judge demo: one press seeds nine labelled sample issues, scans them and stores the proposals, filling the approval inbox with no second scan. Then have a second named person decide, because the person who pressed is the requester and self approval is refused. The page shows the four step loop, seeded and scanned, second person overrides the weak checkout call, rescan, and the similar follow up cites that decision. Opening Tidy loads stored waiting proposals with the original requester intact, so the second approver does not scan or re-request.
+Install publicly from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge sharing link: https://developer.atlassian.com/console/install/5429e5b0-a842-4355-b662-f24e6f4710a8?signature=AYABeDaVY%2Brfxt9DPxr0ruAgdu0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBj7UhzwM4ZUS5bYhaCb0AcwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNJGk8czTmM9Mb6dlQIBEIA7DIwOsg8fTNt1%2BKVEs32gdK0jt1GlktGYM%2BslO9jvoDtzaxhLmjDDcDd4XQSj8ptymOzQJgrI3%2BB8yzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHMZJk9oL%2B9BrYfaIziFHcmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMWWUNkgIENyQwoyYXAgEQgDuIVS9l4iq3xTcc85ITPWQV5KAhiRWfgI198UeTAQ8fC3%2FelAEHeMj7V5lxDwLbDL6JxjKM1klHEf3FXwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdzqOJct2L5UWY0mlNHdIMkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwfnsyiOvbiM5p%2BcwkCARCAO56WCsbBlRKvLWzxX4ZqgNJ4zctblYH2VOKQDBemzkIEDXUR%2FFNtbiR8pjJPFl%2FcUe4sBN4e0alJPtuZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOLkmOWgPMrzuKeEzDh26pj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJb7WS8yKizP6F%2BP7ddYGyGPGwtw1FvfXTQVlfd8nkNr%2FHIIHEjhVid%2Fes5ObcXlTKPG8nt%2BrjyF2obNlnmZfaacFk%3D&product=jira . The short link is in the Devpost Try it out links, and the signed link is in Devpost Additional info. Five scopes only: read:jira-work, write:jira-work, read:jira-user, storage:app and report:personal-data, the last for weekly Personal Data Reporting of stored approver display names. On a fresh site press Run judge demo: one press seeds nine labelled sample issues, scans them and stores the proposals, filling the approval inbox with no second scan. Then have a second named person decide, because the person who pressed is the requester and self approval is refused. The page shows the four step loop, seeded and scanned, second person overrides the weak checkout call, rescan, and the similar follow up cites that decision. Opening Tidy loads stored waiting proposals with the original requester intact, so the second approver does not scan or re-request.
 
 Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
 
@@ -38,7 +38,7 @@ Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 
 
 ## Sandbox for judges and pilots
 
-No real backlog needed. Install Tidy on any Jira Cloud site you administer from the public sharing link above, open Apps then Tidy, enter a project key and press Run judge demo. One press seeds nine labelled sample issues, scans them and fills the approval inbox. Writes stay held: turn Freeze on to review proposals with no writes enabled, and have a second named person approve or override, because the requester cannot self approve. Permissions are four scopes only: read:jira-work, write:jira-work (used only after named approval), read:jira-user, storage:app. Data retention: proposals, decision memory and the decision log live in Forge app storage inside your site, no external server is called, and uninstalling the app removes its stored data from that site; see PRIVACY.md. A login walled demo site is not the judge route and no shared judge credentials are published, because shared credentials would break the named approver proof; the install plus Run judge demo route above is the sandbox.
+No real backlog needed. Install Tidy on any Jira Cloud site you administer from the public sharing link above, open Apps then Tidy, enter a project key and press Run judge demo. One press seeds nine labelled sample issues, scans them and fills the approval inbox. Writes stay held: turn Freeze on to review proposals with no writes enabled, and have a second named person approve or override, because the requester cannot self approve. Permissions are five scopes only: read:jira-work, write:jira-work (used only after named approval), read:jira-user, storage:app, report:personal-data (weekly reporting of stored approver display names to Atlassian). Data retention: proposals, decision memory and the decision log live in Forge app storage inside your site, no server outside Atlassian is called, and uninstalling the app removes its stored data from that site; see PRIVACY.md. A login walled demo site is not the judge route and no shared judge credentials are published, because shared credentials would break the named approver proof; the install plus Run judge demo route above is the sandbox.
 
 ## How the loop works
 
@@ -81,7 +81,7 @@ reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
 surface. It is in this repository and lands with the next production
-deploy; production 2.16.0 carries it. The issue panel shows the single issue
+deploy; production 3.1.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
@@ -93,7 +93,7 @@ proposals with a four step loop guide keyed to the real issue keys.
 It is idempotent, creates no decision or precedent, so the first
 decision is still a human one, and pressing again after that decision
 rescans and shows the similar follow up report citing it. Seeding is
-refused while writes are frozen. This one press flow is live in production 2.16.0. A successful live scan with an
+refused while writes are frozen. This one press flow is live in production 3.1.0. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -187,7 +187,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.16.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 3.1.0 is deployed, adding weekly Personal Data Reporting for stored approver display names. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -204,14 +204,14 @@ triage, gate and apply. The Forge layer in src/index.js is a thin
 adapter. Reads and writes run as the signed in user through the Jira
 REST API. Decision memory, proposals, the decision log and settings
 live in Forge storage. Scopes are read:jira-work, write:jira-work,
-read:jira-user and storage:app. The manifest carries no licence, which
+read:jira-user, storage:app and report:personal-data. The manifest carries no licence, which
 keeps the Sharing installation link path open.
 
 ## Run the tests
 
 npm test
 
-341 tests cover classification, precedent citation, contradiction
+343 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override

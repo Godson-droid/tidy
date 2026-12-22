@@ -155,7 +155,7 @@ test("every conversation starter maps to a real action and asks for its key", ()
 
 test("manifest scopes are unchanged and no licence is declared", () => {
   const scopes = manifest.split("scopes:")[1].split("\n").filter((l) => l.trim().startsWith("- ")).map((l) => l.trim().slice(2));
-  assert.deepEqual(scopes, ["read:jira-work", "write:jira-work", "read:jira-user", "storage:app"]);
+  assert.deepEqual(scopes, ["read:jira-work", "write:jira-work", "read:jira-user", "storage:app", "report:personal-data"]);
   assert.ok(!/^licen[cs]e:/m.test(manifest));
   assert.ok(!manifest.includes("licensing:"));
 });

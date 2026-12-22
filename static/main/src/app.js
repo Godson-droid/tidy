@@ -752,7 +752,7 @@ function surfacesStack() {
             <span class="surface-desc">${desc}</span>
           </div>`).join('')}
         </div>
-        <p class="surfaces-note">One gate on every surface. Four scopes, no graph scopes, and no calls outside Atlassian.</p>
+        <p class="surfaces-note">One gate on every surface. Five scopes, no graph scopes, and no calls outside Atlassian.</p>
       </div>`;
 }
 

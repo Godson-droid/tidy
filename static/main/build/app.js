@@ -256,7 +256,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
             <span class="surface-desc">${r}</span>
           </div>`).join("")}
         </div>
-        <p class="surfaces-note">One gate on every surface. Four scopes, no graph scopes, and no calls outside Atlassian.</p>
+        <p class="surfaces-note">One gate on every surface. Five scopes, no graph scopes, and no calls outside Atlassian.</p>
       </div>`}function Im(){let e=a.demoLoop;if(!e||a.issuePanelKey)return"";let t=e.stage,r=o=>o<t?"done":o===t?"current":"todo",n=e.stage>=3?`<button class="btn btn-primary" data-action="loop-open" data-key="${y(e.followUpKey||"")}">Open ${y(e.followUpKey||"the follow up")}</button>`:e.stage===2?`<button class="btn btn-primary" data-action="loop-rescan" ${a.scanning?"disabled":""}>${a.scanning?"Scanning":"Scan again to see the citation"}</button>`:`<button class="btn btn-primary" data-action="loop-open" data-key="${y(e.firstKey||"")}">Open ${y(e.firstKey||"the weak call")}</button>`;return`
   <section class="loop-strip" aria-label="Judge demo loop">
     <div class="loop-head">

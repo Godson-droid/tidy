@@ -22,11 +22,11 @@ The approval inbox shows this stack in the agent panel under "How
 agents reach Tidy", beside the tool calls and the approval state, so a
 judge sees the boundary where the decision happens rather than only on
 the submission page. The panel listing is live in production
-2.16.0.
+3.1.0.
 
-Four scopes only, unchanged by this stack:
+Five scopes only, unchanged by this stack:
 
-`read:jira-work`, `write:jira-work`, `read:jira-user`, `storage:app`.
+`read:jira-work`, `write:jira-work`, `read:jira-user`, `storage:app`, `report:personal-data`.
 
 ## Teamwork Graph verdict: not feasible without breaking scopes
 
@@ -75,7 +75,7 @@ approver sees. Confluence page content is never read, no graph query
 runs, and only plain https links render. A scan carries issue and
 description links from its one search call; remote links load lazily
 for the selected issue, and if that read fails the panel says so
-instead of failing triage. This panel is live in production 2.16.0, and no Teamwork Graph claim is made for it.
+instead of failing triage. This panel is live in production 3.1.0, and no Teamwork Graph claim is made for it.
 
 Sources checked 20 December 2026:
 
@@ -91,7 +91,7 @@ Sources checked 20 December 2026:
 
 ## Verify it in one minute
 
-1. Open `manifest.yml`. Confirm the four scopes above and no
+1. Open `manifest.yml`. Confirm the five scopes above and no
    `read:graph` scope anywhere.
 2. Confirm `rovo:agent`, `rovo:mcp` and `rovo:skill` all list the same
    six action keys, and that no action key approves or applies.
@@ -103,7 +103,7 @@ Sources checked 20 December 2026:
    and the gate line under them.
 5. Select an issue with a Confluence page or another issue linked in
    Jira. The Linked context panel lists it with its relationship,
-   under the same four scopes, and states that Confluence content is
+   under the same five scopes, and states that Confluence content is
    not read. 
 
 ## What would change the verdict
