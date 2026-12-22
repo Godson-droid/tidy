@@ -16,7 +16,7 @@ and Hadoop frozen gain intervals including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 3.2.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
+A Forge demo site with Rovo Enterprise has Tidy production 3.4.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -77,7 +77,7 @@ the requester and cannot decide their own proposals, rescan, and the
 similar follow up report cites that decision. Pressing Run judge
 demo again after the override performs that rescan itself. This one
 press flow is in the repository and lands with the next production
-deploy; production 3.2.0 carries the one press judge demo.
+deploy; production 3.4.0 carries the one press judge demo.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an
@@ -87,7 +87,7 @@ and Rovo skill on one gate. The safe fallback is a Linked context
 panel reading links stored on the Jira issue itself, including a
 linked Confluence page title from its remote link, under the
 existing read:jira-work scope with Confluence content never read.
-It is live in production 3.2.0.
+It is live in production 3.4.0.
 
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
@@ -102,7 +102,7 @@ Install on a Jira Cloud site you administer, press Run judge demo in a test proj
 
 npm test
 
-346 tests cover classification, precedent citation, contradiction
+348 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy

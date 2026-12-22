@@ -11,7 +11,7 @@ async function ensureBridge() {
   bridgeTried = true;
   if (!bridgeAvailable()) { markDemo(); return; }
   try {
-    const mod = await import('@forge/bridge');
+    const mod = await Promise.race([import('@forge/bridge'), wait(5000).then(() => { throw new Error('Forge bridge timed out after 5 seconds'); })]);
     bridgeInvoke = mod.invoke;
     bridgeView = mod.view;
   } catch (err) {
@@ -31,6 +31,7 @@ const $root = document.getElementById('root');
 const esc = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
+const cap = (v) => v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------ */
@@ -342,7 +343,6 @@ function normalize(input, i) {
   const p = input && input.classification && typeof input.classification === 'object'
     ? { ...input.classification, ...input, classification: undefined }
     : input;
-  const cap = (v) => v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v;
   const contradiction = typeof p.contradiction === 'string'
     ? p.contradiction
     : (p.contradiction?.flagged ? (p.contradiction.message || p.contradiction.quote) : null);
@@ -903,7 +903,7 @@ function logView() {
 
 function render() {
   if (state.loading) {
-    $root.innerHTML = `${topbar()}<div class="loading"><div class="spinner"></div>Loading the triage queue…</div>`;
+    $root.innerHTML = `${topbar()}<div class="loading"><div class="spinner"></div>Loading the triage queue… Stored proposals only, no Jira scan. If this passes 15 seconds, reload; the inbox and decision log tabs above stay usable.</div>`;
     return;
   }
   let body;
@@ -960,16 +960,16 @@ function toast(html) {
 /* ------------------------------------------------------------------ */
 async function streamToolCalls(steps) {
   state.toolCalls = [];
-  render();
+  if (state.view !== 'log') render();
   for (const step of steps) {
     const entry = { ...step, state: 'running', time: '' };
     state.toolCalls = [...state.toolCalls, entry];
-    render();
+    if (state.view !== 'log') render();
     const t0 = performance.now();
     await wait(step.ms || 520);
     entry.state = step.finalState || 'done';
     entry.time = `${Math.max(1, Math.round(performance.now() - t0))} ms`;
-    render();
+    if (state.view !== 'log') render();
   }
 }
 
@@ -1003,30 +1003,48 @@ function persistProjectKey() {
 function restoreProjectKey() {
   try { return localStorage.getItem('tidy:projectKey') || ''; } catch { return ''; }
 }
+function cacheBootstrap(data) {
+  try { localStorage.setItem('tidy:bootstrap-cache', JSON.stringify({ at: Date.now(), data })); } catch {}
+}
+function restoreBootstrapCache() {
+  try {
+    const raw = localStorage.getItem('tidy:bootstrap-cache');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Date.now() - parsed.at < 86400000 ? parsed.data : null;
+  } catch { return null; }
+}
 async function loadAll() {
   state.loadStartedAt = Date.now();
-  const ticker = setInterval(() => {
-    if (!state.loading) { clearInterval(ticker); return; }
-    state.loadElapsed = Math.round((Date.now() - state.loadStartedAt) / 1000);
+  const cached = restoreBootstrapCache();
+  if (cached && !state.demo) {
+    const q = cached.queue || cached;
+    applyQueue(q); applyLog(cached.log || { entries: [] }); applySettings(cached.settings || {});
+    if (q.projectKey && !state.projectKey) state.projectKey = q.projectKey;
+    state.loading = false;
+    state.statusMessage = 'Showing the last loaded queue while Tidy refreshes from Jira storage.';
     render();
-  }, 1000);
-  // One bootstrap invoke instead of three parallel cold starts.
+  }
   const bootData = await callResolver('getBootstrap', {}, () => ({
     queue: demoQueue(), log: demoLog(), settings: demoSettings(),
-  }));
+  }), { timeoutMs: 12000 });
+  if (bootData?.error && cached) {
+    state.statusMessage = 'Refresh timed out. Showing the last loaded queue; tabs and stored proposals remain available. Reload to retry.';
+    state.loading = false; render(); return;
+  }
   const queue = bootData.queue || bootData;
   const log = bootData.log || demoLog();
   const settings = bootData.settings || demoSettings();
-  clearInterval(ticker);
-  applyQueue(queue);
-  applyLog(log);
-  applySettings(settings);
+  applyQueue(queue); applyLog(log); applySettings(settings);
+  if (queue.projectKey && !state.projectKey) { state.projectKey = queue.projectKey; persistProjectKey(); }
+  state.statusMessage = null;
   state.loading = false;
+  if (!state.demo && !bootData.error) cacheBootstrap(bootData);
   render();
   ensureLinkedContext(state.selectedKey);
-  streamToolCalls(scanSteps(queue));
+  state.toolCalls = scanSteps(queue).map((x) => ({ ...x, state: x.finalState || 'done', time: '' }));
+  render();
 }
-
 function applyStats(stats) {
   if (!stats || typeof stats !== 'object') return;
   if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;

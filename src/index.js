@@ -45,17 +45,23 @@ const PROPOSALS_KEY = "tidy:proposals";
 const LOG_KEY = "tidy:decision-log";
 const SETTINGS_KEY = "tidy:settings";
 
-async function loadMemory() {
-  return (await kvs.get(MEMORY_KEY)) ?? [];
+const KVS_TIMEOUT_MS = 8000;
+async function kvsGet(key, fallback) {
+  let timer;
+  try {
+    return await Promise.race([
+      kvs.get(key),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(fallback), KVS_TIMEOUT_MS); }),
+    ]) ?? fallback;
+  } catch { return fallback; } finally { clearTimeout(timer); }
 }
-async function loadProposals() {
-  return (await kvs.get(PROPOSALS_KEY)) ?? {};
-}
-async function loadLog() {
-  return (await kvs.get(LOG_KEY)) ?? [];
-}
-async function loadSettings() {
-  return normaliseSettings(await kvs.get(SETTINGS_KEY));
+async function loadMemory() { return kvsGet(MEMORY_KEY, []); }
+async function loadProposals() { return kvsGet(PROPOSALS_KEY, {}); }
+async function loadLog() { return kvsGet(LOG_KEY, []); }
+async function loadSettings() { return normaliseSettings(await kvsGet(SETTINGS_KEY, null)); }
+async function rememberProjectKey(projectKey) {
+  if (!projectKey) return;
+  try { await kvs.set("tidy:last-project-key", projectKey); } catch {}
 }
 
 function flattenDescription(node) {
@@ -222,7 +228,7 @@ function pendingProposals(proposals) {
 // proposal as the viewer, or the original requester is lost and the
 // viewer becomes self blocked on a call they only came to decide.
 export function proposalView(proposal) {
-  const classification = proposal.classification ?? {};
+  const { linkedContext, description, ...classification } = proposal.classification ?? {};
   return {
     ...classification,
     proposalId: proposal.id,
@@ -333,6 +339,7 @@ export async function scanQueue(payload, context) {
   ]);
   const result = scan(issues, memory, { precedent: payload?.precedent !== false });
   const stored = await storeScanProposals(result, issues, context, proposals);
+  await rememberProjectKey(projectKey);
   return {
     ...result,
     proposals: stored.enriched,
@@ -848,6 +855,7 @@ export async function seedDemoIssues(payload, context) {
     ) ?? null),
   );
   const followUp = stored.enriched.find((p) => p.issueKey === loop.followUpKey);
+  await rememberProjectKey(projectKey);
   return {
     ...result,
     proposals: stored.enriched,
@@ -883,18 +891,21 @@ export async function seedDemoIssues(payload, context) {
 const resolver = new Resolver();
 
 resolver.define("getBootstrap", async ({ context }) => {
-  const [settings, proposals, log, memory] = await Promise.all([
+  const [settings, proposals, log, memory, lastProjectKey] = await Promise.all([
     loadSettings(), loadProposals(), loadLog(), loadMemory(),
+    kvsGet("tidy:last-project-key", null),
   ]);
-  const waiting = waitingProposals(proposals);
+  const allWaiting = waitingProposals(proposals);
+  const waiting = allWaiting.slice(0, 25);
   return {
     queue: {
       fetchedCount: 0, newKeys: [], alreadyTriagedKeys: [],
-      proposals: waiting, waitingLoaded: waiting.length,
+      proposals: waiting, waitingLoaded: waiting.length, waitingTotal: allWaiting.length,
+      projectKey: lastProjectKey,
       settings, stats: agreementStats(log.length ? log : memory),
       currentAccountId: context?.accountId ?? null,
     },
-    log: { entries: log.slice(-100).reverse(), total: log.length, stats: agreementStats(log), currentAccountId: context?.accountId ?? null },
+    log: { entries: log.slice(-25).reverse(), total: log.length, stats: agreementStats(log), currentAccountId: context?.accountId ?? null },
     settings: { settings },
   };
 });
