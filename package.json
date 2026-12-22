@@ -1,6 +1,6 @@
 {
   "name": "tidy",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
   "type": "module",
   "description": "Tidy keeps a Jira backlog honest. It scans new issues, classifies them the same way every time, remembers past triage decisions, and applies changes only after a human approves.",

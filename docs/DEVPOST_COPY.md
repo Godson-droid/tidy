@@ -1,6 +1,6 @@
 # Tidy Devpost first screen copy, 22 December 2026
 
-Paste ready. Production 3.8.0, 350 tests, five scopes.
+Paste ready. Production 3.9.0, 351 tests, five scopes.
 
 ## Opening
 

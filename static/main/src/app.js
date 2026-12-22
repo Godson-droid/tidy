@@ -181,8 +181,8 @@ const state = {
   log: [],
   agreementRate: null,
   overrideRate: null,
-  decidedTodayBase: 0,
-  sessionDecisions: 0,
+  decidedToday: 0,
+  decisionsRecorded: 0,
   frozen: false,
   frozenBy: null,
   freezeReason: null,
@@ -272,7 +272,9 @@ function demoQueue() {
   };
 }
 function demoLog() {
-  return { entries: structuredClone(DEMO_LOG), agreementRate: 0.84, overrideRate: 0.11 };
+  // No hardcoded base rates: demo stats derive from these entries alone,
+  // deduped in applyLog, so a session decision is never counted twice.
+  return { entries: structuredClone(DEMO_LOG) };
 }
 function demoSettings() {
   return { frozen: state.frozen, frozenBy: state.frozenBy, reason: state.freezeReason };
@@ -401,7 +403,7 @@ const avatarColor = (name) => {
 function stats() {
   const waiting = state.proposals.length;
   const held = state.proposals.filter((p) => p.held || riskLevel(p) === 'high').length;
-  const decided = state.decidedTodayBase + state.sessionDecisions;
+  const decided = state.decidedToday;
   const agreement = state.agreementRate;
   return { waiting, held, decided, agreement };
 }
@@ -874,7 +876,7 @@ function logView() {
         <div class="conf-bar"><span class="conf-fill" style="width:${override == null ? 0 : Math.round(override * 100)}%;background:linear-gradient(90deg,#f5b544,#d97706)"></span></div>
         <p style="color:var(--muted);font-size:12.5px;margin:9px 0 0">Overrides carry a recorded reason, so the next similar issue starts smarter.</p></div>
       <div class="rate-box"><div class="r-lbl">Decisions recorded</div>
-        <div class="r-num"><span data-count="${state.log.length + state.decidedTodayBase}">0</span></div>
+        <div class="r-num"><span data-count="${state.decisionsRecorded || state.log.length}">0</span></div>
         <p style="color:var(--muted);font-size:12.5px;margin:9px 0 0">Append only. A decision is never edited after the fact, only superseded by a newer one.</p></div>
     </div>
     <section class="panel" aria-label="Decision log">
@@ -1047,8 +1049,13 @@ async function loadAll() {
 }
 function applyStats(stats) {
   if (!stats || typeof stats !== 'object') return;
-  if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;
-  if (typeof stats.overrideRate === 'number') state.overrideRate = stats.overrideRate;
+  // Server stats are computed from the same decision log the log tab
+  // shows, deduped per proposal. Take them whole, including nulls, so
+  // the header can never drift from the log or keep a stale rate.
+  if ('agreementRate' in stats) state.agreementRate = typeof stats.agreementRate === 'number' ? stats.agreementRate : null;
+  if ('overrideRate' in stats) state.overrideRate = typeof stats.overrideRate === 'number' ? stats.overrideRate : null;
+  if (typeof stats.decidedToday === 'number') state.decidedToday = stats.decidedToday;
+  if (typeof stats.total === 'number') state.decisionsRecorded = stats.total;
 }
 function applyQueue(queue) {
   if (queue?.currentAccountId) state.currentAccountId = queue.currentAccountId;
@@ -1091,12 +1098,19 @@ function applyLog(log) {
     precedentKey: e.precedentKey || null,
     note: e.note || e.overrideReason || e.appliedDeltaSummary || e.reason || '',
   }));
-  const stats = log?.stats || log || {};
-  // Only overwrite rates with measured numbers. A missing stats block must
-  // not erase rates the decide response just returned.
-  if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;
-  if (typeof stats.overrideRate === 'number') state.overrideRate = stats.overrideRate;
-  state.decidedTodayBase = state.demo ? 11 : state.log.filter((e) => { const d=new Date(e.when); const n=new Date(); return !isNaN(d) && d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate(); }).length;
+  if (log?.stats) applyStats(log.stats);
+  else if (state.demo) {
+    // Labelled demo only: derive every count from the log rows alone,
+    // deduped by issue (newest first), so the hardcoded demo base plus
+    // a session decision for the same issue cannot double count.
+    const seen = new Set();
+    state.log = state.log.filter((e) => !seen.has(e.issueKey) && seen.add(e.issueKey));
+    state.decidedToday = state.log.filter((e) => String(e.when).startsWith('Today')).length;
+    state.decisionsRecorded = state.log.length;
+    const plain = state.log.filter((e) => e.decision === 'approved').length;
+    state.agreementRate = state.log.length ? plain / state.log.length : null;
+    state.overrideRate = state.log.length ? state.log.filter((e) => e.decision === 'overridden').length / state.log.length : null;
+  }
 }
 
 function applySettings(input) {
@@ -1290,7 +1304,6 @@ async function decide(decision) {
   }
   if (state.demo) state.decidedDemoKeys.add(p.issueKey);
   state.proposals = state.proposals.filter((x) => x.issueKey !== p.issueKey);
-  state.sessionDecisions += 1;
   state.overrideOpen = false;
   state.deciding = false;
   if (!state.proposals.some((x) => x.issueKey === state.selectedKey)) {
@@ -1301,18 +1314,24 @@ async function decide(decision) {
     : reason || (applied ? 'Applied as decided, receipt posted.' : 'Recorded as memory.');
   if (state.demo) {
     state.log = [{
-      issueKey: p.issueKey, decision, actor: 'You', when: 'Just now',
+      issueKey: p.issueKey, decision, actor: 'You', when: 'Today just now',
       summary: p.summary, precedentKey: p.precedentKey, note,
     }, ...state.log];
+    applyLog({ entries: state.log });
   } else {
     // Rates and log come from the server record, never local arithmetic.
     const freshLog = await callResolver('getDecisionLog', {}, demoLog);
     if (freshLog && !freshLog.error) applyLog(freshLog);
     else {
       state.log = [{
-        issueKey: p.issueKey, decision, actor: 'You', when: 'Just now',
+        issueKey: p.issueKey, decision, actor: 'You', when: new Date().toISOString(),
         summary: p.summary, precedentKey: p.precedentKey, note,
       }, ...state.log];
+      const seen = new Set(); const rows = state.log.filter((e) => !seen.has(e.issueKey) && seen.add(e.issueKey));
+      state.decisionsRecorded = rows.length;
+      state.decidedToday = rows.filter((e) => { const d = new Date(e.when); return !isNaN(d) && d.toDateString() === new Date().toDateString(); }).length;
+      state.agreementRate = rows.length ? rows.filter((e) => e.decision === 'approved').length / rows.length : null;
+      state.overrideRate = rows.length ? rows.filter((e) => e.decision === 'overridden').length / rows.length : null;
     }
   }
   ensureLinkedContext(state.selectedKey);
@@ -1348,13 +1367,19 @@ async function toggleFreeze() {
 }
 
 async function loadIssuePanel(issueKey) {
-  const [panel, settings] = await Promise.all([
+  const [panel, settings, log] = await Promise.all([
     callResolver('getIssuePanel', { issueKey }, () => {
       const found = DEMO_PROPOSALS.find((p) => p.issueKey === issueKey) || DEMO_PROPOSALS[0];
       return { ...structuredClone(found), proposalState: 'pending' };
     }),
     callResolver('getSettings', {}, demoSettings),
+    // Header decidedToday/agreement on the issue panel come from the
+    // decision log, same as the global page. Without this they stayed
+    // at the zero/null initial state.
+    callResolver('getDecisionLog', {}, demoLog, { quiet: true }),
   ]);
+  if (log && !log.error) applyLog(log);
+  applyStats(panel?.stats);
   if (panel && panel.error) {
     state.proposals = [];
     state.selectedKey = null;

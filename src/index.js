@@ -1015,11 +1015,12 @@ resolver.define("getQueue", async ({ payload, context }) => {
 resolver.define("getIssuePanel", async ({ payload, context }) => {
   const issueKey = validIssueKey(payload, context);
   if (!issueKey) return { error: "Give a valid Jira issue key, for example APP-123." };
-  const [issue, memory, proposals, settings] = await Promise.all([
+  const [issue, memory, proposals, settings, log] = await Promise.all([
     fetchIssue(issueKey),
     loadMemory(),
     loadProposals(),
     loadSettings(),
+    loadLog(),
   ]);
   if (!issue) return { error: `Issue ${issueKey} was not found.` };
   let queue = [];
@@ -1068,6 +1069,10 @@ resolver.define("getIssuePanel", async ({ payload, context }) => {
     currentAccountId: context?.accountId ?? null,
     settings,
     frozen: settings.frozen,
+    // Issue panel header counts come from the same decision log as the
+    // global page, so decidedToday and agreement never read zero here.
+    stats: agreementStats(log.length ? log : memory),
+    log: { entries: log.slice(-25).reverse(), total: log.length, stats: agreementStats(log) },
   };
 });
 

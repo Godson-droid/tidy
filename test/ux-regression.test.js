@@ -85,3 +85,11 @@ test("log to inbox renders queue with escalation flag proposals", async () => {
   assert.match(root.innerHTML, /aria-label="Approval inbox"/);
   assert.match(root.innerHTML, /High signal, approver raise/);
 });
+
+test("issue panel loads decision log and demo stats have no hardcoded base", () => {
+  assert.match(app, /callResolver\('getDecisionLog', \{\}, demoLog, \{ quiet: true \}\)/);
+  assert.match(app, /applyStats\(panel\?\.stats\)/);
+  assert.match(index, /stats: agreementStats\(log\.length \? log : memory\),\n    log: \{ entries: log\.slice\(-25\)/);
+  assert.ok(!app.includes("agreementRate: 0.84"));
+  assert.match(app, /deduped by issue \(newest first\)/);
+});

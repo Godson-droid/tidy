@@ -18,7 +18,7 @@ write held for a named human approver.**
 4. Rovo proof: a proposal created through the Tidy Rovo agent for TD-3
    was decided by George as second approver and Priority Low landed,
    receipt `proposal:TD-3:1797936732720`. The agent proposes; it can
-   never approve its own work. Two runs: run 1 receipt above, proposal 2026-12-22T10:52:12.720Z; run 2 receipt `proposal:TD-3:1797938505970`, proposal 2026-12-22T11:21:45.970Z, Low landed 2026-12-22T11:21:45.964Z, no duplicate receipt comment.
+   never approve its own work.
 
 No customer pilot is claimed. The fresh site pilot below is disclosed
 as a newly created site, not a pre-existing customer backlog.
@@ -47,7 +47,7 @@ as a newly created site, not a pre-existing customer backlog.
 | Limits | Fresh site pilot 22 Dec on fresh site tidy-pilot-team-20261222 (disclosed: newly created site, not a pre-existing backlog): n=11 decisions, 10 approved, 1 rejected, George second approver, 76.5 seconds; no adoption or revenue claimed; impact modelled; Marketplace pending |
 | Try it | Four steps, no shared credentials: install Tidy Judge, open Apps, enter project key, Run judge demo once. Second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
 | Best Agents | The agent that cannot approve its own work: Rovo, MCP and skill propose inertly, a named human decides, override becomes precedent |
-| Watch | https://youtu.be/DcsmLs1Qaug · Production 3.8.0 · 350 tests · five scopes |
+| Watch | https://youtu.be/DcsmLs1Qaug · Production 3.9.0 · 351 tests · five scopes |
 
 Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
@@ -72,8 +72,8 @@ with a control run where precedent is off.
 
 ## Judge path, architecture and impact
 
-Production 3.8.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
-carries 350 tests, and the agent panel surface listing described
+Production 3.9.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
+carries 351 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/DcsmLs1Qaug
 
@@ -141,7 +141,7 @@ reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
 surface. It is live in production
-deploy; Production 3.8.0 carries it. The issue panel shows the single issue
+deploy; Production 3.9.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
@@ -153,7 +153,7 @@ proposals with a four step loop guide keyed to the real issue keys.
 It is idempotent, creates no decision or precedent, so the first
 decision is still a human one, and pressing again after that decision
 rescans and shows the similar follow up report citing it. Seeding is
-refused while writes are frozen. This one press flow is live in Production 3.8.0. A successful live scan with an
+refused while writes are frozen. This one press flow is live in Production 3.9.0. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -251,7 +251,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 3.8.0 is deployed, adding weekly Personal Data Reporting for stored approver display names. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 3.9.0 is deployed, adding weekly Personal Data Reporting for stored approver display names. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -275,7 +275,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-350 tests cover classification, precedent citation, contradiction
+351 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
