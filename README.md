@@ -50,6 +50,11 @@ Proof in 30 seconds:
 - External sandbox proof, not a customer pilot: KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
 - Self approval refusal and freeze refusal were verified live in the interface.
 - Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
+
+
+## Pilot proof, 22 Dec: seeded external run
+
+Seeded external run, not a customer pilot. George overrode KAN-4 to Bug/High at 2026-12-22T11:03:21.773Z (receipt `tidy:receipt:proposal:KAN-4`). After a rescan of project KAN, the similar seeded issue KAN-6 cited KAN-4 as precedent; George approved KAN-6 as Bug/High at 2026-12-22T11:05:39.970Z. Read-back showed Priority: High landed in Jira with labels `bug`, `duplicate` and `tidy-demo-seed`. Receipt: `tidy:receipt:proposal:KAN-6`. Correction: KAN-5 did not cite KAN-4; KAN-6 did. This is seeded pilot proof only, not customer evidence.
 - George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
