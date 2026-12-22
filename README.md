@@ -62,6 +62,14 @@ flagged as a contradiction for the approver, and the rubric call stands.
 
 ## Screenshots
 
+Marketplace proof: the five screenshots below are the listing
+screenshots submitted with the free Marketplace listing on
+22 December 2026 (app record 3936573534, submitted at version
+3.1.0, approval pending, no approved listing yet). They show the
+approval inbox, contradiction flag, decision log, issue panel and
+freeze as submitted; the TD-3 card after them is a labelled summary
+record, not a raw screenshot and not a Marketplace screenshot.
+
 ![Approval inbox — held verdict, precedent, writes and risk](docs/assets/screenshot-1-approval-inbox.png)
 
 ![Contradiction flag — quoted precedent and owner](docs/assets/screenshot-2-precedent-contradiction.png)
@@ -375,6 +383,16 @@ component carryover was modest. Full protocols, confusion matrices
 and limits are in the study reports in docs. The approval gate is
 what makes weak proposals safe to show a human.
 
+Hadoop labels, one table, do not conflate the two rows:
+
+| Hadoop row | n | Rubric | Frozen | Gain, interval |
+| --- | --- | --- | --- | --- |
+| Replication, as quoted on Devpost | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
+| Replication holdout, fifth run, newer 2.12.0 classifier | 181 held out, not 200 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero, no measured frozen gain |
+
+Both intervals include zero. Quote each row only with its own label
+and n. Canonical set and packet errata: docs/BENCHMARKS.md.
+
 ## Impact and pricing, modelled and untested
 
 Manual triage is modelled at 3 minutes light, 6 typical, 10 heavy,
@@ -394,3 +412,13 @@ reasoned from comparable Marketplace triage tools at roughly USD 1 to 3
 per user per month. Tidy's Marketplace listing is submitted and pending review, with no paying user and
 no revenue today. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.
  TD-3 runs: run 1 proposal ID timestamp 2026-12-22T10:52:12.720Z; run 2 receipt `proposal:TD-3:1797938505970`, proposal ID timestamp 2026-12-22T11:21:45.970Z, Low landed 2026-12-22T11:21:45.964Z (ID timestamp is not the landed time), no duplicate comment. Fresh-site tidy-pilot-team-20261222 backlog was manual (three sample tasks and eight manual issues), not seeded issues.
+
+## Next
+
+First external pilot on a real backlog, then Marketplace approval.
+Kill rule, preregistered before that pilot: if median review time
+is over 2 minutes, overrides are over 50 percent after ten
+decisions, install takes over 10 minutes, or measured saving is
+under 1 minute per issue, the impact model is falsified as stated
+and the price is cut or Tidy stays free until the loop earns it.
+No adoption or revenue is claimed until a pilot measures otherwise.

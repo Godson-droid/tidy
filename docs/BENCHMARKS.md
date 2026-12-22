@@ -39,6 +39,13 @@ minus 3.9 to 12.7 including zero, so no measured frozen gain, unlike
 the Kafka and Flink gains that excluded zero. Quote Hadoop only as
 replication holdout, n equals 181 held out, plus 4.5 including zero.
 
+Hadoop labels, one table, do not conflate the two rows:
+
+| Hadoop row | n | Rubric | Frozen | Gain, interval |
+| --- | --- | --- | --- | --- |
+| Replication, as quoted on Devpost | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
+| Replication holdout, fifth run, newer 2.12.0 classifier | 181 held out, not 200 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero, no measured frozen gain |
+
 Packet errata, 22 December 2026: any earlier packet, table or summary
 that grouped Hadoop with the 200 issue replication rows, or implied
 the same n or an excludes zero effect, is corrected by this note.
