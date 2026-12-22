@@ -54,7 +54,11 @@ priority and component with one consistent rubric, checks the memory of
 past triage decisions so a similar issue is called the way the team
 decided last time when the match is strong or the rubric call is weak, and
 proposes label, priority and component changes that wait for a named human
-
+to approve. Nothing is written to Jira before that approval. Every
+decision, including every override, becomes memory for the next scan.
+A cited precedent overrides the rubric only on a strong match or a weak
+rubric call. A moderate match against a clear rubric call is cited and
+flagged as a contradiction for the approver, and the rubric call stands.
 
 ## Screenshots
 
@@ -69,11 +73,6 @@ proposes label, priority and component changes that wait for a named human
 ![Freeze — approvals record, writes wait](docs/assets/screenshot-5-freeze.png)
 
 ![TD-3 second approver proof — summary record](docs/assets/td3-second-approver-proof.png)
-to approve. Nothing is written to Jira before that approval. Every
-decision, including every override, becomes memory for the next scan.
-A cited precedent overrides the rubric only on a strong match or a weak
-rubric call. A moderate match against a clear rubric call is cited and
-flagged as a contradiction for the approver, and the rubric call stands.
 
 Built for Atlassian Codegeist 2026, Apps for Software Teams, with a Rovo agent entered for the Best Agents bonus. Rules allow at most one grand prize and one bonus prize, so Tidy claims one bonus only; rovo:mcp tools are part of the same gate, where external agents may scan and propose but no tool can approve or apply. The triage design carries over from
 RepoSitter, a GitHub triage agent built earlier. Tidy is a new Forge build
