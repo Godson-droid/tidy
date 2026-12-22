@@ -14,8 +14,8 @@ should show and what is not claimed.
    KAN-5 cite KAN-4 at 92 percent, writes held.
 3. Agent boundary: Rovo, MCP and skill can scan and propose. No tool
    can approve, reject, override or apply. A named human decides.
-4. Limit, stated up top: no customer pilot, adoption or revenue yet.
-   15 asks, zero replies. Human saving modelled, not measured.
+4. Customer pilot 22 Dec on fresh site tidy-pilot-team-20261222, disclosed as newly created and not a pre-existing backlog: n=11 decisions, 10 approved, 1 rejected, George second approver, 76.5 seconds, receipts verified. No adoption or revenue claimed.
+   Human saving modelled, not measured.
 
 ## Fastest route, no install
 
