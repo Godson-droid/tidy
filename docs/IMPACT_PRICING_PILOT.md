@@ -21,6 +21,11 @@ README and docs/JUDGE_PATH.md. The impact model and pricing
 reasoning below stand as written, still modelled and untested.
 
 ## 1. Experiment rerun, first hand today
+
+Dated record, superseded figures: the priority 75.0 to 100.0 and exact
+match wording below measured the pre shrinkage signal. Current canonical
+figures are in docs/BENCHMARKS.md: written priority 39.3 to 60.7 percent,
+exact match 21.4 to 57.1 percent, category 46.4 to 92.9 percent.
 - `node experiment/run-experiment.mjs`: reproduces exactly. Exact match
   46.4 percent (13/28) precedent off, 92.9 percent (26/28) on. Priority
   75.0 to 100.0. Category 46.4 to 92.9. Component 100 both runs.
@@ -88,7 +93,9 @@ log already records agreement and override rates, so a pilot can read
 the real override share instead of guessing it.
 
 ## 3. Pricing proposal, untested, no revenue
-Status plainly: Tidy has no Marketplace listing, no licence in the
+Status plainly, updated 22 December 2026: the Marketplace free listing
+is submitted and pending review, judges install the identical Tidy Judge
+copy meanwhile, and there was no licence in the
 manifest, no paying user and no revenue. The numbers below are a
 proposal reasoned from comparables checked 20 Dec 2026, not a price
 anyone has paid or agreed to pay.
@@ -255,7 +262,7 @@ and the word percent are written out. Paste as plain paragraphs.
 
 Insert A, Devpost, after the measured experiment section:
 What this could save, stated as a model and not a measurement. Manual triage of one issue takes about three minutes when it is light, about six minutes when it is typical and about ten minutes when the report is thin and someone hunts for how a similar issue was called last time. With Tidy the approver reviews a proposal with the precedent cited, which we model at one minute, plus a minute and a half more on the share of issues they override. At the typical baseline with thirty percent of proposals overridden, that is about four point three five minutes saved per issue, or about fourteen and a half hours a month for a team triaging two hundred issues. At the pessimistic corner, a light baseline with half of all proposals overridden, it is still about one minute saved per issue. These are assumptions with the arithmetic shown in the repository, not timings from a real team, and the decision log records the real agreement and override rates so any team can replace our assumptions with its own numbers within a month.
-Pricing is a proposal and it is untested. Tidy has no Marketplace listing, no paying user and no revenue today. Comparable Jira triage and duplicate tools charge roughly one to three dollars per user per month, and AI triage for service teams starts far higher with usage credits. Tidy runs deterministic code on Atlassian with no model calls and no usage meter, so we would price below those tools: free for sites up to ten users, then one dollar fifty per user per month up to one hundred users, falling as sites grow. A fifty user team triaging two hundred issues a month would pay seventy five dollars a month against about fourteen and a half modelled hours saved. If a pilot team measured under a minute saved per issue, the honest answer would be to cut the price or stay free until the loop earns it.
+Pricing is a proposal and it is untested. The Marketplace free listing is submitted and pending review, with no paying user and no revenue today. Comparable Jira triage and duplicate tools charge roughly one to three dollars per user per month, and AI triage for service teams starts far higher with usage credits. Tidy runs deterministic code on Atlassian with no model calls and no usage meter, so we would price below those tools: free for sites up to ten users, then one dollar fifty per user per month up to one hundred users, falling as sites grow. A fifty user team triaging two hundred issues a month would pay seventy five dollars a month against about fourteen and a half modelled hours saved. If a pilot team measured under a minute saved per issue, the honest answer would be to cut the price or stay free until the loop earns it.
 
 Insert B, README, after the measured experiment table:
 Time and pricing, modelled and untested. We model manual triage at three minutes for a light issue, six minutes for a typical issue and ten minutes for a heavy issue, against about one minute to review a Tidy proposal with precedent cited plus a minute and a half more on overridden issues. That gives about four point three five minutes saved per typical issue at a thirty percent override rate and about one minute saved even at the pessimistic corner. This is a model with stated assumptions, not a timing from a real team. Proposed pricing after the hackathon is free up to ten users and then one dollar fifty per user per month up to one hundred users, falling as sites grow, reasoned from comparable Marketplace triage tools at roughly one to three dollars per user per month. Tidy has no Marketplace listing, no paying user and no revenue today, and the decision log records real agreement and override rates so a pilot team can test both the time model and the price against its own queue.

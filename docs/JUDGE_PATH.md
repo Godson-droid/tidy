@@ -8,7 +8,7 @@ should show and what is not claimed.
 
 ## Fastest route, no install
 
-Watch the canonical live demo video https://youtu.be/abCG4tO1Lu4 , then read the
+Watch the canonical live demo video https://youtu.be/N3s0NKxIAVw , then read the
 measured experiment table and the real backlog section in the README.
 The five preregistered study reports in this folder carry the full
 protocols: Spark negative, Kafka gain, Flink replication, Cassandra
@@ -111,6 +111,11 @@ demonstration, six dangerous proposals held with zero bad writes
 executed, runs with npm run gate-demo.
 
 ## Numbers, with their limits beside them
+
+Canonical set: docs/BENCHMARKS.md. Seeded written priority after
+shrinkage is 39.3 to 60.7 percent and exact match 21.4 to 57.1 percent;
+the older 75 to 100 priority signal figure is superseded and must not be
+quoted as current.
 
 Synthetic seeded set, 28 measured issues: category accuracy
 46.4 percent with precedent off, 92.9 percent with precedent on.

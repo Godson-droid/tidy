@@ -69,6 +69,7 @@ live interface. A second account approval has landed live, with the
 stored proposal loading under its original requester and the writes
 applying only after that approval. The agent panel surface listing is
 live in production 3.1.0.
-There is no Marketplace listing, no external pilot and no revenue
-claimed. The classification evidence and its limits are in the
+The Marketplace free listing is submitted and pending review; no
+external pilot and no revenue are claimed. Judges install Tidy Judge, the
+identical unlicensed copy, while approval is pending. The classification evidence and its limits are in the
 README and the five real backlog study reports in this folder.

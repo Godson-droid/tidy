@@ -131,6 +131,10 @@ actions are declared in the manifest for sites where Rovo is enabled.
 
 ## Measured experiment
 
+Canonical figures for every surface are in docs/BENCHMARKS.md. Quote that
+set only; older dated figures elsewhere are history for the version they
+measured.
+
 The experiment folder holds 40 synthetic issues with known correct
 triage, a harness, and a seed script that created them live on the
 developer site as project TIDYDEMO. Protocol: the first 12 issues form
