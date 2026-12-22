@@ -54,6 +54,21 @@ priority and component with one consistent rubric, checks the memory of
 past triage decisions so a similar issue is called the way the team
 decided last time when the match is strong or the rubric call is weak, and
 proposes label, priority and component changes that wait for a named human
+
+
+## Screenshots
+
+![Approval inbox — held verdict, precedent, writes and risk](docs/assets/screenshot-1-approval-inbox.png)
+
+![Contradiction flag — quoted precedent and owner](docs/assets/screenshot-2-precedent-contradiction.png)
+
+![Decision log — append-only record and rates](docs/assets/screenshot-3-decision-log.png)
+
+![Issue panel — verdict and held writes on the issue](docs/assets/screenshot-4-issue-panel.png)
+
+![Freeze — approvals record, writes wait](docs/assets/screenshot-5-freeze.png)
+
+![TD-3 second approver proof — summary record](docs/assets/td3-second-approver-proof.png)
 to approve. Nothing is written to Jira before that approval. Every
 decision, including every override, becomes memory for the next scan.
 A cited precedent overrides the rubric only on a strong match or a weak
