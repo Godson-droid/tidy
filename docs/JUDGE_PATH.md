@@ -8,7 +8,7 @@ should show and what is not claimed.
 
 ## Fastest route, no install
 
-Watch the demo video linked from the submission page, then read the
+Watch the canonical live demo video https://youtu.be/abCG4tO1Lu4 , then read the
 measured experiment table and the real backlog section in the README.
 The five preregistered study reports in this folder carry the full
 protocols: Spark negative, Kafka gain, Flink replication, Cassandra
