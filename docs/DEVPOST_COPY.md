@@ -29,12 +29,7 @@ cannot approve its own work.
 
 ## Proof
 
-Seeded precedent loop, not a customer pilot: George overrode KAN-4
-to Bug/High at 2026-12-22T11:03:21.773Z. After a rescan, KAN-6 on
-tidy-pilot-paul-20261222 cited KAN-4; George approved KAN-6 at
-2026-12-22T11:05:39.873Z and Bug/High landed, receipt
-tidy:receipt:proposal:KAN-6. Sandbox KAN-5 on
-tidy-sandbox-paul-20261220 cites KAN-4 at 92 percent, writes held.
+Seeded precedent loop, not a customer pilot: George overrode KAN-4 to Bug/High on 22 December. After a rescan, KAN-6 on tidy-pilot-paul-20261222 cited KAN-4; George approved KAN-6 and Bug/High landed, receipt tidy:receipt:proposal:KAN-6. Sandbox KAN-5 on tidy-sandbox-paul-20261220 cited KAN-4 at 92 percent; George approved it and Priority High landed.
 
 Rovo TD-3: run 1 receipt proposal:TD-3:1797936732720, priority
 Low; run 2 receipt proposal:TD-3:1797938505970, Low landed
