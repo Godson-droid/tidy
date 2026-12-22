@@ -1,5 +1,15 @@
 # Tidy fifth backlog holdout, Apache Hadoop, 20 December 2026
 
+Row label wherever quoted: Hadoop replication holdout, fifth run of
+the identical protocol on the newer 2.12.0 classifier, n equals 181
+held out issues, not 200, frozen gain plus 4.5 points with interval
+minus 3.9 to 12.7 including zero, no measured frozen gain. This row
+differs in n and effect from the 200 issue Kafka, Flink and
+Cassandra held out rows. Packet errata, 22 December 2026: any
+earlier packet grouping Hadoop with those 200 issue rows, or
+implying an excludes zero effect, is corrected by the label above
+and by docs/BENCHMARKS.md.
+
 Status: preregistration frozen before any Hadoop data was fetched.
 Results are appended below the preregistration without changing it.
 

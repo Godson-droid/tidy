@@ -98,7 +98,7 @@ Proof in 30 seconds:
 - Live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added.
 - External sandbox proof, not a customer pilot: KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
 - Self approval refusal and freeze refusal were verified live in the interface.
-- Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
+- Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 on 200 held out and Hadoop replication holdout plus 4.5 on 181 held out, newer classifier, including zero, Spark negative, all published below.
 
 
 ## Pilot proof, 22 Dec: seeded external run
@@ -341,8 +341,10 @@ fetching: rubric 47.0 percent, precedent frozen 52.5 percent, a gain
 of 5.5 points with interval minus 0.5 to 12.0 including zero, so no
 measured frozen gain there by the preregistered rule, while sequential
 reached 56.0 percent, gain 9.0 points, interval 3.0 to 15.0, under its
-perfect approver assumption. A fifth run of the identical protocol on Apache
-Hadoop, 181 holdout issues, preregistered before fetching, is the
+perfect approver assumption. A fifth replication run of the identical
+protocol on Apache Hadoop, labelled wherever quoted as the Hadoop
+replication holdout: 181 held out issues, not 200, preregistered
+before fetching, is the
 first real backlog reading of the deployed 2.12.0 classifier, whose
 question form and documentation signals and precedent priority guard
 postdate the earlier studies: rubric 53.0 percent, precedent frozen
@@ -357,8 +359,9 @@ make recorded priorities informative there. Component carryover was
 the strongest yet, 18 of 150 exact against 1 of 150 for the rubric.
 Production 2.15.0 then shrank written priority: medium by default, low only for a docs or question low signal, critical or high signals shown as an escalation flag the approver must raise explicitly, and recorded precedent priority written only on a strong match. A fresh preregistered Apache HBase holdout of 200 issues read written priority at 79.0 percent frozen against 78.0 percent for always medium, a difference of plus 1.0 point with interval minus 1.5 to plus 3.5 including zero, so no gain is claimed there. Escalation precision was 3.3 percent with critical recall 20.0 percent, and category accuracy was 53.0 percent rubric against 54.5 percent frozen. Two of four post safeguard frozen gains
 excluded zero and two did not. Descriptively across those four,
-counts only with no pooled interval claimed and the Hadoop code
-differing from the earlier three, rubric scored 391 of 781
+counts only with no pooled interval claimed, the pooled 781 being
+200 plus 200 plus 200 plus the Hadoop replication holdout 181, and
+the Hadoop code differing from the earlier three, rubric scored 391 of 781
 and precedent frozen 449 of 781. Kafka, Flink, Cassandra and Hadoop
 all had no Question or Documentation strata, so all four measured
 bug against feature only, and question and docs remain unmeasured
@@ -367,7 +370,7 @@ medium in every arm on Spark, Kafka, Flink and Hadoop, and Cassandra
 priority could not be scored at all because its recorded values,
 Normal on 94 percent of the holdout, fall outside the frozen
 mapping. Precedent still harms roughly one cited issue for every
-two or three it rescues, two harms per three rescues on Hadoop, and
+two or three it rescues, two harms per three rescues on the Hadoop replication holdout, n equals 181 held out, and
 component carryover was modest. Full protocols, confusion matrices
 and limits are in the study reports in docs. The approval gate is
 what makes weak proposals safe to show a human.

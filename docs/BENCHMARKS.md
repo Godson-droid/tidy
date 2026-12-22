@@ -23,11 +23,32 @@ Dataset type: held out real backlog, time split. Do not quote these as seeded re
 | Kafka | 200 | 49.0 percent | 57.5 percent | plus 8.5, 1.5 to 15.0, excludes zero |
 | Flink | 200 | 51.5 percent | 62.5 percent | plus 11.0, 4.5 to 16.5, excludes zero |
 | Cassandra | 200 | 47.0 percent | 52.5 percent | plus 5.5, minus 0.5 to 12.0, includes zero |
-| Hadoop | 181 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero |
+| Hadoop replication holdout, fifth run, newer 2.12.0 classifier | 181 held out, not 200 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero, no measured frozen gain |
 
 Kafka, Flink, Cassandra and Hadoop measured bug against feature only.
 Question and docs are unmeasured on real data. Priority accuracy stayed
 below always predicting medium on Spark, Kafka, Flink and Hadoop.
+
+Row labels, read before quoting: Kafka, Flink and Cassandra are
+200 issue held out rows on the earlier classifier. Hadoop is a
+different row: a replication holdout, the fifth run of the identical
+protocol on the newer 2.12.0 classifier, with 181 held out issues,
+not 200, because the New Feature stratum fell short and no backfill
+was taken. Its effect also differs: plus 4.5 points with interval
+minus 3.9 to 12.7 including zero, so no measured frozen gain, unlike
+the Kafka and Flink gains that excluded zero. Quote Hadoop only as
+replication holdout, n equals 181 held out, plus 4.5 including zero.
+
+Packet errata, 22 December 2026: any earlier packet, table or summary
+that grouped Hadoop with the 200 issue replication rows, or implied
+the same n or an excludes zero effect, is corrected by this note.
+The Hadoop replication holdout row is n equals 181 held out, rubric
+53.0 percent, frozen 57.5 percent, gain plus 4.5 points, interval
+minus 3.9 to 12.7 including zero; sequential 59.1 percent, gain
+plus 6.1, also including zero. The descriptive pooled count 781 is
+200 plus 200 plus 200 plus 181 across Kafka, Flink, Cassandra and
+Hadoop, counts only, no pooled interval claimed, and the Hadoop
+code differs from the earlier three.
 
 ## Seeded synthetic set (not held out), 28 measured issues
 

@@ -131,8 +131,9 @@ interval including zero, reported as no measured frozen gain. Production
 2.12.0 added question form and documentation artefact signals plus
 a precedent priority guard and the agent panel surface listing, so
 the first four studies measure the earlier core, not the 2.12.0
-classifier. A fifth preregistered study on Apache Hadoop, 181
-holdout issues, then measured the 2.12.0 classifier itself: rubric
+classifier. A fifth preregistered replication holdout study on
+Apache Hadoop, 181 held out issues, not 200, then measured the
+2.12.0 classifier itself: rubric
 53.0 percent, precedent frozen 57.5, gain 4.5 points with interval
 including zero, no measured frozen gain, bug precision 0.850 to
 0.721 and feature precision 0.824 to 0.553, priority accuracy

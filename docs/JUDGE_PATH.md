@@ -24,7 +24,8 @@ Watch the canonical live demo video https://youtu.be/DcsmLs1Qaug , then read the
 measured experiment table and the real backlog section in the README.
 The five preregistered study reports in this folder carry the full
 protocols: Spark negative, Kafka gain, Flink replication, Cassandra
-and Hadoop frozen gain intervals including zero.
+200 held out and Hadoop replication holdout 181 held out, newer
+classifier, frozen gain intervals including zero.
 
 ## Live route on the demo site
 
@@ -143,8 +144,9 @@ gain there; sequential gain 9.0 points, interval 3.0 to 15.0, under
 a perfect approver assumption. Priority accuracy stayed below
 always predicting medium on Spark, Kafka, Flink and Hadoop, and
 Cassandra priority was unscored because its recorded values fall
-outside the frozen mapping. Hadoop, 181 holdout issues, identical
-protocol, first real backlog reading of the deployed 2.12.0
+outside the frozen mapping. Hadoop replication holdout, 181 held
+out issues, not 200, identical protocol, first real backlog reading
+of the deployed 2.12.0
 classifier: rubric 53.0 percent, precedent frozen 57.5 percent,
 gain 4.5 points, interval minus 3.9 to 12.7 including zero, so no
 measured frozen gain; bug precision fell 0.850 to 0.721 and feature
