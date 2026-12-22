@@ -29,7 +29,7 @@ classifier, frozen gain intervals including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 3.7.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
+A Forge demo site with Rovo Enterprise has Tidy production 3.9.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
 installed.
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -65,7 +65,7 @@ freeze refusal have also been exercised in the live interface. External sandbox 
 
 ## Install route on your own site
 
-Use the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the identical judge copy of Tidy: the Marketplace listing for Tidy has been submitted and is pending review, and while it is pending judges should install this judge copy instead.
+Use the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the same code deployed as a separate unlicensed judge copy (its own version line, 2.8.0): the Marketplace listing for Tidy was submitted at version 3.1.0 and is pending review, production has since moved to 3.9.0, so the submitted Marketplace build is not the current production build; while approval is pending judges should install this judge copy instead.
 
 
 ## Judge access
@@ -88,7 +88,7 @@ the real issue keys: seeded and scanned, a second named person
 overrides the weak checkout call, because the person who pressed is
 the requester and cannot decide their own proposals, rescan, and the
 similar follow up report cites that decision. Pressing Run judge
-demo again after the override performs that rescan itself. This one press flow is live in production 3.7.0.
+demo again after the override performs that rescan itself. This one press flow is live in production 3.9.0.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an
@@ -98,7 +98,7 @@ and Rovo skill on one gate. The safe fallback is a Linked context
 panel reading links stored on the Jira issue itself, including a
 linked Confluence page title from its remote link, under the
 existing read:jira-work scope with Confluence content never read.
-It is live in production 3.7.0.
+It is live in production 3.9.0.
 
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
@@ -113,7 +113,7 @@ Install on a Jira Cloud site you administer, press Run judge demo in a test proj
 
 npm test
 
-349 tests cover classification, precedent citation, contradiction
+351 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy

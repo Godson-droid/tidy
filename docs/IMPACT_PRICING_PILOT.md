@@ -94,8 +94,10 @@ the real override share instead of guessing it.
 
 ## 3. Pricing proposal, untested, no revenue
 Status plainly, updated 22 December 2026: the Marketplace free listing
-is submitted and pending review, judges install the identical Tidy Judge
-copy meanwhile, and there was no licence in the
+is submitted and pending review, judges install Tidy Judge, the same code
+deployed as a separate unlicensed judge copy (2.8.0), meanwhile;
+the Marketplace submission was at version 3.1.0 and production has
+since moved to 3.9.0, so the submitted build is not current production, and there was no licence in the
 manifest, no paying user and no revenue. The numbers below are a
 proposal reasoned from comparables checked 20 Dec 2026, not a price
 anyone has paid or agreed to pay.

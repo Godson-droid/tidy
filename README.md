@@ -62,6 +62,12 @@ flagged as a contradiction for the approver, and the rubric call stands.
 
 ## Screenshots
 
+Gallery label: these screenshots show seeded demo data in the
+approval inbox and related panels. They are seeded mock/demo
+frames, not live customer proof and not a customer backlog; the
+mobile gallery frame on Devpost is cropped. Live proof is the
+decision log, receipts and video cited above.
+
 Marketplace proof: the five screenshots below are the listing
 screenshots submitted with the free Marketplace listing on
 22 December 2026 (app record 3936573534, submitted at version
@@ -99,7 +105,7 @@ carries 351 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/DcsmLs1Qaug
 
-Install for judging from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the identical judge copy of Tidy: the Marketplace listing for Tidy has been submitted and is pending review, and while it is pending judges should install this judge copy instead. Install it on a Jira Cloud site you administer; Atlassian shows the requested scopes before you grant access. No shared credentials are needed. Full judge path: docs/JUDGE_PATH.md.
+Install for judging from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the same code deployed as a separate unlicensed judge copy (its own version line, 2.8.0): the Marketplace listing for Tidy was submitted at version 3.1.0 and is pending review, production has since moved to 3.9.0, so the submitted Marketplace build is not the current production build; while approval is pending judges should install this judge copy instead. Install it on a Jira Cloud site you administer; Atlassian shows the requested scopes before you grant access. No shared credentials are needed. Full judge path: docs/JUDGE_PATH.md.
 
 Proof in 30 seconds:
 
@@ -111,7 +117,7 @@ Proof in 30 seconds:
 
 ## Pilot proof, 22 Dec: seeded external run
 
-Seeded external run, not a customer pilot. George overrode KAN-4 to Bug/High at 2026-12-22T11:03:21.773Z (receipt `tidy:receipt:proposal:KAN-4`). After a rescan of project KAN, the similar seeded issue KAN-6 cited KAN-4 as precedent; George approved KAN-6 as Bug/High at 2026-12-22T11:05:39.970Z. The first KAN-4 priority write on this seeded site was rejected by Jira (400) and Priority stayed Medium; after the priority scheme fix, read-back on KAN-6 showed Priority: High landed in Jira with labels `bug`, `duplicate` and `tidy-demo-seed`. Receipt: `tidy:receipt:proposal:KAN-6`. Correction: KAN-5 did not cite KAN-4; KAN-6 did. This is seeded pilot proof only, not customer evidence.
+Seeded external run, not a customer pilot. George overrode KAN-4 to Bug/High at 2026-12-22T11:03:21.773Z (receipt `tidy:receipt:proposal:KAN-4`). After a rescan of project KAN, the similar seeded issue KAN-6 cited KAN-4 as precedent; George approved KAN-6 as Bug/High at 2026-12-22T11:05:39.873Z (decision log time; an earlier .970Z reading is superseded). The first KAN-4 priority write on this seeded site was rejected by Jira (400) and Priority stayed Medium; after the priority scheme fix, read-back on KAN-6 showed Priority: High landed in Jira with labels `bug`, `duplicate` and `tidy-demo-seed`. Receipt: `tidy:receipt:proposal:KAN-6`. Correction: KAN-5 did not cite KAN-4; KAN-6 did. This is seeded pilot proof only, not customer evidence.
 - George override proof, 22 Dec, tidy-sandbox-paul-20261220 site: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
@@ -387,11 +393,11 @@ Hadoop labels, one table, do not conflate the two rows:
 
 | Hadoop row | n | Rubric | Frozen | Gain, interval |
 | --- | --- | --- | --- | --- |
-| Replication, as quoted on Devpost | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
+| Replication, canonical replication row in docs/BENCHMARKS.md | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
 | Replication holdout, fifth run, newer 2.12.0 classifier | 181 held out, not 200 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero, no measured frozen gain |
 
 Both intervals include zero. Quote each row only with its own label
-and n. Canonical set and packet errata: docs/BENCHMARKS.md.
+and n. Canonical set and packet errata: docs/BENCHMARKS.md, Pages https://godson-droid.github.io/tidy/BENCHMARKS.html
 
 ## Impact and pricing, modelled and untested
 

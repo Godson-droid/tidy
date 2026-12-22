@@ -1,7 +1,7 @@
 # Tidy security and trust model
 
 What Tidy can do, what it cannot do, and where each claim is tested.
-Production 3.7.0, Runs on Atlassian eligible. Five scopes only:
+Production 3.9.0, Runs on Atlassian eligible. Five scopes only:
 read:jira-work, write:jira-work, read:jira-user, storage:app, report:personal-data.
 
 ## Data flow
@@ -11,7 +11,7 @@ calls to servers outside Atlassian. Issue text is read through the Jira REST
 API as the signed in user, classified by deterministic code in
 src/core, and proposals, decision memory, the decision log and
 settings are stored in Forge app storage inside the site. Linked
-context, live in production 3.7.0, reads
+context, live in production 3.9.0, reads
 only links stored on the issue itself under read:jira-work, renders
 plain https links only, and never reads Confluence page content.
 See
@@ -68,8 +68,10 @@ Self approval refusal is proven in unit tests, a core run and the
 live interface. A second account approval has landed live, with the
 stored proposal loading under its original requester and the writes
 applying only after that approval. The agent panel surface listing is
-live in production 3.7.0.
+live in production 3.9.0.
 The Marketplace free listing is submitted and pending review; no
 customer pilot, customer adoption or revenue is claimed; the 22 Dec pilot was on a fresh site, and earlier external runs were on seeded sandbox sites. Judges install Tidy Judge, the
-identical unlicensed copy, while approval is pending. The classification evidence and its limits are in the
+same code deployed as a separate unlicensed judge copy (2.8.0),
+while approval is pending; the Marketplace submission was at
+version 3.1.0 and production has since moved to 3.9.0. The classification evidence and its limits are in the
 README and the five real backlog study reports in this folder.

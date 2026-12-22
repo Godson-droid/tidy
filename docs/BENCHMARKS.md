@@ -43,8 +43,37 @@ Hadoop labels, one table, do not conflate the two rows:
 
 | Hadoop row | n | Rubric | Frozen | Gain, interval |
 | --- | --- | --- | --- | --- |
-| Replication, as quoted on Devpost | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
+| Replication, canonical replication row below | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
 | Replication holdout, fifth run, newer 2.12.0 classifier | 181 held out, not 200 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero, no measured frozen gain |
+
+## Replication rows quoted on Devpost, canonical labels
+
+These are the canonical replication figures quoted on Devpost. They
+are a different scale from the preregistered held out table above:
+n equals 308 for Kafka, Flink, HBase and Hadoop, and the bases
+differ, so never mix a replication base with a held out gain or
+quote one row under the other label. Spark is the negative result
+published beside the wins on both scales.
+
+| Replication row | n | Rubric | Frozen | Gain, interval |
+| --- | --- | --- | --- | --- |
+| Spark | 327 | 35.8 percent | 32.4 percent | minus 3.4, minus 6.1 to minus 0.9, negative |
+| Kafka replication | 308 | 31.8 percent | 40.3 percent | plus 8.5, 4.5 to 12.3 |
+| Flink replication | 308 | 30.5 percent | 41.6 percent | plus 11.0, 6.8 to 15.6 |
+| HBase replication | 308 | 34.1 percent | 34.1 percent | 0.0, minus 2.9 to 2.9, includes zero |
+| Hadoop replication | 308 | 34.4 percent | 36.0 percent | plus 1.6, minus 1.3 to 4.5, includes zero |
+
+Priority shrinkage replication quoted on Devpost, HBase fresh
+preregistered holdout, 200 issues: written priority 79.0 to
+83.0 percent, plus 4.0, interval 0.5 to 7.5, p equals 0.029,
+always Medium 80.5 percent. That is distinct from the canonical
+held out priority reading below, 79.0 percent frozen against
+78.0 percent always medium, plus 1.0 including zero, no gain
+claimed. Quote each only with its own label.
+
+Canonical Pages link: https://godson-droid.github.io/tidy/BENCHMARKS.html
+(the Pages source is the docs folder, so a /docs/BENCHMARKS.md
+Pages path 404s; use the .html link or the GitHub blob link).
 
 Packet errata, 22 December 2026: any earlier packet, table or summary
 that grouped Hadoop with the 200 issue replication rows, or implied
