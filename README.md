@@ -113,6 +113,16 @@ tools, so an external agent can scan and propose; proposing stores a
 pending proposal and writes nothing to Jira, and no MCP tool can
 approve or apply, so the gate is unchanged.
 
+Rovo second approver proof landed on 22 December 2026 on the entitled
+one-atlas demo site: a proposal created through the Tidy Rovo agent for
+TD-3 was approved by George as the second named account, and the issue
+receipt recorded that approval. This is second account proof on a demo
+site, not an external customer pilot. Priority is not claimed as applied
+for this proof: the receipt and the live priority field disagreed, with
+Critical named in the receipt record and Minor remaining on the issue.
+Critical and Minor are different levels in the legacy Jira scheme, so
+that discrepancy is disclosed rather than smoothed over.
+
 Rovo availability depends on the site plan. On a clean free site with
 no Rovo entitlement the agent surface may not appear at all. That is a
 platform availability limit, not an app failure: the approval inbox,
@@ -183,8 +193,9 @@ account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
 receipts, decision log rates, and rescan skipping decided issues.
 Rovo had no entry point on that clean free site, so a Rovo proposal
-approved by a second account and freeze across accounts remain
-unproven there. Submitted to Codegeist 2026 on 20 December 2026 and editable until the deadline. Live proof that day on tidydev: TIDYDEMO-44 approved, TIDYDEMO-43 overridden with reason, TIDYDEMO-42 then cited TIDYDEMO-43 as precedent at 92 percent with a contradiction flag, freeze refused approval and then lifted. A second account site also scanned with writes held, freeze refused approval, and approval landed after the lift. A Forge demo site with Rovo Enterprise was provisioned and Tidy production installed there on 20 December 2026, and a live Rovo proposal was created there and held with nothing written to Jira, with the freeze refusal also exercised. Live self approval refusal was then verified in the interface, and second approver proof landed on the demo site on 20 December 2026: the main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added and priority set.
+approved by a second account was unproven there at that time; it landed
+later on the entitled demo site on 22 December 2026, as recorded above.
+Freeze across accounts remains unproven on that clean free site. Submitted to Codegeist 2026 on 20 December 2026 and editable until the deadline. Live proof that day on tidydev: TIDYDEMO-44 approved, TIDYDEMO-43 overridden with reason, TIDYDEMO-42 then cited TIDYDEMO-43 as precedent at 92 percent with a contradiction flag, freeze refused approval and then lifted. A second account site also scanned with writes held, freeze refused approval, and approval landed after the lift. A Forge demo site with Rovo Enterprise was provisioned and Tidy production installed there on 20 December 2026, and a live Rovo proposal was created there and held with nothing written to Jira, with the freeze refusal also exercised. Live self approval refusal was then verified in the interface, and second approver proof landed on the demo site on 20 December 2026: the main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added and priority set.
 
 ## Shape
 
