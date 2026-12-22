@@ -26,7 +26,7 @@ with a control run where precedent is off.
 Production 3.1.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
 carries 343 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
-Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/N3s0NKxIAVw
+Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/DcsmLs1Qaug
 
 Install for judging from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the identical judge copy of Tidy: the Marketplace listing for Tidy has been submitted and is pending review, and while it is pending judges should install this judge copy instead. Install it on a Jira Cloud site you administer; Atlassian shows the requested scopes before you grant access. No shared credentials are needed. Full judge path: docs/JUDGE_PATH.md.
 
