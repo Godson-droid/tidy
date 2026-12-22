@@ -29,7 +29,7 @@ and Hadoop frozen gain intervals including zero.
 ## Live route on the demo site
 
 A Forge demo site with Rovo Enterprise has Tidy production 3.7.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
-installed: https://one-atlas-a3z0g.atlassian.net
+installed.
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
 2. Run a starter, for example dry run triage on one issue. Expected:
