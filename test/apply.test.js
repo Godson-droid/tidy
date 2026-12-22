@@ -272,3 +272,24 @@ test("default settings are unfrozen", () => {
   assert.equal(isFrozen(null), false);
   assert.equal(assertNotFrozen(null), true);
 });
+
+import { resolvePriorityValue } from "../src/core/apply.js";
+
+test("priority resolves against editmeta allowed values, not a guessed scheme", () => {
+  const modern = ["Highest", "High", "Medium", "Low", "Lowest"]
+    .map((name, i) => ({ id: String(i + 1), name }));
+  assert.deepEqual(resolvePriorityValue("low", modern), { id: "4", name: "Low" });
+  assert.deepEqual(resolvePriorityValue("critical", modern), { id: "1", name: "Highest" });
+  const legacy = ["Blocker", "Critical", "Major", "Minor", "Trivial"]
+    .map((name, i) => ({ id: String(i + 1), name }));
+  assert.deepEqual(resolvePriorityValue("low", legacy), { id: "4", name: "Minor" });
+  assert.deepEqual(resolvePriorityValue("high", legacy), { id: "2", name: "Critical" });
+  // Custom scheme that caused the 400: Critical on top, no Minor.
+  const custom = ["Critical", "High", "Medium", "Low"]
+    .map((name, i) => ({ id: String(10000 + i), name }));
+  assert.deepEqual(resolvePriorityValue("low", custom), { id: "10003", name: "Low" });
+  assert.deepEqual(resolvePriorityValue("critical", custom), { id: "10000", name: "Critical" });
+  assert.deepEqual(resolvePriorityValue("high", custom), { id: "10001", name: "High" });
+  assert.equal(resolvePriorityValue("low", []), null);
+  assert.equal(resolvePriorityValue("low", null), null);
+});

@@ -36,6 +36,7 @@ import {
   setFreeze as setFreezeCore,
   assertNotFrozen,
   mapPriority,
+  resolvePriorityValue,
   receiptForOutcome,
 } from "./core/apply.js";
 import { collectPersonalDataAccounts, eraseStoredNames } from "./core/privacy.js";
@@ -508,7 +509,14 @@ export async function readTriageLog(payload) {
 export function fieldWritesForPlan(plan) {
   const writes = [];
   if (plan.addLabels.length) writes.push({ field: "labels", value: plan.mergedLabels });
-  if (plan.setPriority) writes.push({ field: "priority", value: { name: plan.setPriorityName ?? mapPriority(plan.setPriority) } });
+  // Forge requestJira goes through Atlassian's gateway, which rejects
+  // the documented { name } object for priority with 400 "Specify the
+  // Priority (id or name) in the string format". Send a string, and
+  // make it a name this issue actually allows: executePlan resolves
+  // plan.setPriorityName against editmeta allowedValues first, since
+  // a guessed scheme name (Minor on a Critical/High/Medium/Low site)
+  // draws the same 400.
+  if (plan.setPriority) writes.push({ field: "priority", value: plan.setPriorityName ?? mapPriority(plan.setPriority) });
   if (plan.setComponent) writes.push({ field: "components", value: plan.mergedComponents.map((name) => ({ name })) });
   return writes;
 }
@@ -526,15 +534,68 @@ async function jiraErrorDetail(response) {
 // components, and Jira then rejects the whole update with 400. Sending
 // fields separately lets the writable fields land and names the skipped
 // field instead of failing the approved write outright.
+// The priorities this issue may take, per its edit screen. This is
+// the scheme as Jira enforces it, names and ids, unlike the global
+// priority list which mixes every scheme on the site.
+async function fetchAllowedPriorities(issueKey) {
+  try {
+    const response = await api.asUser()
+      .requestJira(route`/rest/api/3/issue/${issueKey}/editmeta`);
+    if (!response.ok) {
+      console.log(`tidy priority editmeta ${issueKey} status ${response.status}`);
+      return null;
+    }
+    const body = await response.json();
+    const allowed = body.fields?.priority?.allowedValues ?? null;
+    console.log(`tidy priority editmeta ${issueKey} allowed ${JSON.stringify(allowed)}`);
+    return allowed;
+  } catch (error) {
+    console.log(`tidy priority editmeta ${issueKey} error ${error.message}`);
+    return null;
+  }
+}
+
 async function executePlan(plan, proposal = null) {
   const notes = [];
   const skippedFields = [];
+  // Resolve the priority name against the allowed list before writing,
+  // and remember the id so a name rejection can retry by id string.
+  let priorityId = null;
+  if (plan.setPriority) {
+    const resolved = resolvePriorityValue(
+      plan.setPriority,
+      await fetchAllowedPriorities(plan.issueKey),
+    );
+    if (resolved) {
+      plan.setPriorityName = resolved.name;
+      priorityId = resolved.id;
+    }
+  }
   for (const write of fieldWritesForPlan(plan)) {
-    const response = await api.asUser().requestJira(route`/rest/api/3/issue/${plan.issueKey}`, {
+    const putField = (value) => api.asUser().requestJira(route`/rest/api/3/issue/${plan.issueKey}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: { [write.field]: write.value } }),
+      body: JSON.stringify({ fields: { [write.field]: value } }),
     });
+    let response = await putField(write.value);
+    if (write.field === "priority") {
+      console.log(`tidy priority write ${plan.issueKey} payload ${JSON.stringify(write.value)} status ${response.status}`);
+    }
+    // Priority payload format varies by scheme/gateway: name string
+    // lands on some sites, others demand {id}/{name} objects. Try each
+    // exact form from editmeta before skipping the field.
+    if (!response.ok && response.status === 400 && write.field === "priority") {
+      const attempts = [
+        priorityId ? { id: priorityId } : null,
+        plan.setPriorityName ? { name: plan.setPriorityName } : null,
+        priorityId,
+      ].filter((v) => v != null && JSON.stringify(v) !== JSON.stringify(write.value));
+      for (const attempt of attempts) {
+        response = await putField(attempt);
+        console.log(`tidy priority retry ${plan.issueKey} payload ${JSON.stringify(attempt)} status ${response.status}`);
+        if (response.ok || response.status !== 400) break;
+      }
+    }
     if (!response.ok) {
       const detail = await jiraErrorDetail(response);
       if (response.status === 400) {

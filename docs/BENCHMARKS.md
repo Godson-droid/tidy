@@ -5,7 +5,7 @@ README, the judge path, the pitch and the video description must quote these
 figures and no others. Older figures in dated study reports are history for
 the code version they measured and are labelled as such where they appear.
 
-Production 3.4.0, 348 tests, five scopes.
+Production 3.7.0, 349 tests, five scopes.
 
 Read held out first. The claim that matters is preregistered gain on real
 Apache backlogs the classifier never tuned on, with the Spark negative

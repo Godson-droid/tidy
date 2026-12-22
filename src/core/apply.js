@@ -77,6 +77,48 @@ export function mapPriority(priority, schemeOrOptions = null) {
   return table[priority] ?? null;
 }
 
+// Resolve an internal priority against the priorities Jira actually
+// allows on this issue, from editmeta allowedValues [{id, name}].
+// Guessing the scheme from the current name fails on custom schemes:
+// a site whose top priority is called Critical has no Minor, so
+// writing low as "Minor" is rejected 400 "Specify the Priority
+// (id or name) in the string format". The allowed list is the only
+// authoritative name set, so pick from it by severity rank. Ranks:
+// Highest/Blocker 0, High 1, Medium/Major 2, Low/Minor 3,
+// Lowest/Trivial 4. Critical is rank 1 only beside Blocker (legacy);
+// alone it is the top of a custom scheme, rank 0. Unknown custom
+// names fall back to list position, which Jira returns in severity
+// order. Returns {id, name} exactly as Jira spells them, or null.
+const PRIORITY_RANKS = {
+  highest: 0, blocker: 0, urgent: 0,
+  high: 1,
+  medium: 2, major: 2, normal: 2,
+  low: 3, minor: 3,
+  lowest: 4, trivial: 4,
+};
+const INTERNAL_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+
+export function resolvePriorityValue(priority, allowedValues) {
+  const allowed = (allowedValues ?? [])
+    .map((v) => (typeof v === "string" ? { name: v } : v))
+    .filter((v) => v?.name);
+  const target = INTERNAL_RANK[priority];
+  if (!allowed.length || target === undefined) return null;
+  const names = allowed.map((v) => String(v.name).trim().toLowerCase());
+  const rankOf = (name, index) => {
+    if (name === "critical") return names.includes("blocker") ? 1 : 0;
+    if (name in PRIORITY_RANKS) return PRIORITY_RANKS[name];
+    // Unknown name: scale its position onto the 0..4 rank range.
+    return allowed.length > 1 ? (index / (allowed.length - 1)) * 4 : 2;
+  };
+  let best = null;
+  allowed.forEach((value, index) => {
+    const distance = Math.abs(rankOf(names[index], index) - target);
+    if (!best || distance < best.distance) best = { value, distance };
+  });
+  return { id: best.value.id != null ? String(best.value.id) : null, name: String(best.value.name) };
+}
+
 export function unmapPriority(jiraName) {
   if (!jiraName) return null;
   const name = String(jiraName).trim();

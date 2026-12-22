@@ -24,6 +24,8 @@ test("field writes are separate so one 400 field cannot block the rest", async (
     setComponent: "auth", mergedComponents: ["auth"],
   });
   assert.deepEqual(writes.map((w) => w.field), ["labels", "priority", "components"]);
+  // Atlassian gateway wants priority name as string, not { name } object.
+  assert.equal(writes.find((w) => w.field === "priority").value, "High");
 });
 
 test("waiting proposals load server side with the stored requester intact", async () => {
