@@ -3,8 +3,7 @@
 This file mirrors the live Devpost story as read back on
 22 December 2026. It supersedes every earlier paste ready draft in
 this file. Production 3.9.0, 351 tests, five scopes. Category Apps
-for Software Teams, bonus Best Agents only. CI green: Node.js CI
-run 67 on commit 3e35b6f completed successfully.
+for Software Teams, bonus Best Agents only. CI green on main.
 
 Video https://youtu.be/DcsmLs1Qaug
 Install https://godson-droid.github.io/tidy/install.html
