@@ -18,7 +18,7 @@ write held for a named human approver.**
 4. Rovo proof: a proposal created through the Tidy Rovo agent for TD-3
    was decided by George as second approver and Priority Low landed,
    receipt `proposal:TD-3:1797936732720`. The agent proposes; it can
-   never approve its own work.
+   never approve its own work. Two runs: run 1 receipt above, proposal 2026-12-22T10:52:12.720Z; run 2 receipt `proposal:TD-3:1797938505970`, proposal 2026-12-22T11:21:45.970Z, Low landed 2026-12-22T11:21:45.964Z, no duplicate receipt comment.
 
 No customer pilot is claimed. The fresh site pilot below is disclosed
 as a newly created site, not a pre-existing customer backlog.
