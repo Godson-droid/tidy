@@ -34,7 +34,7 @@ Proof in 30 seconds: live second approver proof on 20 December 2026, main accoun
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
 
-Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Impact is modelled, not measured with a real team: 4.35 minutes saved per issue at the typical baseline, about 14.5 hours a month at 200 issues, about 1 minute even at the pessimistic corner. Proposed pricing is free up to 10 users, then USD 1.50 per user per month for 11 to 100 users, untested, with no Marketplace listing, paying user or revenue today. Pilot: one sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed. Outreach is separate: 15 asks sent to Jira admins and community builders, zero replies so far. Pilot 15 means fifteen asks sent, not fifteen pilots running.
+Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Impact is modelled, not measured with a real team: 4.35 minutes saved per issue at the typical baseline, about 14.5 hours a month at 200 issues, about 1 minute even at the pessimistic corner. Proposed pricing is free up to 10 users, then USD 1.50 per user per month for 11 to 100 users, untested, with the Marketplace listing submitted and pending review, and no paying user or revenue today. Pilot: one sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed. Outreach is separate: 15 asks sent to Jira admins and community builders, zero replies so far. Pilot 15 means fifteen asks sent, not fifteen pilots running.
 
 ## Sandbox for judges and pilots
 
@@ -312,6 +312,6 @@ docs/TIMING_STUDY.md.
 Proposed pricing after the hackathon: free up to 10 users, then
 USD 1.50 per user per month for 11 to 100 users, falling as sites grow,
 reasoned from comparable Marketplace triage tools at roughly USD 1 to 3
-per user per month. Tidy has no Marketplace listing, no paying user and
+per user per month. Tidy's Marketplace listing is submitted and pending review, with no paying user and
 no revenue today. A 15 minute external pilot recipe and scorecard are
 prepared; no external pilot run is claimed until one lands.
