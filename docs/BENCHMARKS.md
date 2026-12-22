@@ -5,7 +5,7 @@ README, the judge path, the pitch and the video description must quote these
 figures and no others. Older figures in dated study reports are history for
 the code version they measured and are labelled as such where they appear.
 
-Production 3.1.0, 343 tests, five scopes.
+Production 3.2.0, 346 tests, five scopes.
 
 ## Seeded synthetic set, 28 measured issues
 

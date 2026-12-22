@@ -198,6 +198,9 @@ const state = {
   contextByKey: {},
   contextLoadingKey: null,
   demoLoop: null,
+  loadStartedAt: Date.now(),
+  loadElapsed: 0,
+  statusMessage: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -225,6 +228,7 @@ async function callResolver(name, payload, fallback, options = {}) {
     return emptyLiveShape(name, message);
   }
   const readOnly = name.startsWith('get');
+  const timeoutMs = options.timeoutMs || (name === 'seedDemo' ? 25000 : readOnly ? 30000 : 30000);
   let lastError = null;
   // Cold Forge starts can take well over the old 3.5 second limit, which
   // flipped the page into permanent demo mode on clean sites. Allow 20
@@ -233,7 +237,7 @@ async function callResolver(name, payload, fallback, options = {}) {
     try {
       const result = await Promise.race([
         bridgeInvoke(name, payload),
-        wait(20000).then(() => { throw new Error('resolver timed out after 20 seconds'); }),
+        wait(timeoutMs).then(() => { throw new Error(`resolver timed out after ${Math.round(timeoutMs/1000)} seconds`); }),
       ]);
       if (result === undefined || result === null) throw new Error('empty result');
       // Defensive unwrap: some Forge surfaces wrap resolver returns.
@@ -245,7 +249,7 @@ async function callResolver(name, payload, fallback, options = {}) {
       return unwrapped;
     } catch (err) {
       lastError = err;
-      if (attempt === 0 && readOnly) await wait(800);
+      if (attempt === 0 && readOnly && !/timed out/.test(String(err?.message||err))) await wait(800); else break;
     }
   }
   const message = `${name} failed: ${lastError?.message || lastError}`;
@@ -420,9 +424,9 @@ function topbar() {
           : '<span class="live-badge">Live</span>'}
       </div>
       <div class="stats" role="group" aria-label="Queue health">
-        <div class="stat"><div class="num" data-count="${s.waiting}">0</div><div class="lbl">Waiting</div></div>
-        <div class="stat warn"><div class="num" data-count="${s.held}">0</div><div class="lbl">Held by risk</div></div>
-        <div class="stat"><div class="num" data-count="${s.decided}">0</div><div class="lbl">Decided today</div></div>
+        <div class="stat"><div class="num" ${state.loading ? '' : `data-count="${s.waiting}"`}>${state.loading ? '—' : '0'}</div><div class="lbl">Waiting</div></div>
+        <div class="stat warn"><div class="num" ${state.loading ? '' : `data-count="${s.held}"`}>${state.loading ? '—' : '0'}</div><div class="lbl">Held by risk</div></div>
+        <div class="stat"><div class="num" ${state.loading ? '' : `data-count="${s.decided}"`}>${state.loading ? '—' : '0'}</div><div class="lbl">Decided today</div></div>
         <div class="stat good"><div class="num" ${s.agreement == null ? '' : `data-count="${Math.round(s.agreement * 100)}" data-suffix="%"`}>${s.agreement == null ? '—' : '0'}</div><div class="lbl">Agreement rate</div></div>
       </div>
     </div>
@@ -440,8 +444,8 @@ function topbar() {
         </button>
       </div>
       <div class="segmented" role="group" aria-label="Views">
-        <button data-action="view" data-view="queue" aria-pressed="${state.view === 'queue'}" class="${state.view === 'queue' ? 'active' : ''}">Approval inbox</button>
-        <button data-action="view" data-view="log" aria-pressed="${state.view === 'log'}" class="${state.view === 'log' ? 'active' : ''}">Decision log</button>
+        <button type="button" data-action="view" data-view="queue" aria-pressed="${state.view === 'queue'}" class="${state.view === 'queue' ? 'active' : ''}">Approval inbox</button>
+        <button type="button" data-action="view" data-view="log" aria-pressed="${state.view === 'log'}" class="${state.view === 'log' ? 'active' : ''}">Decision log</button>
       </div>`}
       <div class="freeze-box">
         <span class="fz-text">${state.frozen
@@ -451,6 +455,7 @@ function topbar() {
           aria-checked="${state.frozen}" aria-label="Freeze all writes"></button>
       </div>
     </div>
+    ${state.statusMessage ? `<div class="frozen-banner" role="status"><span aria-hidden="true">◷</span><span>${esc(state.statusMessage)}</span></div>` : ''}
     ${state.resolverError ? `<div class="frozen-banner" role="alert"><span aria-hidden="true">⚠</span><span><b>Live data could not be read.</b> ${esc(state.resolverError)} No demo data is shown in its place. Check the project key and scan again.</span></div>` : ''}
     ${state.frozen ? `<div class="frozen-banner"><span aria-hidden="true">⛔</span><span><b>Freeze is on.</b> ${esc(state.freezeReason || 'Approvals and overrides are refused until the freeze lifts. Rejection still records, since it writes nothing.')}</span></div>` : ''}
   </header>`;
@@ -992,16 +997,27 @@ function scanSteps(meta) {
 /* ------------------------------------------------------------------ */
 /* Actions                                                             */
 /* ------------------------------------------------------------------ */
+function persistProjectKey() {
+  try { if (state.projectKey) localStorage.setItem('tidy:projectKey', state.projectKey); } catch {}
+}
+function restoreProjectKey() {
+  try { return localStorage.getItem('tidy:projectKey') || ''; } catch { return ''; }
+}
 async function loadAll() {
-  const [queue, log, settings] = await Promise.all([
-    // Load what is already waiting, server side, with each stored
-    // requester intact. Opening the page never scans and never
-    // re-requests a proposal in the viewer's name; the project key in
-    // context only prefills the scan box for an explicit scan.
-    callResolver('getQueue', {}, demoQueue),
-    callResolver('getDecisionLog', {}, demoLog),
-    callResolver('getSettings', {}, demoSettings),
-  ]);
+  state.loadStartedAt = Date.now();
+  const ticker = setInterval(() => {
+    if (!state.loading) { clearInterval(ticker); return; }
+    state.loadElapsed = Math.round((Date.now() - state.loadStartedAt) / 1000);
+    render();
+  }, 1000);
+  // One bootstrap invoke instead of three parallel cold starts.
+  const bootData = await callResolver('getBootstrap', {}, () => ({
+    queue: demoQueue(), log: demoLog(), settings: demoSettings(),
+  }));
+  const queue = bootData.queue || bootData;
+  const log = bootData.log || demoLog();
+  const settings = bootData.settings || demoSettings();
+  clearInterval(ticker);
   applyQueue(queue);
   applyLog(log);
   applySettings(settings);
@@ -1077,6 +1093,7 @@ async function scan() {
   if (state.scanning) return;
   const input = document.getElementById('projectKey');
   if (input) state.projectKey = input.value.trim().toUpperCase();
+  persistProjectKey();
   if (!state.projectKey && !state.demo) {
     state.resolverError = 'Enter a Jira project key before scanning.';
     render();
@@ -1116,6 +1133,7 @@ async function seedDemo() {
   if (state.seeding || state.scanning) return;
   const input = document.getElementById('projectKey');
   if (input) state.projectKey = input.value.trim().toUpperCase();
+  persistProjectKey();
   if (!state.projectKey && !state.demo) {
     state.resolverError = 'Enter a Jira project key before running the judge demo.';
     render();
@@ -1152,24 +1170,40 @@ async function seedDemo() {
     };
   });
   await streaming;
+  let seedResult = result;
+  if (seedResult && seedResult.error && /timed out|failed/i.test(seedResult.error)) {
+    // The Forge call may still be running server side. Poll the stored
+    // queue and finish with a clear completion message instead of a
+    // spinner that never resolves.
+    for (let i = 0; i < 36; i += 1) {
+      state.statusMessage = `Judge demo is still running on the server (${(i + 1) * 5}s of checking). Proposals appear here as soon as they are stored.`;
+      render();
+      await wait(5000);
+      const q = await callResolver('getQueue', {}, demoQueue, { quiet: true });
+      const mine = (q.proposals || []).filter((x) => String(x.issueKey || '').startsWith(`${state.projectKey}-`));
+      if (mine.length) { seedResult = { ...q, created: [], skipped: mine, failures: [], recovered: true }; break; }
+    }
+    state.statusMessage = null;
+  }
   state.seeding = false;
-  if (result && result.error) {
+  if (seedResult && seedResult.error) {
     render();
-    toast(`<span>⚠</span><span><b>Judge demo refused.</b> ${esc(result.error)}</span>`);
+    toast(`<span>⚠</span><span><b>Judge demo refused.</b> ${esc(seedResult.error)}</span>`);
     return;
   }
+  const result2 = seedResult;
   // One press, one result: the proposals arrive with the seed, so the
   // inbox fills from this response alone. No second scan round trip,
   // and no dependence on the Jira search index catching up.
-  applyQueue(result);
-  if (result.settings) applySettings(result);
-  const created = result?.created?.length || 0;
-  const skipped = result?.skipped?.length || 0;
-  const failed = result?.failures?.length || 0;
-  if (result.loop) {
+  applyQueue(result2);
+  if (result2.settings) applySettings(result2);
+  const created = result2?.created?.length || 0;
+  const skipped = result2?.skipped?.length || 0;
+  const failed = result2?.failures?.length || 0;
+  if (result2.loop) {
     state.demoLoop = {
-      ...result.loop,
-      stage: result.loop.citationLive ? 4 : result.loop.firstDecided ? 2 : 1,
+      ...result2.loop,
+      stage: result2.loop.citationLive ? 4 : result2.loop.firstDecided ? 2 : 1,
     };
     if (state.demoLoop.firstKey
       && state.proposals.some((p) => p.issueKey === state.demoLoop.firstKey)) {
@@ -1346,7 +1380,7 @@ $root.addEventListener('click', (event) => {
   else if (action === 'freeze') toggleFreeze();
   else if (action === 'toggle-override') { state.overrideOpen = !state.overrideOpen; render(); }
   else if (action === 'filter') { state.filter = el.dataset.filter; render(); }
-  else if (action === 'view') { state.view = el.dataset.view; render(); }
+  else if (action === 'view') { state.view = el.dataset.view === 'log' ? 'log' : 'queue'; state.loading = false; render(); }
   else if (action === 'select') {
     if (state.selectedKey !== el.dataset.key) {
       state.selectedKey = el.dataset.key;
@@ -1356,6 +1390,12 @@ $root.addEventListener('click', (event) => {
     }
   }
 });
+$root.addEventListener('input', (event) => {
+  if (event.target.id === 'projectKey') {
+    state.projectKey = event.target.value.trim().toUpperCase();
+    persistProjectKey();
+  }
+});
 $root.addEventListener('keydown', (event) => {
   if (event.target.id === 'projectKey' && event.key === 'Enter') scan();
 });
@@ -1363,6 +1403,7 @@ $root.addEventListener('keydown', (event) => {
 async function boot() {
   render();
   pushHistory('Tidy opened', 'Queue, precedent and approval gate ready', '');
+  state.projectKey = restoreProjectKey();
   const params = new URLSearchParams(window.location.search);
   let issueKey = params.get('issue');
   await ensureBridge();

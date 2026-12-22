@@ -61,7 +61,7 @@ test("opening Tidy loads waiting proposals without scanning as the viewer", asyn
   const { readFile } = await import("node:fs/promises");
   const app = await readFile(new URL("../static/main/src/app.js", import.meta.url), "utf8");
   const index = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
-  assert.ok(app.includes("callResolver('getQueue', {}, demoQueue)"));
-  assert.ok(app.includes("queue.pendingProposals"));
+  assert.ok(app.includes("callResolver('getBootstrap'"));
+  assert.ok(index.includes("getBootstrap"));
   assert.ok(!index.includes('proposal.requestedBy === "rovo" && context?.accountId'));
 });

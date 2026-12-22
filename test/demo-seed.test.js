@@ -130,7 +130,7 @@ test("one press seeds, scans and stores proposals in a single call", () => {
   assert.match(seed, /scan\(demoIssues, memory\)/);
   assert.match(seed, /storeScanProposals\(result, demoIssues, context, proposals\)/);
   assert.match(seed, /proposals: stored\.enriched/);
-  assert.match(seed, /pendingProposals: waitingProposals\(proposals\)/);
+  assert.ok(!seed.includes("pendingProposals:"));
   assert.match(seed, /demoLoopGuide\(/);
   assert.match(seed, /proposalWritesToJira: false/);
   assert.match(seed, /citationLive/);
@@ -150,7 +150,7 @@ test("interface runs the demo in one press and shows the loop", () => {
   }
   assert.match(styles, /\.loop-strip\{/);
   const seed = ui.split("async function seedDemo()")[1].split("async function decide")[0];
-  assert.match(seed, /applyQueue\(result\)/);
+  assert.match(seed, /applyQueue\(result2\)/);
   // The old two step flow rescanned after seeding. One press must not.
   assert.ok(!/await scan\(\)/.test(seed), "no second scan round trip");
   assert.match(seed, /state\.demoLoop/);

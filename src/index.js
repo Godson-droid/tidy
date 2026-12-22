@@ -346,7 +346,6 @@ export async function scanQueue(payload, context) {
       ? "Pending proposals are stored and nothing has been written to Jira. Writes are frozen, so approval is refused until the freeze lifts. Rejection still records."
       : "Pending proposals are stored and nothing has been written to Jira. A named human who is not the requester approves, rejects or overrides each one in Tidy.",
     stats: agreementStats(log.length ? log : memory),
-    pendingProposals: waitingProposals(proposals),
   };
 }
 
@@ -755,7 +754,7 @@ export async function seedDemoIssues(payload, context) {
   const created = [];
   const failures = [];
   const keyBySummary = new Map(existingBySummary);
-  for (const issue of plan.toCreate) {
+  const createOne = async (issue) => {
     const response = await api.asUser().requestJira(route`/rest/api/3/issue`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -789,6 +788,9 @@ export async function seedDemoIssues(payload, context) {
       } catch { /* status alone still reported */ }
       failures.push({ summary: issue.summary, status: response.status, detail });
     }
+  };
+  for (let i = 0; i < plan.toCreate.length; i += 3) {
+    await Promise.all(plan.toCreate.slice(i, i + 3).map(createOne));
   }
   const skipped = plan.skipped.map((issue) => ({
     key: keyBySummary.get(
@@ -849,7 +851,6 @@ export async function seedDemoIssues(payload, context) {
   return {
     ...result,
     proposals: stored.enriched,
-    pendingProposals: waitingProposals(proposals),
     projectKey,
     settings,
     label: DEMO_SEED_LABEL,
@@ -881,6 +882,23 @@ export async function seedDemoIssues(payload, context) {
 
 const resolver = new Resolver();
 
+resolver.define("getBootstrap", async ({ context }) => {
+  const [settings, proposals, log, memory] = await Promise.all([
+    loadSettings(), loadProposals(), loadLog(), loadMemory(),
+  ]);
+  const waiting = waitingProposals(proposals);
+  return {
+    queue: {
+      fetchedCount: 0, newKeys: [], alreadyTriagedKeys: [],
+      proposals: waiting, waitingLoaded: waiting.length,
+      settings, stats: agreementStats(log.length ? log : memory),
+      currentAccountId: context?.accountId ?? null,
+    },
+    log: { entries: log.slice(-100).reverse(), total: log.length, stats: agreementStats(log), currentAccountId: context?.accountId ?? null },
+    settings: { settings },
+  };
+});
+
 resolver.define("getQueue", async ({ payload, context }) => {
   if (!validProjectKey(payload)) {
     // Opening Tidy loads what is already waiting, server side. Another
@@ -905,8 +923,7 @@ resolver.define("getQueue", async ({ payload, context }) => {
         : "Nothing is waiting. Give a project key to scan its open queue.",
       settings,
       stats: agreementStats(log.length ? log : memory),
-      pendingProposals: waiting,
-      currentAccountId: context?.accountId ?? null,
+        currentAccountId: context?.accountId ?? null,
     };
   }
   try {

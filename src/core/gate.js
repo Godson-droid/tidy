@@ -229,7 +229,7 @@ export function writePlan(proposal, current = null, options = {}) {
     setPriority: final.priority,
     setComponent: final.component === "unassigned" ? null : final.component,
     comment:
-      `Tidy triage approved by ${proposal.decidedBy}. ` +
+      `Tidy triage approved by ${proposal.decidedByName ?? "a named approver"}. ` +
       `${proposal.classification.summary} Next step: ${proposal.classification.nextAction}.`,
   };
 }
@@ -259,6 +259,8 @@ export function toMemoryRecord(proposal, options = {}) {
     overrideReason: proposal.overrideReason ?? proposal.override?.note ?? null,
     requestedBy: proposal.requestedBy,
     decidedBy: proposal.decidedBy,
+    decidedByName: proposal.decidedByName ?? null,
+    actorName: proposal.decidedByName ?? null,
     decidedAt: proposal.decidedAt,
     appliedAt: options.appliedAt ?? proposal.appliedAt ?? null,
     deltaSummary: options.deltaSummary ?? proposal.deltaSummary ?? null,
@@ -274,6 +276,8 @@ export function makeDecisionLogEntry(proposal, options = {}) {
     decision: options.decision ?? proposal.decision ?? proposal.status,
     requestedBy: proposal.requestedBy,
     decidedBy: proposal.decidedBy,
+    decidedByName: proposal.decidedByName ?? null,
+    actorName: proposal.decidedByName ?? null,
     decidedAt: proposal.decidedAt,
     loggedAt: options.at ?? new Date().toISOString(),
     overridden: Boolean(proposal.overridden),
