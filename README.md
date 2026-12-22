@@ -292,7 +292,12 @@ against about 1 minute to review a cited proposal plus 1.5 minutes on
 overridden issues. At the typical baseline with 30 percent overrides
 that is 4.35 minutes saved per issue, about 14.5 hours a month at
 200 issues, and about 1 minute saved even at the pessimistic corner.
-This is a model with stated assumptions, not a timing from a real team.
+This is a model with stated assumptions, not a timing from a real team. A timing study separates the three kinds of
+evidence: machine time measured, a labelled developer rehearsal on
+video, and a matched task analysis counting 12 manual actions against
+3 on approval and 5 on override, with falsification thresholds and a
+controlled protocol ready for the first external runner. See
+docs/TIMING_STUDY.md.
 Proposed pricing after the hackathon: free up to 10 users, then
 USD 1.50 per user per month for 11 to 100 users, falling as sites grow,
 reasoned from comparable Marketplace triage tools at roughly USD 1 to 3
