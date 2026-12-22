@@ -30,11 +30,11 @@ Canonical demo video (the only current demo; earlier same title uploads are supe
 
 Install for judging from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the identical judge copy of Tidy: the Marketplace listing for Tidy has been submitted and is pending review, and while it is pending judges should install this judge copy instead. Install it on a Jira Cloud site you administer; Atlassian shows the requested scopes before you grant access. No shared credentials are needed. Full judge path: docs/JUDGE_PATH.md.
 
-Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below. George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
+Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below. George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
 
-Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Impact is modelled, not measured with a real team: 4.35 minutes saved per issue at the typical baseline, about 14.5 hours a month at 200 issues, about 1 minute even at the pessimistic corner. Proposed pricing is free up to 10 users, then USD 1.50 per user per month for 11 to 100 users, untested, with the Marketplace listing submitted and pending review, and no paying user or revenue today. Pilot: one sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed. Outreach is separate: 15 asks sent to Jira admins and community builders, zero replies so far. Pilot 15 means fifteen asks sent, not fifteen pilots running.
+Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Impact is modelled, not measured with a real team: 4.35 minutes saved per issue at the typical baseline, about 14.5 hours a month at 200 issues, about 1 minute even at the pessimistic corner. Proposed pricing is free up to 10 users, then USD 1.50 per user per month for 11 to 100 users, untested, with the Marketplace listing submitted and pending review, and no paying user or revenue today. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far. Pilot 15 means fifteen asks sent, not fifteen pilots running.
 
 ## Sandbox for judges and pilots
 
@@ -117,7 +117,7 @@ Rovo second approver proof landed on 22 December 2026 on the entitled
 one-atlas demo site: a proposal created through the Tidy Rovo agent for
 TD-3 was approved by George as the second named account, and the issue
 receipt recorded that approval. This is second account proof on a demo
-site, not an external customer pilot. Priority is not claimed as applied
+site, not a customer pilot. Priority is not claimed as applied
 for this proof: the receipt and the live priority field disagreed, with
 Minor named in the receipt record and Critical remaining on the issue.
 Critical and Minor are different levels in the legacy Jira scheme, so
@@ -129,7 +129,7 @@ platform availability limit, not an app failure: the approval inbox,
 the gate and the decision log all work without it, and the typed
 actions are declared in the manifest for sites where Rovo is enabled.
 
-## Measured experiment
+## Measured experiment, seeded synthetic
 
 Canonical figures for every surface are in docs/BENCHMARKS.md. Quote that
 set only; older dated figures elsewhere are history for the version they
@@ -230,9 +230,7 @@ must decide. Opening Tidy loads every proposal already waiting from
 Forge storage with its stored requester intact, so another approver
 can decide it without scanning or re-requesting it in their own name;
 scanning is an explicit action and a rescan refreshes the
-classification only, never the requester. A continuous integration workflow
-for the tests, lint and gate demonstration is prepared in
-.github/workflows and awaits a repository permission to land. The trust
+classification only, never the requester. Continuous integration in .github/workflows runs the tests, lint and gate demonstration on GitHub; the workflow is landed and CI is green on main. The trust
 model is in docs/SECURITY.md.
 
 ## Build the interface
@@ -246,7 +244,7 @@ site. The app id in manifest.yml is written by registration and must
 never be invented.
 
 
-## Real backlog validation, including the negative
+## Real backlog validation, held out, including the negative
 
 Five preregistered studies on public Apache Jira backlogs, labels recorded
 by those projects, time split so precedent memory predates every holdout
@@ -317,5 +315,4 @@ Proposed pricing after the hackathon: free up to 10 users, then
 USD 1.50 per user per month for 11 to 100 users, falling as sites grow,
 reasoned from comparable Marketplace triage tools at roughly USD 1 to 3
 per user per month. Tidy's Marketplace listing is submitted and pending review, with no paying user and
-no revenue today. A 15 minute external pilot recipe and scorecard are
-prepared; no external pilot run is claimed until one lands.
+no revenue today. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.

@@ -48,7 +48,7 @@ account approval has landed live: the main account scanned, the
 second account opened Tidy without scanning, the stored proposal
 loaded with the original requester intact, approval applied the
 writes, and the decision log recorded the approval. Self refusal and
-freeze refusal have also been exercised in the live interface. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
+freeze refusal have also been exercised in the live interface. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.
 
 ## Install route on your own site
 
@@ -117,13 +117,12 @@ shrinkage is 39.3 to 60.7 percent and exact match 21.4 to 57.1 percent;
 the older 75 to 100 priority signal figure is superseded and must not be
 quoted as current.
 
-Synthetic seeded set, 28 measured issues: category accuracy
+Seeded synthetic set (not held out), 28 measured issues: category accuracy
 46.4 percent with precedent off, 92.9 percent with precedent on.
 Eight measured issues were designed to be learnable from precedent,
 so part of that gain is by construction.
 
-Real backlogs, preregistered, time split, labels recorded by those
-projects. Spark, 327 holdout issues, before safeguards: no measured
+Held out real backlogs, preregistered, time split, labels recorded by those projects. These are held out results, not seeded results. Spark, 327 holdout issues, before safeguards: no measured
 gain, a negative result. Kafka, 200 holdout issues, bug against
 feature only: precedent frozen gain 8.5 points, interval 1.5 to 15.0
 excluding zero. Flink, 200 holdout issues, identical protocol:
@@ -142,7 +141,7 @@ measured frozen gain; bug precision fell 0.850 to 0.721 and feature
 precision 0.824 to 0.553 as recall rose. Two of four post safeguard
 frozen gains excluded zero and two did not. Question and docs
 classification is unmeasured on real data. Fresh preregistered Apache HBase holdout for the 2.15.0 priority shrinkage: written priority 79.0 percent frozen against 78.0 percent always medium, interval including zero, no gain claimed. No paying user or revenue is claimed; pilot
-outreach is separate: 15 pilot asks sent, zero replies. One sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed.
+External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.
 
 Duplicate flag on the synthetic set: 4 of 5 duplicates caught, flags
 on 4 of 23 non duplicates, precedent linking found all 5. The flag

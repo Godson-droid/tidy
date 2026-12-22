@@ -70,6 +70,6 @@ stored proposal loading under its original requester and the writes
 applying only after that approval. The agent panel surface listing is
 live in production 3.4.0.
 The Marketplace free listing is submitted and pending review; no
-external pilot and no revenue are claimed. Judges install Tidy Judge, the
+customer pilot, customer adoption and revenue are claimed; the completed external run was on a seeded sandbox site. Judges install Tidy Judge, the
 identical unlicensed copy, while approval is pending. The classification evidence and its limits are in the
 README and the five real backlog study reports in this folder.

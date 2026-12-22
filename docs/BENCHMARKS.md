@@ -7,7 +7,9 @@ the code version they measured and are labelled as such where they appear.
 
 Production 3.4.0, 348 tests, five scopes.
 
-## Seeded synthetic set, 28 measured issues
+## Seeded synthetic set (not held out), 28 measured issues
+
+Dataset type: seeded synthetic. Do not quote these as held out or real backlog results.
 
 | Measure | Precedent off | Precedent on |
 | --- | --- | --- |
@@ -25,9 +27,11 @@ current claims. Do not quote 75 to 100 as a current result. Eight measured
 issues were designed to be learnable from precedent, so part of the gain is
 by construction.
 
-## Real Apache backlogs, preregistered, frozen precedent arm
+## Held out real Apache backlogs, preregistered, frozen precedent arm
 
-| Project | Holdout | Rubric | Frozen | Gain, interval |
+Dataset type: held out real backlog, time split. Do not quote these as seeded results.
+
+| Project | Held out issues | Rubric | Frozen | Gain, interval |
 | --- | --- | --- | --- | --- |
 | Spark | 327 | 35.8 percent | 32.4 percent | negative, no gain |
 | Kafka | 200 | 49.0 percent | 57.5 percent | plus 8.5, 1.5 to 15.0, excludes zero |
@@ -39,7 +43,7 @@ Kafka, Flink, Cassandra and Hadoop measured bug against feature only.
 Question and docs are unmeasured on real data. Priority accuracy stayed
 below always predicting medium on Spark, Kafka, Flink and Hadoop.
 
-## Priority shrinkage, HBase
+## Priority shrinkage, held out HBase
 
 Fresh preregistered Apache HBase holdout, 200 issues: written priority
 79.0 percent frozen against 78.0 percent always medium, difference plus 1.0
