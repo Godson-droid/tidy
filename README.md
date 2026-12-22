@@ -1,5 +1,18 @@
 # Tidy
 
+**Triage that remembers how your team decided last time, with every
+write held for a named human approver.**
+
+| Judge question | Answer |
+| --- | --- |
+| What | Precedent cited Jira triage: rubric call, quoted past decision, contradiction flag |
+| Safety | No write before a named approver who is not the requester decides; freeze blocks writes; agents propose inertly, no tool can approve |
+| Proof | TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec, rescan: KAN-5 cites KAN-4 at 92 percent, writes held |
+| Evidence | Seeded category 46.4 to 92.9 percent with precedent on; held out Kafka plus 8.5, Flink plus 11.0 excluding zero; Spark negative, published |
+| Limits | No customer pilot, adoption or revenue; 15 asks, zero replies; impact modelled; Marketplace pending |
+| Try it | Install Tidy Judge, Run judge demo, second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
+| Watch | https://youtu.be/DcsmLs1Qaug · Production 3.4.0 · 348 tests · five scopes |
+
 Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
 past triage decisions so a similar issue is called the way the team
@@ -30,7 +43,13 @@ Canonical demo video (the only current demo; earlier same title uploads are supe
 
 Install for judging from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to Atlassian's signed Forge install page for Tidy Judge (app ID 419e54be-985b-4303-b637-fb31a0c79384). Tidy Judge is the identical judge copy of Tidy: the Marketplace listing for Tidy has been submitted and is pending review, and while it is pending judges should install this judge copy instead. Install it on a Jira Cloud site you administer; Atlassian shows the requested scopes before you grant access. No shared credentials are needed. Full judge path: docs/JUDGE_PATH.md.
 
-Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below. George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
+Proof in 30 seconds:
+
+- Live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added.
+- Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
+- Self approval refusal and freeze refusal were verified live in the interface.
+- Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
+- George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
 
