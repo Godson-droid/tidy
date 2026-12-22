@@ -81,7 +81,7 @@ deploy; production 3.1.0 carries the one press judge demo.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an
-organisation admin grant at install, which would break the four
+organisation admin grant at install, which would break the five
 scope install above, so the stack stays at the Rovo agent, MCP tools
 and Rovo skill on one gate. The safe fallback is a Linked context
 panel reading links stored on the Jira issue itself, including a
@@ -144,7 +144,6 @@ on 4 of 23 non duplicates, precedent linking found all 5. The flag
 is a proposal for the approver to confirm, not a finding.
 
 Pricing is proposed and untested: free up to 10 users, then
-USD 1.50 per user per month for 11 to 100 users. There is no
-Marketplace listing today.
+USD 1.50 per user per month for 11 to 100 users. The Marketplace listing is submitted and pending review.
 
 Measured machine timing, 20 December 2026 local run: scanning 40 issues took 20 ms median; classifying one issue took 0.03 to 20.4 ms depending on decision memory size; live approved write receipt was about 2 to 3 seconds. Human time saved remains modelled at 4.35 minutes per typical issue, not measured with a real team.
