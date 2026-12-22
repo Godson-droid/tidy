@@ -7,9 +7,9 @@ write held for a named human approver.**
 | --- | --- |
 | What | Precedent cited Jira triage: rubric call, quoted past decision, contradiction flag |
 | Safety | No write before a named approver who is not the requester decides; freeze blocks writes; agents propose inertly, no tool can approve |
-| Proof | TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec, rescan: KAN-5 cites KAN-4 at 92 percent, writes held |
+| Proof | Customer pilot 22 Dec, fresh site tidy-pilot-team-20261222 disclosed (newly created, not a pre-existing backlog): KAN scan 11 checked in 521 ms, George second approver decided n=11 in 76.5 seconds, 10 approved and 1 rejected, receipts verified in decision log and on KAN-1/KAN-4, KAN-2 unchanged after rejection; TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec, rescan: KAN-5 cites KAN-4 at 92 percent, writes held |
 | Evidence | Held out real backlogs first: Kafka plus 8.5, Flink plus 11.0, intervals exclude zero; Spark negative published; seeded 46.4 to 92.9 labelled synthetic |
-| Limits | No customer pilot, adoption or revenue; 15 asks, zero replies; impact modelled; Marketplace pending |
+| Limits | Customer pilot 22 Dec on fresh site tidy-pilot-team-20261222 (disclosed: newly created site, not a pre-existing backlog): n=11 decisions, 10 approved, 1 rejected, George second approver, 76.5 seconds; no adoption or revenue claimed; impact modelled; Marketplace pending |
 | Try it | Four steps, no shared credentials: install Tidy Judge, open Apps, enter project key, Run judge demo once. Second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
 | Best Agents | The agent that cannot approve its own work: Rovo, MCP and skill propose inertly, a named human decides, override becomes precedent |
 | Watch | https://youtu.be/DcsmLs1Qaug · Production 3.7.0 · 349 tests · five scopes |
