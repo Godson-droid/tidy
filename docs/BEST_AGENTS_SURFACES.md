@@ -22,7 +22,7 @@ The approval inbox shows this stack in the agent panel under "How
 agents reach Tidy", beside the tool calls and the approval state, so a
 judge sees the boundary where the decision happens rather than only on
 the submission page. The panel listing is live in production
-2.13.0.
+2.16.0.
 
 Four scopes only, unchanged by this stack:
 
@@ -75,7 +75,7 @@ approver sees. Confluence page content is never read, no graph query
 runs, and only plain https links render. A scan carries issue and
 description links from its one search call; remote links load lazily
 for the selected issue, and if that read fails the panel says so
-instead of failing triage. This panel is live in production 2.13.0, and no Teamwork Graph claim is made for it.
+instead of failing triage. This panel is live in production 2.16.0, and no Teamwork Graph claim is made for it.
 
 Sources checked 20 December 2026:
 

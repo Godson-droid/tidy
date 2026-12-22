@@ -94,7 +94,7 @@ test("bonus doc states the Teamwork Graph verdict and its scope cost", () => {
   assert.match(bonusDoc, /Teamwork Graph verdict/);
   assert.match(bonusDoc, /read:graph:<object>:<product>/);
   assert.match(bonusDoc, /organisation admin must grant/);
-  assert.match(bonusDoc, /panel listing is live in production\s+2\.13\.0/);
+  assert.match(bonusDoc, /panel listing is live in production\s+2\.16\.0/);
   assert.ok(readme.includes("docs/BEST_AGENTS_SURFACES.md"), "README links the doc");
   assert.match(diagram, /One gate on every surface/);
   assert.match(diagram, /No agent tool can approve or apply/);
