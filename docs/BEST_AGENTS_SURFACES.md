@@ -1,5 +1,10 @@
 # Tidy agent surfaces, one bonus entered, and why Teamwork Graph is absent
 
+The Best Agents claim in one line: an agent that cannot approve its
+own work. Every agent surface proposes inertly, a named human who is
+not the requester decides, and the override reason becomes precedent
+the next proposal cites. Autonomy is deliberately capped at proposal.
+
 Bonus entered: Best Agents only. Codegeist rules allow at most one grand prize and one bonus prize, so Tidy does not claim both Rovo and MCP bonuses; MCP and skill are surfaces on the same gate, not a second bonus claim.
 
 ![Tidy Best Agents surfaces and approval gate](assets/best-agents-surfaces.svg)
@@ -55,7 +60,7 @@ reason is scope cost, not lack of interest.
    query would add install friction for context the proposal does not
    use, which is decoration, not depth.
 
-Adding graph scopes would break the four scope clean install story a
+Adding graph scopes would break the five scope clean install story a
 judge can verify in minutes, and would put an organisation admin grant
 between the judge and the first proposal. The honest trade is stated
 plainly: Tidy gives up the Teamwork Graph bonus pool and keeps the

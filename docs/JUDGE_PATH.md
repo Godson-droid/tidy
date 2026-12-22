@@ -6,6 +6,17 @@ overrides feeding memory, and a freeze switch that halts writes. This
 page is the fastest honest route through it, with what each step
 should show and what is not claimed.
 
+## Sixty second verdict
+
+1. Held out evidence: Kafka plus 8.5 and Flink plus 11.0 points,
+   intervals exclude zero. Spark negative, published. docs/BENCHMARKS.md
+2. Live loop: George overrode KAN-4 to Bug/High 22 Dec, rescan made
+   KAN-5 cite KAN-4 at 92 percent, writes held.
+3. Agent boundary: Rovo, MCP and skill can scan and propose. No tool
+   can approve, reject, override or apply. A named human decides.
+4. Limit, stated up top: no customer pilot, adoption or revenue yet.
+   15 asks, zero replies. Human saving modelled, not measured.
+
 ## Fastest route, no install
 
 Watch the canonical live demo video https://youtu.be/DcsmLs1Qaug , then read the
@@ -48,7 +59,7 @@ account approval has landed live: the main account scanned, the
 second account opened Tidy without scanning, the stored proposal
 loaded with the original requester intact, approval applied the
 writes, and the decision log recorded the approval. Self refusal and
-freeze refusal have also been exercised in the live interface. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.
+freeze refusal have also been exercised in the live interface. External sandbox proof, not a customer pilot: KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. External sandbox run completed on 22 December 2026: Tidy Judge was installed on tidy-sandbox-paul-20261220.atlassian.net, five scopes approved, judge demo run on seeded KAN issues, nine proposals waiting with six held by risk and nothing approved or written in that run; George then overrode KAN-4 to Bug/High and KAN-5 cited it as precedent. This was a seeded sandbox run, not a customer pilot. No customer adoption or revenue is claimed. Outreach is separate: 15 asks sent, zero replies so far.
 
 ## Install route on your own site
 
@@ -56,7 +67,7 @@ Use the short install page, https://godson-droid.github.io/tidy/install.html, wh
 
 
 ## Judge access
-Devpost's Try it out links include the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge install link, plus the GitHub repo. The signed link itself is too long for Devpost's Try field (255 characters), so it is also in Devpost Additional info and in the README. To try Tidy, install it on a Jira Cloud site you administer, open Apps > Tidy, enter a project key, and press Run judge demo once. No shared credentials are needed. The one-atlas demo site above is invite-only, not public self-serve, so judges without an invite should use this install route. The app requests exactly five scopes: read:jira-work, write:jira-work,
+Devpost's Try it out links include the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge install link, plus the GitHub repo. The signed link itself is too long for Devpost's Try field (255 characters), so it is also in Devpost Additional info and in the README. To try Tidy, install it on a Jira Cloud site you administer, open Apps > Tidy Judge, enter a project key, and press Run judge demo once. That is the whole install friction: one signed link, five scopes shown before grant, no shared credentials, no server outside Atlassian. No shared credentials are needed. The one-atlas demo site above is invite-only, not public self-serve, so judges without an invite should use this install route. The app requests exactly five scopes: read:jira-work, write:jira-work,
 read:jira-user, storage:app and report:personal-data. It makes no calls to servers outside Atlassian and stores proposals, decisions and the decision log in
 Forge app storage inside your site. See PRIVACY.md.
 
@@ -75,9 +86,7 @@ the real issue keys: seeded and scanned, a second named person
 overrides the weak checkout call, because the person who pressed is
 the requester and cannot decide their own proposals, rescan, and the
 similar follow up report cites that decision. Pressing Run judge
-demo again after the override performs that rescan itself. This one
-press flow is in the repository and lands with the next production
-deploy; production 3.4.0 carries the one press judge demo.
+demo again after the override performs that rescan itself. This one press flow is live in production 3.4.0.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an

@@ -7,6 +7,28 @@ the code version they measured and are labelled as such where they appear.
 
 Production 3.4.0, 348 tests, five scopes.
 
+Read held out first. The claim that matters is preregistered gain on real
+Apache backlogs the classifier never tuned on, with the Spark negative
+published beside the wins. Seeded synthetic figures are a mechanism
+check, labelled as such, never the headline.
+
+
+## Held out real Apache backlogs, preregistered, frozen precedent arm
+
+Dataset type: held out real backlog, time split. Do not quote these as seeded results.
+
+| Project | Held out issues | Rubric | Frozen | Gain, interval |
+| --- | --- | --- | --- | --- |
+| Spark | 327 | 35.8 percent | 32.4 percent | negative, no gain |
+| Kafka | 200 | 49.0 percent | 57.5 percent | plus 8.5, 1.5 to 15.0, excludes zero |
+| Flink | 200 | 51.5 percent | 62.5 percent | plus 11.0, 4.5 to 16.5, excludes zero |
+| Cassandra | 200 | 47.0 percent | 52.5 percent | plus 5.5, minus 0.5 to 12.0, includes zero |
+| Hadoop | 181 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero |
+
+Kafka, Flink, Cassandra and Hadoop measured bug against feature only.
+Question and docs are unmeasured on real data. Priority accuracy stayed
+below always predicting medium on Spark, Kafka, Flink and Hadoop.
+
 ## Seeded synthetic set (not held out), 28 measured issues
 
 Dataset type: seeded synthetic. Do not quote these as held out or real backlog results.
@@ -26,22 +48,6 @@ medium, so 39.3 to 60.7 percent written and 57.1 percent exact match are the
 current claims. Do not quote 75 to 100 as a current result. Eight measured
 issues were designed to be learnable from precedent, so part of the gain is
 by construction.
-
-## Held out real Apache backlogs, preregistered, frozen precedent arm
-
-Dataset type: held out real backlog, time split. Do not quote these as seeded results.
-
-| Project | Held out issues | Rubric | Frozen | Gain, interval |
-| --- | --- | --- | --- | --- |
-| Spark | 327 | 35.8 percent | 32.4 percent | negative, no gain |
-| Kafka | 200 | 49.0 percent | 57.5 percent | plus 8.5, 1.5 to 15.0, excludes zero |
-| Flink | 200 | 51.5 percent | 62.5 percent | plus 11.0, 4.5 to 16.5, excludes zero |
-| Cassandra | 200 | 47.0 percent | 52.5 percent | plus 5.5, minus 0.5 to 12.0, includes zero |
-| Hadoop | 181 | 53.0 percent | 57.5 percent | plus 4.5, minus 3.9 to 12.7, includes zero |
-
-Kafka, Flink, Cassandra and Hadoop measured bug against feature only.
-Question and docs are unmeasured on real data. Priority accuracy stayed
-below always predicting medium on Spark, Kafka, Flink and Hadoop.
 
 ## Priority shrinkage, held out HBase
 

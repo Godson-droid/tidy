@@ -8,9 +8,10 @@ write held for a named human approver.**
 | What | Precedent cited Jira triage: rubric call, quoted past decision, contradiction flag |
 | Safety | No write before a named approver who is not the requester decides; freeze blocks writes; agents propose inertly, no tool can approve |
 | Proof | TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec, rescan: KAN-5 cites KAN-4 at 92 percent, writes held |
-| Evidence | Seeded category 46.4 to 92.9 percent with precedent on; held out Kafka plus 8.5, Flink plus 11.0 excluding zero; Spark negative, published |
+| Evidence | Held out real backlogs first: Kafka plus 8.5, Flink plus 11.0, intervals exclude zero; Spark negative published; seeded 46.4 to 92.9 labelled synthetic |
 | Limits | No customer pilot, adoption or revenue; 15 asks, zero replies; impact modelled; Marketplace pending |
-| Try it | Install Tidy Judge, Run judge demo, second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
+| Try it | Four steps, no shared credentials: install Tidy Judge, open Apps, enter project key, Run judge demo once. Second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
+| Best Agents | The agent that cannot approve its own work: Rovo, MCP and skill propose inertly, a named human decides, override becomes precedent |
 | Watch | https://youtu.be/DcsmLs1Qaug · Production 3.4.0 · 348 tests · five scopes |
 
 Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
@@ -46,7 +47,7 @@ Install for judging from the short install page, https://godson-droid.github.io/
 Proof in 30 seconds:
 
 - Live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added.
-- Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
+- External sandbox proof, not a customer pilot: KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied.
 - Self approval refusal and freeze refusal were verified live in the interface.
 - Seeded synthetic category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered held out real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
 - George override proof, 22 Dec: KAN-4 was overridden by George to Bug/High at 2026-12-22T09:32:09Z (reason: Checkout failure blocks payment); after a rescan, KAN-5 cites KAN-4 as precedent at 92% confidence as a duplicate of KAN-4, with its proposed writes held.
@@ -99,7 +100,7 @@ The linked context panel is the safe fallback for graph context: it
 reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
-surface. It is in this repository and lands with the next production
+surface. It is live in production
 deploy; production 3.4.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is

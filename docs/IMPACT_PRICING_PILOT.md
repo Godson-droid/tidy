@@ -217,7 +217,7 @@ Teamwork Graph, rejected for this deadline: it needs new per object
 graph scopes, organisation admin approval at install, a paid plan with
 Rovo for the graph to return anything, curated GraphQL queries against
 a Preview API, and new code whose routing value for triage is unproven.
-That breaks the four scope clean install story judges can verify in
+That breaks the five scope clean install story judges can verify in
 three minutes and adds the exact friction the judge recipe removes.
 Depth wins here without argument.
 

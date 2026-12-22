@@ -25,8 +25,7 @@ Computation is not the cost of triage. Human review is.
 ## Developer rehearsal, labelled
 
 The genuine live recording published 22 December
-(https://youtu.be/abCG4tO1Lu4, 2 minutes 14 seconds, cut from 193
-seconds of raw phone capture) shows the developer driving the full
+(https://youtu.be/DcsmLs1Qaug, genuine live Jira recording) shows the developer driving the full
 loop by hand inside Jira: scan, proposal review with precedent cited,
 freeze on and off, decision log. That is a timed developer rehearsal
 by the person who built it. It is not an external user, not a
@@ -80,3 +79,15 @@ median and range per arm and paired differences, never a mean alone.
 Publish the scorecard verbatim including where Tidy loses. Until that
 run lands, human saving is modelled and labelled modelled everywhere
 it appears.
+
+
+## Second account timed review, protocol ready today
+
+George, the second named account on the external sandbox, can run the
+remaining waiting proposals as a timed batch: start timer on opening
+each proposal, stop on recorded decision, note agree or override and
+reason. Report median, range, override share and n, labelled second
+account sandbox rehearsal, never customer timing. Falsification stays:
+median over 2 minutes or overrides over 50 percent after ten decisions
+breaks the modelled saving. Until that batch or a customer pilot
+lands, human saving remains modelled.
