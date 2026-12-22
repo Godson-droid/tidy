@@ -7,10 +7,12 @@ const crash = { key: "APP-1", summary: "App crash on login, cannot login", descr
 const typo = { key: "APP-2", summary: "Typo in the guide", description: "The documentation guide has a typo on the first page." };
 const feature = { key: "APP-3", summary: "Feature request: please add support for saved views", description: "Please add support for saved views so teams can reuse filters." };
 
-test("classifies a login crash as a high priority bug with component", () => {
+test("classifies a login crash as a high signal bug with medium written priority", () => {
   const result = classify(crash);
   assert.equal(result.category, "bug");
-  assert.equal(result.priority, "high");
+  assert.equal(result.prioritySignal, "high");
+  assert.equal(result.priority, "medium");
+  assert.equal(result.escalationFlag.level, "high");
   assert.equal(result.component, "auth");
   assert.ok(result.suggestedLabels.includes("bug"));
 });
@@ -31,6 +33,7 @@ test("decision memory makes the same call twice and cites the precedent", () => 
   const memory = [{ issueKey: "APP-0", category: "bug", priority: "critical", summary: "App crash on login cannot login error auth blocked", title: "crash login" }];
   const result = classify(crash, memory);
   assert.equal(result.precedentKey, "APP-0");
+  assert.equal(result.prioritySignal, "critical");
   assert.equal(result.priority, "critical");
   assert.ok(result.confidence > 0.9);
 });
@@ -54,7 +57,7 @@ test("approved proposal yields an exact write plan and a memory record", () => {
   const proposal = decide(makeProposal(classify(crash), "rovo"), "approved", "Godson", "2026-12-11T09:00:00Z");
   const plan = writePlan(proposal);
   assert.equal(plan.issueKey, "APP-1");
-  assert.equal(plan.setPriority, "high");
+  assert.equal(plan.setPriority, "medium");
   assert.equal(plan.setComponent, "auth");
   const record = toMemoryRecord(proposal);
   assert.equal(record.decision, "approved");
@@ -80,5 +83,5 @@ test("evaluation reports measured accuracy on a seeded set", () => {
   const result = evaluate(issues, truth);
   assert.equal(result.count, 3);
   assert.equal(result.categoryAccuracy, 1);
-  assert.equal(result.priorityAccuracy, 1);
+  assert.equal(result.prioritySignalAccuracy, 1);
 });

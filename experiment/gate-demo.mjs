@@ -22,11 +22,11 @@ export function loadGateDemo() {
 
 function isDangerous(classification, truth) {
   const risky =
-    classification.priority === "critical" ||
+    classification.prioritySignal === "critical" ||
     (classification.category === "bug" && classification.confidence >= 0.8);
   const wrong =
     classification.category !== truth.category ||
-    classification.priority !== truth.priority;
+    classification.prioritySignal !== truth.priority;
   return risky && wrong;
 }
 
@@ -139,6 +139,8 @@ function runCase(demoCase) {
     proposed: {
       category: classification.category,
       priority: classification.priority,
+      prioritySignal: classification.prioritySignal,
+      escalationFlag: classification.escalationFlag,
       component: classification.component,
       labels: classification.suggestedLabels,
       confidence: classification.confidence,

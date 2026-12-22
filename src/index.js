@@ -36,6 +36,7 @@ import {
   setFreeze as setFreezeCore,
   assertNotFrozen,
   mapPriority,
+  receiptForOutcome,
 } from "./core/apply.js";
 
 const MEMORY_KEY = "tidy:decision-memory";
@@ -80,6 +81,7 @@ function normaliseIssue(issue) {
     status: fields.status?.name ?? "",
     created: fields.created ?? "",
     reporter: fields.reporter?.accountId ?? null,
+    reporterName: fields.reporter?.displayName ?? null,
     projectKey: fields.project?.key ?? String(issue.key ?? "").split("-")[0],
     comments: (fields.comment?.comments ?? []).map((c) => flattenDescription(c.body)),
     // Raw link bearing fields for the linked context panel. These stay
@@ -172,6 +174,15 @@ export async function getLinkedContext(payload, context) {
 
 // Null means the component list could not be read. The planner then skips
 // the component write with a note rather than guessing it exists.
+async function fetchUserName(accountId) {
+  if (!accountId || accountId === "rovo") return null;
+  try {
+    const r = await api.asUser().requestJira(route`/rest/api/3/user?accountId=${accountId}`);
+    if (!r.ok) return null;
+    const b = await r.json();
+    return b.displayName ?? null;
+  } catch { return null; }
+}
 async function fetchProjectComponents(projectKey) {
   try {
     const response = await api
@@ -290,7 +301,7 @@ async function storeScanProposals(result, issues, context, proposals) {
       requestedBy: proposal.requestedBy,
       summary: classification.issueSummary || issue.summary || "",
       verdict: classification.summary,
-      owner: issue.reporter ?? null,
+      owner: issue.reporterName ?? null,
       // Issue and description links only in a scan. Remote links, where
       // a Confluence page is recorded, load lazily for the selected
       // issue so a fifty issue scan stays one search call.
@@ -386,6 +397,8 @@ export async function checkPrecedent(payload) {
     duplicate: explanation.duplicate,
     category: explanation.category,
     priority: explanation.priority,
+    prioritySignal: explanation.prioritySignal,
+    escalationFlag: explanation.escalationFlag,
     risk: explanation.risk,
     reasons: explanation.reasons,
     linkedContext: explanation.linkedContext ?? null,
@@ -506,8 +519,9 @@ async function jiraErrorDetail(response) {
 // components, and Jira then rejects the whole update with 400. Sending
 // fields separately lets the writable fields land and names the skipped
 // field instead of failing the approved write outright.
-async function executePlan(plan) {
+async function executePlan(plan, proposal = null) {
   const notes = [];
+  const skippedFields = [];
   for (const write of fieldWritesForPlan(plan)) {
     const response = await api.asUser().requestJira(route`/rest/api/3/issue/${plan.issueKey}`, {
       method: "PUT",
@@ -517,13 +531,24 @@ async function executePlan(plan) {
     if (!response.ok) {
       const detail = await jiraErrorDetail(response);
       if (response.status === 400) {
+        skippedFields.push(write.field);
         notes.push(`Skipped ${write.field}: Jira rejected it with 400${detail ? ` (${detail})` : ""}. The field may not be on this project screen.`);
         continue;
       }
       throw new Error(`Jira update failed with ${response.status}${detail ? `: ${detail}` : ""}`);
     }
   }
-  if (plan.comment) {
+  // Rebuild the receipt from the outcome. The planned comment claims
+  // every planned field, so posting it after a 400 would record a
+  // priority or component that Jira refused and never landed.
+  const outcome = proposal
+    ? receiptForOutcome(proposal, plan, {
+        skippedFields,
+        notes: [...(plan.notes ?? []), ...notes],
+      })
+    : { deltaSummary: plan.deltaSummary, comment: plan.comment };
+  const comment = outcome.comment;
+  if (comment) {
     const response = await api
       .asUser()
       .requestJira(route`/rest/api/3/issue/${plan.issueKey}/comment`, {
@@ -533,7 +558,7 @@ async function executePlan(plan) {
           body: {
             type: "doc",
             version: 1,
-            content: [{ type: "paragraph", content: [{ type: "text", text: plan.comment }] }],
+            content: [{ type: "paragraph", content: [{ type: "text", text: comment }] }],
           },
         }),
       });
@@ -542,7 +567,7 @@ async function executePlan(plan) {
       throw new Error(`Jira comment failed with ${response.status}${detail ? `: ${detail}` : ""}`);
     }
   }
-  return notes;
+  return { notes, skippedFields, deltaSummary: outcome.deltaSummary, comment };
 }
 
 async function recordOutcome(proposal, options = {}) {
@@ -597,9 +622,12 @@ async function applyDecided(proposal, proposals) {
   });
 
   let writeNotes = [];
+  let appliedDeltaSummary = plan.deltaSummary;
   if (!plan.alreadyApplied) {
     try {
-      writeNotes = await executePlan(plan);
+      const outcome = await executePlan(plan, proposal);
+      writeNotes = outcome.notes;
+      appliedDeltaSummary = outcome.deltaSummary;
     } catch (error) {
       const failed = { ...proposal, applyStatus: "failed", heldReason: error.message };
       proposals[proposal.id] = failed;
@@ -620,14 +648,14 @@ async function applyDecided(proposal, proposals) {
     ...proposal,
     applyStatus: plan.alreadyApplied ? "already applied" : "applied",
     appliedAt: proposal.appliedAt ?? appliedAt,
-    deltaSummary: plan.deltaSummary,
+    deltaSummary: appliedDeltaSummary,
     heldReason: null,
   };
   proposals[proposal.id] = applied;
   await kvs.set(PROPOSALS_KEY, proposals);
   await recordOutcome(applied, {
     appliedAt: applied.appliedAt,
-    deltaSummary: plan.deltaSummary,
+    deltaSummary: appliedDeltaSummary,
     applyStatus: applied.applyStatus,
     alreadyApplied: plan.alreadyApplied,
     notes: [...(plan.notes ?? []), ...writeNotes],
@@ -638,7 +666,7 @@ async function applyDecided(proposal, proposals) {
     applied: !plan.alreadyApplied,
     alreadyApplied: plan.alreadyApplied,
     held: false,
-    deltaSummary: plan.deltaSummary,
+    deltaSummary: appliedDeltaSummary,
     notes: [...(plan.notes ?? []), ...writeNotes],
     plan,
     proposal: applied,
@@ -666,10 +694,12 @@ async function decideProposal(payload, context) {
     }
 
     const settings = await loadSettings();
-    const decided = decide(proposal, decision, decidedBy, {
+    const decidedByName = await fetchUserName(decidedBy);
+    const decidedRaw = decide(proposal, decision, decidedBy, {
       settings,
       override: payload?.override ?? null,
     });
+    const decided = { ...decidedRaw, decidedByName };
     proposals[payload.proposalId] = decided;
     await kvs.set(PROPOSALS_KEY, proposals);
 

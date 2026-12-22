@@ -52,7 +52,8 @@ test("a moderate precedent match is cited but does not override a clear rubric c
   assert.ok(result.precedent.matchScore < PRECEDENT_STRONG_MATCH);
   assert.equal(result.precedentApplied, false);
   assert.equal(result.category, "bug");
-  assert.equal(result.priority, "high");
+  assert.equal(result.priority, "medium");
+  assert.equal(result.prioritySignal, "high");
   assert.equal(result.contradiction.flagged, true);
   assert.ok(result.contradiction.fields.includes("category"));
   assert.match(result.contradiction.message, /rubric call is proposed/);
@@ -124,7 +125,8 @@ test("a moderate precedent that agrees on category does not carry its priority o
   assert.equal(result.precedentApplied, true);
   assert.equal(result.precedentPriorityApplied, false);
   assert.equal(result.category, "bug");
-  assert.equal(result.priority, "high");
+  assert.equal(result.priority, "medium");
+  assert.equal(result.prioritySignal, "high");
   assert.match(result.contradiction.message, /rubric priority is kept/);
   assert.ok(result.reasons.some((r) => r.includes("rubric priority is kept")));
 });
@@ -155,7 +157,8 @@ test("a moderate precedent overrides a weak category but not explicit priority w
   assert.equal(result.precedentApplied, true);
   assert.equal(result.precedentPriorityApplied, false);
   assert.equal(result.category, "docs");
-  assert.equal(result.priority, "high");
+  assert.equal(result.priority, "medium");
+  assert.equal(result.prioritySignal, "high");
 });
 
 test("precedent priority disposition is exact at the strong match bar", () => {
@@ -219,6 +222,7 @@ test("override learning still works when the first call was weak", () => {
   assert.equal(learned.precedent.issueKey, "KAN-4");
   assert.equal(learned.precedentApplied, true);
   assert.equal(learned.category, "bug");
+  assert.equal(learned.prioritySignal, "high");
   assert.equal(learned.priority, "high");
 });
 
@@ -446,7 +450,7 @@ test("an approved plan on a legacy project carries the legacy name into the writ
     summary: "App crash on login, cannot login",
     description: "Every user hits a crash and cannot login. Error 500 in the auth flow.",
   };
-  const decided = decide(makeProposal(classify(crash), "rovo"), "approved", "account:amy");
+  const decided = decide(makeProposal(classify(crash), "rovo"), "override", "account:amy", { override: { priority: "high" } });
   const plan = planApply(
     { labels: [], priority: "Major", components: [], comments: [] },
     decided,

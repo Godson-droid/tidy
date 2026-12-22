@@ -65,6 +65,7 @@ test("after an override the similar sample cites it and follows it", () => {
   assert.equal(call.precedentKey, "DEMO-1");
   assert.equal(call.precedentApplied, true);
   assert.equal(call.category, "bug");
+  assert.equal(call.prioritySignal, "high");
   assert.equal(call.priority, "high");
   assert.equal(call.contradiction.flagged, true);
 });
@@ -80,7 +81,8 @@ test("clear samples read as their intended categories", () => {
   assert.equal(classify(issues[6], [], { queue: issues }).category, "docs");
   assert.equal(classify(issues[6], [], { queue: issues }).priority, "low");
   assert.equal(classify(issues[7], [], { queue: issues }).category, "question");
-  assert.equal(classify(issues[8], [], { queue: issues }).priority, "critical");
+  assert.equal(classify(issues[8], [], { queue: issues }).prioritySignal, "critical");
+  assert.equal(classify(issues[8], [], { queue: issues }).priority, "medium");
 });
 
 test("seeding refuses a malformed project key and an unnamed presser", async () => {

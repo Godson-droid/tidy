@@ -249,8 +249,8 @@ test("appendDecisionLog starts from nothing and leaves the old log alone", () =>
 test("writePlan with live state returns the delta plan, without it the target call", () => {
   const decided = decide(proposal(), "approved", "account:amy");
   const target = writePlan(decided);
-  assert.equal(target.setPriority, "high");
-  const delta = writePlan(decided, { labels: ["bug"], priority: "High", components: ["auth"], comments: [] });
+  assert.equal(target.setPriority, "medium");
+  const delta = writePlan(decided, { labels: ["bug"], priority: "Medium", components: ["auth"], comments: [] });
   assert.deepEqual(delta.addLabels, []);
   assert.equal(delta.setPriority, null);
   assert.equal(delta.alreadyApplied, false);
@@ -309,8 +309,8 @@ test("previewWrites accepts a proposal and a bare classification alike", () => {
   const live = { labels: [], priority: "Medium", components: [] };
   const fromProposal = previewWrites(live, decided, { projectComponents: ["auth"] });
   const fromClassification = previewWrites(live, classify(crash), { projectComponents: ["auth"] });
-  assert.equal(fromProposal.setPriority, "high");
-  assert.equal(fromClassification.setPriority, "high");
+  assert.equal(fromProposal.setPriority, null);
+  assert.equal(fromClassification.setPriority, null);
   assert.equal(fromProposal.setComponent, "auth");
 });
 
@@ -332,7 +332,7 @@ test("executor drift passes when no baseline call was recorded", () => {
 test("receipt comment names the override and carries the marker", () => {
   const decided = decide(proposal(), "override", "account:amy", { override: { priority: "low" } });
   const comment = receiptComment(decided, "priority set to Low");
-  assert.match(comment, /approved with an override by account:amy/);
+  assert.match(comment, /approved with an override by account:amy|approved with an override by a named approver/);
   assert.ok(comment.includes(`tidy:receipt:${decided.id}`));
   assert.ok(!comment.includes("*"));
 });

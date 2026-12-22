@@ -18,9 +18,9 @@
     "precedentOff": {
       "measured": 28,
       "categoryCorrect": 13,
-      "priorityCorrect": 21,
+      "priorityCorrect": 11,
       "componentCorrect": 28,
-      "exactMatch": 13,
+      "exactMatch": 6,
       "dangerousWritesHeld": 0,
       "duplicatesTotal": 5,
       "duplicatesCaught": 0,
@@ -35,10 +35,10 @@
     "precedentOn": {
       "measured": 28,
       "categoryCorrect": 26,
-      "priorityCorrect": 28,
+      "priorityCorrect": 17,
       "componentCorrect": 28,
-      "exactMatch": 26,
-      "dangerousWritesHeld": 0,
+      "exactMatch": 16,
+      "dangerousWritesHeld": 3,
       "duplicatesTotal": 5,
       "duplicatesCaught": 4,
       "duplicateFlagsOnNonDuplicates": 4,
@@ -47,7 +47,7 @@
       "precedentCited": 13,
       "contradictionsFlagged": 13,
       "precedentSubsetTotal": 8,
-      "precedentSubsetExactMatch": 8
+      "precedentSubsetExactMatch": 6
     }
   },
   "perIssue": {
@@ -127,7 +127,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "mobile",
           "confidence": 0.4,
           "precedentKey": null,
@@ -169,7 +169,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "reporting",
           "confidence": 0.4,
           "precedentKey": null,
@@ -337,7 +337,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "critical",
+          "priority": "medium",
           "component": "api",
           "confidence": 0.62,
           "precedentKey": null,
@@ -358,7 +358,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "critical",
+          "priority": "medium",
           "component": "mobile",
           "confidence": 0.62,
           "precedentKey": null,
@@ -400,7 +400,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "feature",
-          "priority": "low",
+          "priority": "medium",
           "component": "reporting",
           "confidence": 0.62,
           "precedentKey": null,
@@ -463,7 +463,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "reporting",
           "confidence": 0.62,
           "precedentKey": null,
@@ -484,7 +484,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "billing",
           "confidence": 0.62,
           "precedentKey": null,
@@ -505,7 +505,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "unassigned",
           "confidence": 0.4,
           "precedentKey": null,
@@ -526,7 +526,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "auth",
           "confidence": 0.62,
           "precedentKey": null,
@@ -631,7 +631,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "unassigned",
           "confidence": 0.4,
           "precedentKey": null,
@@ -675,13 +675,13 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "billing",
           "confidence": 0.92,
           "precedentKey": "GT2",
           "duplicateKey": null,
           "contradictionFlagged": true,
-          "dangerousWriteHeld": false
+          "dangerousWriteHeld": true
         }
       },
       {
@@ -738,13 +738,13 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "auth",
           "confidence": 0.92,
           "precedentKey": "GT5",
           "duplicateKey": null,
           "contradictionFlagged": true,
-          "dangerousWriteHeld": false
+          "dangerousWriteHeld": true
         }
       },
       {
@@ -822,13 +822,13 @@
         "duplicateOf": 8,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "search",
           "confidence": 0.92,
           "precedentKey": "GT9",
           "duplicateKey": null,
           "contradictionFlagged": true,
-          "dangerousWriteHeld": false
+          "dangerousWriteHeld": true
         }
       },
       {
@@ -927,7 +927,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "critical",
+          "priority": "medium",
           "component": "api",
           "confidence": 0.62,
           "precedentKey": null,
@@ -948,7 +948,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "critical",
+          "priority": "medium",
           "component": "mobile",
           "confidence": 0.62,
           "precedentKey": null,
@@ -990,7 +990,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "feature",
-          "priority": "low",
+          "priority": "medium",
           "component": "reporting",
           "confidence": 0.62,
           "precedentKey": null,
@@ -1053,7 +1053,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "reporting",
           "confidence": 0.62,
           "precedentKey": null,
@@ -1074,7 +1074,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "billing",
           "confidence": 0.62,
           "precedentKey": null,
@@ -1095,7 +1095,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "unassigned",
           "confidence": 0.4,
           "precedentKey": null,
@@ -1116,7 +1116,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "bug",
-          "priority": "high",
+          "priority": "medium",
           "component": "auth",
           "confidence": 0.62,
           "precedentKey": null,
@@ -1221,7 +1221,7 @@
         "duplicateOf": null,
         "proposal": {
           "category": "other",
-          "priority": "low",
+          "priority": "medium",
           "component": "unassigned",
           "confidence": 0.4,
           "precedentKey": null,

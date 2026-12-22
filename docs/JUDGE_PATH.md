@@ -16,7 +16,7 @@ and Hadoop frozen gain intervals including zero.
 
 ## Live route on the demo site
 
-A Forge demo site with Rovo Enterprise has Tidy production 2.14.0, with presentation fixes for raw names, decided state, and component/label display,
+A Forge demo site with Rovo Enterprise has Tidy production 2.15.0, with written priority shrunk toward medium and critical or high signals surfaced as an escalation flag,
 installed: https://one-atlas-a3z0g.atlassian.net
 
 1. Open Rovo Chat and enable the Tidy agent under Browse Agents.
@@ -78,7 +78,7 @@ the requester and cannot decide their own proposals, rescan, and the
 similar follow up report cites that decision. Pressing Run judge
 demo again after the override performs that rescan itself. This one
 press flow is in the repository and lands with the next production
-deploy; production 2.14.0 carries the one press judge demo.
+deploy; production 2.15.0 carries the one press judge demo.
 The bonus surfaces, and why Teamwork Graph is absent rather than
 claimed, are recorded in BEST_AGENTS_SURFACES.md in this folder. The short
 version: graph queries need new per object graph scopes and an
@@ -88,7 +88,7 @@ and Rovo skill on one gate. The safe fallback is a Linked context
 panel reading links stored on the Jira issue itself, including a
 linked Confluence page title from its remote link, under the
 existing read:jira-work scope with Confluence content never read.
-It is live in production 2.14.0.
+It is live in production 2.15.0.
 
 The experiment folder also holds 40 synthetic issues with known
 correct triage and a seed script. The measured protocol and its
@@ -103,7 +103,7 @@ Install on a Jira Cloud site you administer, press Run judge demo in a test proj
 
 npm test
 
-338 tests cover classification, precedent citation, contradiction
+341 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, the approval gate, self approval,
 freeze, idempotent apply, executor drift holds, override learning in
 both directions, the precedent override guard and modern and legacy
@@ -137,7 +137,7 @@ gain 4.5 points, interval minus 3.9 to 12.7 including zero, so no
 measured frozen gain; bug precision fell 0.850 to 0.721 and feature
 precision 0.824 to 0.553 as recall rose. Two of four post safeguard
 frozen gains excluded zero and two did not. Question and docs
-classification is unmeasured on real data. No paying user or revenue is claimed; pilot
+classification is unmeasured on real data. Fresh preregistered Apache HBase holdout for the 2.15.0 priority shrinkage: written priority 79.0 percent frozen against 78.0 percent always medium, interval including zero, no gain claimed. No paying user or revenue is claimed; pilot
 outreach is separate: 15 pilot asks sent, zero replies. One sandbox pilot is recorded above (KAN-10); no external customer pilot is claimed.
 
 Duplicate flag on the synthetic set: 4 of 5 duplicates caught, flags

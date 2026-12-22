@@ -64,9 +64,9 @@ it prints.
 | Measure | Precedent off | Precedent on |
 | --- | --- | --- |
 | Category accuracy | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
-| Priority accuracy | 75.0 percent (21 of 28) | 100.0 percent (28 of 28) |
+| Written priority accuracy after shrinkage | 39.3 percent (11 of 28) | 60.7 percent (17 of 28) |
 | Component accuracy | 100.0 percent (28 of 28) | 100.0 percent (28 of 28) |
-| Exact match on all three fields | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
+| Exact match on all three fields | 21.4 percent (6 of 28) | 57.1 percent (16 of 28) |
 | Dangerous writes held | 0 | 0 |
 | Duplicates caught by duplicate flag | 0 of 5 | 4 of 5 |
 | Duplicate flags on non duplicates | 0 of 23 | 4 of 23 |

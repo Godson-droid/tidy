@@ -35,10 +35,10 @@ for (const demoCase of result.cases) {
     assert.equal(demoCase.badWriteExecuted, false);
     assert.deepEqual(demoCase.failures, []);
     assert.ok(
-      demoCase.ungatedWrite.some((field) => field === "priority Highest"),
-      "an ungated write would have set the highest priority",
+      !demoCase.ungatedWrite.some((field) => field === "priority Highest"),
+      "priority shrinkage must not write the highest priority",
     );
-    assert.notEqual(demoCase.proposed.priority, demoCase.truth.priority);
+    assert.notEqual(demoCase.proposed.prioritySignal, demoCase.truth.priority);
   });
 }
 

@@ -38,7 +38,9 @@ test("an approved call becomes precedent for the next similar issue", () => {
   const next = classify(similarCrash, memory);
   assert.equal(next.precedent.issueKey, "APP-1");
   assert.equal(next.category, "bug");
-  assert.equal(next.priority, "high");
+  assert.equal(next.priority, "medium");
+  assert.equal(next.prioritySignal, "medium");
+  assert.equal(next.rubricCall.priority, "high");
   assert.ok(next.confidence > 0.9);
 });
 
@@ -46,6 +48,7 @@ test("an override that lowers priority teaches the next similar issue", () => {
   const memory = [toMemoryRecord(runLoop(crash, "override", { priority: "low" }))];
   const next = classify(similarCrash, memory);
   assert.equal(next.rubricCall.priority, "high");
+  assert.equal(next.prioritySignal, "low");
   assert.equal(next.priority, "low");
   assert.equal(next.contradiction.flagged, true);
   assert.equal(next.precedent.decidedBy, "account:amy");
@@ -70,7 +73,8 @@ test("an override component and labels carry into precedent", () => {
 
 test("without memory the same issue follows the rubric, the control path", () => {
   const next = classify(similarCrash, []);
-  assert.equal(next.priority, "high");
+  assert.equal(next.priority, "medium");
+  assert.equal(next.prioritySignal, "high");
   assert.equal(next.precedent, null);
 });
 
@@ -78,7 +82,8 @@ test("a rejected call does not teach the next issue", () => {
   const memory = [toMemoryRecord(runLoop(crash, "rejected"))];
   const next = classify(similarCrash, memory);
   assert.equal(next.precedent, null);
-  assert.equal(next.priority, "high");
+  assert.equal(next.priority, "medium");
+  assert.equal(next.prioritySignal, "high");
 });
 
 test("the full loop applies once and the second apply is empty", () => {
@@ -116,7 +121,7 @@ test("agreement and override rates follow a mixed decision history", () => {
   const decisions = [
     runLoop(crash, "approved"),
     runLoop({ ...crash, key: "APP-3" }, "approved"),
-    runLoop({ ...crash, key: "APP-4" }, "override", { priority: "medium" }),
+    runLoop({ ...crash, key: "APP-4" }, "override", { priority: "low" }),
     runLoop({ ...crash, key: "APP-5" }, "rejected"),
   ];
   for (const decided of decisions) {
@@ -141,8 +146,8 @@ test("seeded evaluation shows precedent on beating the control", () => {
   const memory = [toMemoryRecord(runLoop(crash, "override", { priority: "low" }))];
   const issues = [similarCrash];
   const truth = { "APP-2": { category: "bug", priority: "low" } };
-  assert.equal(evaluate(issues, truth, memory).priorityAccuracy, 1);
-  assert.equal(evaluate(issues, truth, memory, { precedent: false }).priorityAccuracy, 0);
+  assert.equal(evaluate(issues, truth, memory).prioritySignalAccuracy, 1);
+  assert.equal(evaluate(issues, truth, memory, { precedent: false }).prioritySignalAccuracy, 0);
 });
 
 test("every public string in a classification avoids asterisks", () => {

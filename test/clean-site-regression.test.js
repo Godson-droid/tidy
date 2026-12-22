@@ -52,14 +52,14 @@ test("override to bug high writes labels and priority, receipt states final call
   assert.deepEqual(decided.finalCall.labels, ["bug"]);
   assert.equal(decided.overrideReason, "customers cannot stay signed in");
   const plan = planApply(live, decided, noComponents);
-  assert.deepEqual(plan.addLabels, ["bug"]);
-  assert.deepEqual(plan.mergedLabels, ["team:web", "bug"]);
+  assert.deepEqual(plan.addLabels, ["bug", "component-auth"]);
+  assert.deepEqual(plan.mergedLabels, ["team:web", "bug", "component-auth"]);
   assert.equal(plan.setPriority, "high");
   assert.equal(plan.setPriorityName, "High");
   assert.equal(plan.skippedComponent, "auth");
   assert.match(plan.comment, /Final call: high priority bug for auth/);
   assert.match(plan.comment, /Override reason: customers cannot stay signed in/);
-  assert.match(plan.comment, /labels added bug; priority set to High/);
+  assert.match(plan.comment, /labels added bug, component-auth; priority set to High/);
   assert.match(plan.comment, /Component auth does not exist on this project/);
   assert.ok(!plan.comment.includes("medium priority other"));
 });
@@ -75,6 +75,7 @@ test("stale pending proposal refreshes to precedent call before approval", () =>
   const memory = [toMemoryRecord(first)];
   const fresh = classify(issueTwo, memory);
   assert.equal(fresh.category, "bug");
+  assert.equal(fresh.prioritySignal, "high");
   assert.equal(fresh.priority, "high");
   assert.equal(fresh.precedent.issueKey, "KAN-4");
   // KAN-5 reports the same signed out problem again, so the duplicate
@@ -91,7 +92,7 @@ test("stale pending proposal refreshes to precedent call before approval", () =>
 
   const decided = decide(refreshed, "approved", "george-account");
   const plan = planApply(live, decided, noComponents);
-  assert.deepEqual(plan.addLabels, ["bug", "duplicate"]);
+  assert.deepEqual(plan.addLabels, ["bug", "duplicate", "component-auth"]);
   assert.equal(plan.setPriority, "high");
   assert.equal(plan.isEmpty, false);
   assert.match(plan.comment, /Final call: high priority bug for auth/);
@@ -100,7 +101,7 @@ test("stale pending proposal refreshes to precedent call before approval", () =>
   assert.ok(!plan.comment.includes("medium priority other"));
 
   const preview = previewWrites(live, decided, noComponents);
-  assert.deepEqual(preview.addLabels, ["bug", "duplicate"]);
+  assert.deepEqual(preview.addLabels, ["bug", "duplicate", "component-auth"]);
   assert.equal(preview.setPriority, "high");
 });
 

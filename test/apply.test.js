@@ -9,6 +9,8 @@ import {
   hasReceipt,
   planDelta,
   planApply,
+  appliedDeltaSummary,
+  receiptForOutcome,
   previewWrites,
   checkExecutorDrift,
   defaultSettings,
@@ -66,11 +68,45 @@ test("labels already present are not written again", () => {
 });
 
 test("priority is only written when it differs, by Jira name", () => {
-  const plan = planApply(liveState, approvedProposal(), { projectComponents: ["auth"] });
+  const plan = planApply(liveState, approvedProposal({ priority: "high" }), { projectComponents: ["auth"] });
   assert.equal(plan.setPriority, "high");
   assert.equal(plan.setPriorityName, "High");
-  const same = planApply({ ...liveState, priority: "High" }, approvedProposal(), { projectComponents: ["auth"] });
+  const same = planApply({ ...liveState, priority: "High" }, approvedProposal({ priority: "high" }), { projectComponents: ["auth"] });
   assert.equal(same.setPriority, null);
+});
+
+test("a rejected priority write is not claimed in the receipt delta", () => {
+  const proposal = approvedProposal({ priority: "high" });
+  const plan = planApply(
+    { ...liveState, priority: "Minor" },
+    proposal,
+    { projectComponents: ["auth"] },
+  );
+  assert.equal(plan.setPriorityName, "Critical");
+  assert.ok(plan.comment.includes("priority set to Critical"));
+  const outcome = receiptForOutcome(proposal, plan, {
+    skippedFields: ["priority"],
+    notes: ["Skipped priority: Jira rejected it with 400."],
+  });
+  assert.equal(outcome.deltaSummary, "labels added bug; component set to auth");
+  assert.ok(!outcome.comment.includes("priority set to Critical"));
+  assert.ok(outcome.comment.includes("Skipped priority"));
+  assert.equal(appliedDeltaSummary(plan, ["priority"]), outcome.deltaSummary);
+});
+
+test("when every field write is rejected the receipt says no field changed", () => {
+  const proposal = approvedProposal({ priority: "high" });
+  const plan = planApply(liveState, proposal, { projectComponents: ["auth"] });
+  const outcome = receiptForOutcome(proposal, plan, {
+    skippedFields: ["labels", "priority", "components"],
+    notes: ["Skipped priority: Jira rejected it with 400."],
+  });
+  assert.equal(
+    outcome.deltaSummary,
+    "no field changed; Jira rejected labels, priority, components",
+  );
+  assert.ok(!outcome.comment.includes("already matched"));
+  assert.ok(!outcome.comment.includes("priority set to High"));
 });
 
 test("a component that exists on the project is written and merged", () => {
@@ -112,7 +148,7 @@ test("the first apply always leaves a receipt comment with the marker", () => {
 });
 
 test("a first apply with an empty delta still leaves the receipt", () => {
-  const settled = { labels: ["bug"], priority: "High", components: ["auth"], comments: [] };
+  const settled = { labels: ["bug"], priority: "Medium", components: ["auth"], comments: [] };
   const plan = planApply(settled, approvedProposal(), { projectComponents: ["auth"] });
   assert.equal(plan.isEmpty, true);
   assert.ok(plan.comment.includes("already matched"));
@@ -172,7 +208,7 @@ test("the freeze switch blocks the apply planner with a named error", () => {
 test("preview writes show the delta without receipt logic", () => {
   const preview = previewWrites(liveState, classify(crash), { projectComponents: ["auth"] });
   assert.deepEqual(preview.addLabels, ["bug"]);
-  assert.equal(preview.setPriorityName, "High");
+  assert.equal(preview.setPriorityName, null);
   assert.equal(preview.setComponent, "auth");
 });
 

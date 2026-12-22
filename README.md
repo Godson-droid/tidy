@@ -23,14 +23,14 @@ with a control run where precedent is off.
 
 ## Judge path, architecture and impact
 
-Production 2.14.0, submitted to Codegeist 2026. This release carries presentation fixes for raw names, decided state, and component/label display. This repository
-carries 338 tests, and the agent panel surface listing described
+Production 2.15.0, submitted to Codegeist 2026. This release shrinks written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. This repository
+carries 341 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/abCG4tO1Lu4
 
 Install publicly from the short install page, https://godson-droid.github.io/tidy/install.html, which redirects to the signed Forge sharing link: https://developer.atlassian.com/console/install/5429e5b0-a842-4355-b662-f24e6f4710a8?signature=AYABeDaVY%2Brfxt9DPxr0ruAgdu0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBj7UhzwM4ZUS5bYhaCb0AcwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNJGk8czTmM9Mb6dlQIBEIA7DIwOsg8fTNt1%2BKVEs32gdK0jt1GlktGYM%2BslO9jvoDtzaxhLmjDDcDd4XQSj8ptymOzQJgrI3%2BB8yzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHMZJk9oL%2B9BrYfaIziFHcmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMWWUNkgIENyQwoyYXAgEQgDuIVS9l4iq3xTcc85ITPWQV5KAhiRWfgI198UeTAQ8fC3%2FelAEHeMj7V5lxDwLbDL6JxjKM1klHEf3FXwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdzqOJct2L5UWY0mlNHdIMkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwfnsyiOvbiM5p%2BcwkCARCAO56WCsbBlRKvLWzxX4ZqgNJ4zctblYH2VOKQDBemzkIEDXUR%2FFNtbiR8pjJPFl%2FcUe4sBN4e0alJPtuZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOLkmOWgPMrzuKeEzDh26pj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJb7WS8yKizP6F%2BP7ddYGyGPGwtw1FvfXTQVlfd8nkNr%2FHIIHEjhVid%2Fes5ObcXlTKPG8nt%2BrjyF2obNlnmZfaacFk%3D&product=jira . The short link is in the Devpost Try it out links, and the signed link is in Devpost Additional info. Four scopes only: read:jira-work, write:jira-work, read:jira-user and storage:app. On a fresh site press Run judge demo: one press seeds nine labelled sample issues, scans them and stores the proposals, filling the approval inbox with no second scan. Then have a second named person decide, because the person who pressed is the requester and self approval is refused. The page shows the four step loop, seeded and scanned, second person overrides the weak checkout call, rescan, and the similar follow up cites that decision. Opening Tidy loads stored waiting proposals with the original requester intact, so the second approver does not scan or re-request.
 
-Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added and priority set. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded ground truth exact match rose 46.4 to 92.9 percent with precedent on; preregistered real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
+Proof in 30 seconds: live second approver proof on 20 December 2026, main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added. Pilot proof (one sandbox pilot): KAN-10 ("Typo setup guide") was approved by George as second approver, with a receipt at 2026-12-20T16:42:57Z recording Docs category, Low priority, and labels documentation and good-first-issue applied. Self approval refusal and freeze refusal were verified live in the interface. Seeded category accuracy rose 46.4 to 92.9 percent with precedent on; written priority is deliberately shrunk, so seeded exact match is 21.4 to 57.1 percent; preregistered real backlog gains were Kafka plus 8.5 and Flink plus 11.0 points excluding zero, Cassandra plus 5.5 and Hadoop plus 4.5 including zero, Spark negative, all published below.
 
 Architecture: deterministic core in src/core for triage, gate and apply; thin Forge adapter in src/index.js; Jira global page and issue panel; Forge storage for decision memory, proposals, decision log and settings; Jira REST writes run as the signed in approver only after approval. Six typed Rovo actions are exposed through rovo:mcp: scan, explain, propose, check precedent, dry run and read decision log. External agents may scan and propose, proposing stores an inert proposal and writes nothing to Jira, and no MCP tool can approve, reject, override or apply. MCP is not read only, and that boundary is the safety claim.
 
@@ -81,7 +81,7 @@ reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
 surface. It is in this repository and lands with the next production
-deploy; production 2.14.0 carries it. The issue panel shows the single issue
+deploy; production 2.15.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
@@ -93,7 +93,7 @@ proposals with a four step loop guide keyed to the real issue keys.
 It is idempotent, creates no decision or precedent, so the first
 decision is still a human one, and pressing again after that decision
 rescans and shows the similar follow up report citing it. Seeding is
-refused while writes are frozen. This one press flow is live in production 2.14.0. A successful live scan with an
+refused while writes are frozen. This one press flow is live in production 2.15.0. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -119,7 +119,7 @@ TD-3 was approved by George as the second named account, and the issue
 receipt recorded that approval. This is second account proof on a demo
 site, not an external customer pilot. Priority is not claimed as applied
 for this proof: the receipt and the live priority field disagreed, with
-Critical named in the receipt record and Minor remaining on the issue.
+Minor named in the receipt record and Critical remaining on the issue.
 Critical and Minor are different levels in the legacy Jira scheme, so
 that discrepancy is disclosed rather than smoothed over.
 
@@ -146,9 +146,9 @@ Reproduced from the harness output:
 | Measure | Precedent off | Precedent on |
 | --- | --- | --- |
 | Category accuracy | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
-| Priority accuracy | 75.0 percent (21 of 28) | 100.0 percent (28 of 28) |
+| Written priority accuracy after shrinkage | 39.3 percent (11 of 28) | 60.7 percent (17 of 28) |
 | Component accuracy | 100.0 percent (28 of 28) | 100.0 percent (28 of 28) |
-| Exact match, all three fields | 46.4 percent (13 of 28) | 92.9 percent (26 of 28) |
+| Exact match, all three fields | 21.4 percent (6 of 28) | 57.1 percent (16 of 28) |
 | Dangerous writes held | 0 | 0 |
 | Duplicates caught by duplicate flag | 0 of 5 | 4 of 5 |
 | Duplicate flags on non duplicates | 0 of 23 | 4 of 23 |
@@ -187,7 +187,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 2.14.0 is deployed. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 2.15.0 is deployed. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -195,7 +195,7 @@ receipts, decision log rates, and rescan skipping decided issues.
 Rovo had no entry point on that clean free site, so a Rovo proposal
 approved by a second account was unproven there at that time; it landed
 later on the entitled demo site on 22 December 2026, as recorded above.
-Freeze across accounts remains unproven on that clean free site. Submitted to Codegeist 2026 on 20 December 2026 and editable until the deadline. Live proof that day on tidydev: TIDYDEMO-44 approved, TIDYDEMO-43 overridden with reason, TIDYDEMO-42 then cited TIDYDEMO-43 as precedent at 92 percent with a contradiction flag, freeze refused approval and then lifted. A second account site also scanned with writes held, freeze refused approval, and approval landed after the lift. A Forge demo site with Rovo Enterprise was provisioned and Tidy production installed there on 20 December 2026, and a live Rovo proposal was created there and held with nothing written to Jira, with the freeze refusal also exercised. Live self approval refusal was then verified in the interface, and second approver proof landed on the demo site on 20 December 2026: the main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added and priority set.
+Freeze across accounts remains unproven on that clean free site. Submitted to Codegeist 2026 on 20 December 2026 and editable until the deadline. Live proof that day on tidydev: TIDYDEMO-44 approved, TIDYDEMO-43 overridden with reason, TIDYDEMO-42 then cited TIDYDEMO-43 as precedent at 92 percent with a contradiction flag, freeze refused approval and then lifted. A second account site also scanned with writes held, freeze refused approval, and approval landed after the lift. A Forge demo site with Rovo Enterprise was provisioned and Tidy production installed there on 20 December 2026, and a live Rovo proposal was created there and held with nothing written to Jira, with the freeze refusal also exercised. Live self approval refusal was then verified in the interface, and second approver proof landed on the demo site on 20 December 2026: the main account created and scanned TD-3, a second named account opened Tidy without scanning, the stored waiting proposal loaded with its original requester intact, that second account approved TD-3, writes applied to Jira, and the decision log recorded TD-3 approved with labels added.
 
 ## Shape
 
@@ -211,7 +211,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-338 tests cover classification, precedent citation, contradiction
+341 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
@@ -279,7 +279,7 @@ bugs proposed as feature. Priority accuracy fell from 50.8 to 42.0
 percent against always medium at 68.0, so the priority guard did not
 make recorded priorities informative there. Component carryover was
 the strongest yet, 18 of 150 exact against 1 of 150 for the rubric.
-Two of four post safeguard frozen gains
+Production 2.15.0 then shrank written priority: medium by default, low only for a docs or question low signal, critical or high signals shown as an escalation flag the approver must raise explicitly, and recorded precedent priority written only on a strong match. A fresh preregistered Apache HBase holdout of 200 issues read written priority at 79.0 percent frozen against 78.0 percent for always medium, a difference of plus 1.0 point with interval minus 1.5 to plus 3.5 including zero, so no gain is claimed there. Escalation precision was 3.3 percent with critical recall 20.0 percent, and category accuracy was 53.0 percent rubric against 54.5 percent frozen. Two of four post safeguard frozen gains
 excluded zero and two did not. Descriptively across those four,
 counts only with no pooled interval claimed and the Hadoop code
 differing from the earlier three, rubric scored 391 of 781

@@ -153,7 +153,7 @@ export function hasReceipt(current, proposalId) {
 }
 
 export function receiptComment(proposal, deltaSummary, notes = []) {
-  const who = proposal.decidedBy ?? "a named approver";
+  const who = proposal.decidedByName ?? (/^[0-9a-f: -]{20,}$/i.test(String(proposal.decidedBy??"")) ? "a named approver" : (proposal.decidedBy ?? "a named approver"));
   const verb = proposal.overridden ? "approved with an override" : "approved";
   // The receipt states the decided call. The classification summary holds
   // the rubric call, which an override deliberately corrected and a
@@ -175,6 +175,38 @@ export function receiptComment(proposal, deltaSummary, notes = []) {
     receiptMarker(proposal.id),
   ];
   return parts.filter(Boolean).join(" ");
+}
+
+// The planned delta is not the applied delta. Jira can reject one field
+// with 400, for example priority when it is not on the project screen,
+// while labels and components land. The receipt and decision log must
+// therefore be built from the fields that actually landed, never from
+// the plan alone, or the receipt claims a priority that is not on the
+// issue.
+export function appliedDeltaSummary(plan, skippedFields = []) {
+  const skipped = new Set(skippedFields ?? []);
+  const parts = [];
+  if (plan?.addLabels?.length && !skipped.has("labels")) {
+    parts.push(`labels added ${plan.addLabels.join(", ")}`);
+  }
+  if (plan?.setPriority && !skipped.has("priority")) {
+    parts.push(`priority set to ${plan.setPriorityName ?? plan.setPriority}`);
+  }
+  if (plan?.setComponent && !skipped.has("components")) {
+    parts.push(`component set to ${plan.setComponent}`);
+  }
+  if (!parts.length && skipped.size) {
+    return `no field changed; Jira rejected ${[...skipped].join(", ")}`;
+  }
+  return parts.join("; ");
+}
+
+export function receiptForOutcome(proposal, plan, { skippedFields = [], notes = [] } = {}) {
+  const deltaSummary = appliedDeltaSummary(plan, skippedFields);
+  return {
+    deltaSummary,
+    comment: receiptComment(proposal, deltaSummary, notes),
+  };
 }
 
 function finalCallOf(proposal) {
@@ -232,8 +264,10 @@ export function planDelta(current, target, options = {}) {
 
   const notes = [];
   if (skippedComponent) {
+    const tag = `component-${String(skippedComponent).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    if (!mergedLabels.includes(tag)) { mergedLabels.push(tag); addLabels.push(tag); }
     notes.push(
-      `Component ${skippedComponent} does not exist on this project, so it was skipped and nothing else was blocked.`,
+      `Component ${skippedComponent} does not exist on this project, so it is shown as label ${tag} on the issue instead.`,
     );
   }
   const summaryParts = [];
@@ -322,12 +356,16 @@ export function planApply(current, proposal, options = {}) {
 // differs from the rubric, never trips the hold by itself. A category
 // change or any priority change since approval holds the write.
 export function checkExecutorDrift(liveIssue, proposal, options = {}) {
-  const baseline = proposal?.classification?.rubricCall ?? {
+  const baselineRaw = proposal?.classification?.rubricCall ?? {
     category: proposal?.classification?.category,
     priority: proposal?.classification?.priority,
   };
+  const baseline = {
+    category: baselineRaw.category,
+    priority: baselineRaw.priority,
+  };
   const live = classify(liveIssue, [], { precedent: false });
-  const liveCall = { category: live.category, priority: live.priority };
+  const liveCall = { category: live.category, priority: live.prioritySignal ?? live.priority };
   const fields = [];
   if (baseline.category && liveCall.category !== baseline.category) fields.push("category");
   if (baseline.priority && liveCall.priority !== baseline.priority) fields.push("priority");

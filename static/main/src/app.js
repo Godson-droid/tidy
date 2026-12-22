@@ -351,6 +351,8 @@ function normalize(input, i) {
     summary: p.issueSummary || p.summary || p.title || 'No summary provided',
     category: cap(p.category || p.type || p.proposedCall?.category || 'Unclassified'),
     priority: cap(p.priority || p.proposedCall?.priority || 'Medium'),
+    prioritySignal: cap(p.prioritySignal || p.classification?.prioritySignal || p.priority || 'Medium'),
+    escalationFlag: p.escalationFlag || p.classification?.escalationFlag || null,
     component: cap(p.component || p.proposedCall?.component || 'None'),
     suggestedLabels: Array.isArray(p.suggestedLabels) ? p.suggestedLabels : (p.proposedCall?.labels || []),
     confidence: typeof p.confidence === 'number' ? p.confidence : 0.5,
@@ -362,7 +364,7 @@ function normalize(input, i) {
     contradiction,
     duplicateOf,
     risk: p.risk ?? null,
-    owner: p.owner || p.assignee || 'Unassigned',
+    owner: (/^[0-9a-f: -]{20,}$/i.test(String(p.owner||p.assignee||'')) ? 'Reporter' : (p.owner || p.assignee || 'Unassigned')),
     stakes: p.stakes || 'Stakes not recorded yet',
     age: p.age || current.status || 'Waiting',
     blocked: p.blocked || (contradiction ? 'Contradiction with precedent' : (p.missingInfo && p.missingInfo.length ? 'Needs information' : 'Waiting on approval')),
@@ -511,6 +513,7 @@ function queueRow(p, i) {
       <span class="tag tag-comp">${esc(p.component)}</span>
       ${p.precedentKey ? `<span class="tag tag-prec">Precedent ${esc(p.precedentKey)}</span>` : ''}
       ${p.duplicateOf ? `<span class="tag tag-dup">Duplicate of ${esc(p.duplicateOf)}</span>` : ''}
+      ${p.escalationFlag ? `<span class="tag tag-held">${esc(cap(p.escalationFlag.level))} signal, approver raise</span>` : ''}
       ${p.held ? '<span class="tag tag-held">Held</span>' : ''}
     </span>
     <span class="qowner">
@@ -619,7 +622,8 @@ function detailPanel() {
       <div class="v-next"><b>Next action.</b> ${esc(p.nextAction)}</div>
       <div class="v-chips">
         <span class="v-chip"><span>Category</span><b>${esc(p.category)}</b></span>
-        <span class="v-chip"><span>Priority</span><b>${esc(p.priority)}</b></span>
+        <span class="v-chip"><span>Written priority</span><b>${esc(p.priority)}</b></span>
+        ${p.escalationFlag ? `<span class="v-chip"><span>Escalation flag</span><b>${esc(cap(p.escalationFlag.level))} signal</b></span>` : ''}
         <span class="v-chip"><span>Component</span><b>${esc(p.component)}</b></span>
         <span class="v-chip"><span>Owner</span><b>${esc(p.owner)}</b></span>
         <span class="v-chip"><span>At stake</span><b>${esc(p.stakes)}</b></span>
@@ -644,6 +648,7 @@ function detailPanel() {
           <b>${pct(p.completeness)}</b></div>` : ''}
       </div>
 
+      ${p.escalationFlag ? `<div class="alert alert-contra"><span class="a-icon" aria-hidden="true">!</span><span><b>Priority escalation flag</b>${esc(p.escalationFlag.message || 'Written priority stays medium unless the named approver explicitly raises it.')}</span></div>` : ''}
       ${p.contradiction ? `<div class="alert alert-contra"><span class="a-icon" aria-hidden="true">⚠</span>
         <span><b>Contradiction with a recorded decision</b>${esc(p.contradiction)}</span></div>` : ''}
       ${p.duplicateOf ? `<div class="alert alert-dup"><span class="a-icon" aria-hidden="true">⧉</span>
@@ -1046,7 +1051,7 @@ function applyLog(log) {
     decision: e.decision === 'override' || e.decision === 'overridden' || e.overridden
       ? 'overridden'
       : (['approved', 'rejected'].includes(e.decision) ? e.decision : 'approved'),
-    actor: e.actor || e.decidedBy || 'Unknown',
+    actor: e.actorName || e.decidedByName || (/^[0-9a-f: -]{20,}$/i.test(String(e.actor||e.decidedBy||'')) ? 'Named approver' : (e.actor || e.decidedBy || 'Unknown')),
     when: e.when || e.decidedAt || '',
     summary: e.summary || '',
     precedentKey: e.precedentKey || null,
@@ -1057,7 +1062,7 @@ function applyLog(log) {
   // not erase rates the decide response just returned.
   if (typeof stats.agreementRate === 'number') state.agreementRate = stats.agreementRate;
   if (typeof stats.overrideRate === 'number') state.overrideRate = stats.overrideRate;
-  state.decidedTodayBase = state.demo ? 11 : state.log.filter((e) => String(e.when).startsWith('Today')).length;
+  state.decidedTodayBase = state.demo ? 11 : state.log.filter((e) => { const d=new Date(e.when); const n=new Date(); return !isNaN(d) && d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate(); }).length;
 }
 
 function applySettings(input) {

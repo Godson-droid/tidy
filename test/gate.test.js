@@ -99,14 +99,14 @@ for (const [override, field, value] of overrideCases) {
 }
 
 test("approval carrying override fields counts as an override", () => {
-  const decided = decide(proposal(), "approved", "account:amy", { override: { priority: "medium" } });
+  const decided = decide(proposal(), "approved", "account:amy", { override: { priority: "high" } });
   assert.equal(decided.decision, "override");
-  assert.equal(decided.finalCall.priority, "medium");
+  assert.equal(decided.finalCall.priority, "high");
 });
 
 test("an override that changes nothing is refused", () => {
   assert.throws(
-    () => decide(proposal(), "override", "account:amy", { override: { priority: "high" } }),
+    () => decide(proposal(), "override", "account:amy", { override: { priority: "medium" } }),
     /changes nothing/,
   );
 });
@@ -177,7 +177,7 @@ test("memory stores the final call beside the proposed call", () => {
   const record = toMemoryRecord(decided);
   assert.equal(record.priority, "low");
   assert.equal(record.category, "docs");
-  assert.equal(record.proposedCall.priority, "high");
+  assert.equal(record.proposedCall.priority, "medium");
   assert.equal(record.proposedCall.category, "bug");
   assert.equal(record.decision, "override");
   assert.equal(record.overridden, true);

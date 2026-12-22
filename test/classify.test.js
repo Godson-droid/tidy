@@ -56,8 +56,8 @@ const priorityCases = [
   ["Rename the export button", "medium"],
 ];
 for (const [summary, expected] of priorityCases) {
-  test(`rubric sets priority ${expected} for "${summary}"`, () => {
-    assert.equal(classify(issue(summary, "Detail that is long enough for a person to act on without asking twice.")).priority, expected);
+  test(`rubric sets priority signal ${expected} for "${summary}"`, () => {
+    assert.equal(classify(issue(summary, "Detail that is long enough for a person to act on without asking twice.")).prioritySignal, expected);
   });
 }
 
@@ -220,6 +220,7 @@ test("a two step priority difference flags a contradiction", () => {
   const result = classify(issue("Export totals wrong for invoices, crash", "Export totals wrong for invoices again today."), memory);
   assert.equal(result.contradiction.flagged, true);
   assert.ok(result.contradiction.fields.includes("priority"));
+  assert.equal(result.prioritySignal, "low");
   assert.equal(result.priority, "low");
 });
 
@@ -358,4 +359,18 @@ test("a clean low priority docs call carries low risk", () => {
     "The documentation guide has a typo on the first page and the example is wrong for the whole team of new starters.",
   ));
   assert.equal(result.risk, "low");
+});
+
+test("priority shrinkage writes medium and flags critical or high signals", () => {
+  const critical = classify(issue("Outage with data loss", "Production down for all users, error and crash."));
+  assert.equal(critical.prioritySignal, "critical");
+  assert.equal(critical.priority, "medium");
+  assert.equal(critical.escalationFlag.level, "critical");
+  assert.equal(critical.escalationFlag.requiresApproverRaise, true);
+  const docs = classify(issue("Typo in guide", "Documentation typo in the setup guide example."));
+  assert.equal(docs.prioritySignal, "low");
+  assert.equal(docs.priority, "low");
+  const feature = classify(issue("Nice to have shortcut", "Please add a cosmetic shortcut for the team workflow."));
+  assert.equal(feature.prioritySignal, "low");
+  assert.equal(feature.priority, "medium");
 });

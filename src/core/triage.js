@@ -173,6 +173,30 @@ export function jaccardScore(aTokens, bTokens) {
   return overlap / (aTokens.size + bTokens.size - overlap);
 }
 
+// Priority shrinkage, added 22 Dec 2026 after pooled real backlog
+// analysis (n=905): written deviations from medium were wrong more
+// often than medium, and every leakage free recalibration collapsed
+// to always medium. The written proposal therefore shrinks to medium,
+// keeping low only for docs/question. Critical/high evidence is not
+// discarded: it becomes an escalation flag the named approver must
+// explicitly raise through override before it can be written.
+export function shrinkPriority(category, signal, words = []) {
+  const written = signal === "low" && ["docs", "question"].includes(category)
+    ? "low"
+    : "medium";
+  const escalationFlag = ["critical", "high"].includes(signal)
+    ? {
+        level: signal,
+        words: [...words],
+        requiresApproverRaise: true,
+        message: `${signal} priority signal held as an escalation flag. ` +
+          `The written proposal stays medium unless the named approver ` +
+          `explicitly raises it.`,
+      }
+    : null;
+  return { written, signal, escalationFlag, shrunk: written !== signal };
+}
+
 export function priorityDistance(a, b) {
   const ia = PRIORITIES.indexOf(a);
   const ib = PRIORITIES.indexOf(b);
@@ -595,10 +619,28 @@ export function classify(issue, memory = [], options = {}) {
   // the rubric could not read clearly. A moderate match against a clear
   // rubric call is cited and flagged, and the rubric call stands.
   const category = disposition.categoryApplied ? precedent.category : rubric.category;
-  const priority = disposition.priorityApplied && PRIORITIES.includes(precedent?.priority)
+  const prioritySignal = disposition.priorityApplied && PRIORITIES.includes(precedent?.priority)
     ? precedent.priority
     : rubric.priority;
-
+  const priorityWords = disposition.priorityApplied && precedent?.priority === prioritySignal
+    ? []
+    : rubric.priorityWords;
+  const shrunkPriority = shrinkPriority(category, prioritySignal, priorityWords);
+  // Only a strong precedent match may carry a recorded priority into
+  // the written proposal. Moderate precedent priority is a signal and
+  // escalation flag, not a write.
+  const strongRecordedPriority = disposition.priorityApplied && disposition.strongMatch &&
+    PRIORITIES.includes(precedent?.priority);
+  const priority = strongRecordedPriority ? precedent.priority : shrunkPriority.written;
+  const escalationFlag = !strongRecordedPriority && shrunkPriority.escalationFlag
+    ? {
+        ...shrunkPriority.escalationFlag,
+        source: disposition.priorityApplied && precedent?.priority === prioritySignal
+          ? "precedent"
+          : "rubric",
+        precedentKey: disposition.priorityApplied ? citation?.issueKey ?? null : null,
+      }
+    : null;
   const knownComponent = (issue.components ?? []).length > 0;
   const component = !knownComponent && precedent?.component && precedent.component !== "unassigned"
     ? precedent.component
@@ -631,7 +673,7 @@ export function classify(issue, memory = [], options = {}) {
     : citation && contradiction.flagged
       ? Math.min(rubricConfidence, 0.62)
       : rubricConfidence;
-  const risk = riskFor({ category, priority, confidence, completeness, contradiction, duplicate });
+  const risk = riskFor({ category, priority: prioritySignal, confidence, completeness, contradiction, duplicate });
 
   const reasons = [];
   if (rubric.matchedWords.length) {
@@ -649,7 +691,7 @@ export function classify(issue, memory = [], options = {}) {
   }
   if (rubric.priorityWords.length) {
     reasons.push(
-      `The words ${rubric.priorityWords.map((w) => `"${w}"`).join(", ")} set the rubric priority to ${rubric.priority}.`,
+      `The words ${rubric.priorityWords.map((w) => `"${w}"`).join(", ")} set the priority signal to ${rubric.priority}.`,
     );
   } else if (rubric.category === "docs") {
     reasons.push("Documentation reports start at low priority unless the text says otherwise.");
@@ -671,6 +713,14 @@ export function classify(issue, memory = [], options = {}) {
       `decision is cited for the approver to weigh.`,
     );
   }
+  if (escalationFlag) reasons.push(escalationFlag.message);
+  else if (priority !== prioritySignal) {
+    reasons.push(
+      `Priority shrinkage holds the written proposal at medium. ` +
+      `A ${prioritySignal} signal outside docs or question is not written ` +
+      `without a named approver override.`,
+    );
+  }
   if (contradiction.flagged) reasons.push(contradiction.message);
   if (duplicate) reasons.push(duplicate.evidence);
   if (missingInfo.length) {
@@ -687,6 +737,9 @@ export function classify(issue, memory = [], options = {}) {
     issueDescription: issue.description ?? "",
     category,
     priority,
+    prioritySignal,
+    escalationFlag,
+    priorityShrunk: priority !== prioritySignal,
     component,
     suggestedLabels,
     confidence,
@@ -709,7 +762,7 @@ export function classify(issue, memory = [], options = {}) {
       weak: rubricIsWeak(rubric),
     },
     precedentEnabled,
-    nextAction: nextActionFor(category, priority, thin, duplicate),
+    nextAction: nextActionFor(category, prioritySignal, thin, duplicate),
     summary: citation && disposition.applied && !disposition.priorityApplied
       ? `${base} It matches the earlier decision on ${citation.issueKey}, so the recorded category is proposed and the rubric priority is kept.`
       : citation && disposition.applied
@@ -739,11 +792,13 @@ export function scan(issues, memory = [], options = {}) {
 export function evaluate(issues, truth, memory = [], options = {}) {
   let categoryHits = 0;
   let priorityHits = 0;
+  let prioritySignalHits = 0;
   let duplicateFlags = 0;
   for (const issue of issues) {
     const result = classify(issue, memory, { ...options, queue: issues });
     if (result.category === truth[issue.key]?.category) categoryHits += 1;
     if (result.priority === truth[issue.key]?.priority) priorityHits += 1;
+    if (result.prioritySignal === truth[issue.key]?.priority) prioritySignalHits += 1;
     if (result.duplicate) duplicateFlags += 1;
   }
   const n = issues.length || 1;
@@ -751,6 +806,7 @@ export function evaluate(issues, truth, memory = [], options = {}) {
     count: issues.length,
     categoryAccuracy: categoryHits / n,
     priorityAccuracy: priorityHits / n,
+    prioritySignalAccuracy: prioritySignalHits / n,
     duplicateFlags,
     precedentEnabled: options.precedent !== false && options.memoryEnabled !== false,
   };
