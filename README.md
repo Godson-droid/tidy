@@ -7,12 +7,12 @@ write held for a named human approver.**
 | --- | --- |
 | What | Precedent cited Jira triage: rubric call, quoted past decision, contradiction flag |
 | Safety | No write before a named approver who is not the requester decides; freeze blocks writes; agents propose inertly, no tool can approve |
-| Proof | Fresh site pilot 22 Dec, fresh site tidy-pilot-team-20261222 disclosed (newly created, not a pre-existing backlog): KAN scan 11 checked in 521 ms, George second approver decided n=11 in 76.5 seconds, 10 approved and 1 rejected, no overrides, three sample tasks and eight manual issues approved Other/Medium as written, receipts verified; agreement percentage is not claimed because its denominator basis is unclear in decision log and on KAN-1/KAN-4, KAN-2 unchanged after rejection; TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec on tidy-sandbox-paul-20261220, rescan: KAN-5 cites KAN-4 at 92 percent, writes held (separate seeded site tidy-pilot-paul-20261222: KAN-6 cited KAN-4) |
+| Proof | Fresh site pilot 22 Dec, fresh site tidy-pilot-team-20261222 disclosed (newly created, not a pre-existing backlog): KAN scan 11 checked in 521 ms, George second approver decided n=11 in 76.5 seconds, 10 approved and 1 rejected, no overrides, three sample tasks and eight manual issues approved Other/Medium as written, receipts verified; header verified 11 decided today and 91 percent agreement (basis 10 of 11 approved as written, 1 rejected) in decision log and on KAN-1/KAN-4, KAN-2 unchanged after rejection; TD-3 second approver approved live; George overrode KAN-4 to Bug/High 22 Dec on tidy-sandbox-paul-20261220, rescan: KAN-5 cites KAN-4 at 92 percent, writes held (separate seeded site tidy-pilot-paul-20261222: KAN-6 cited KAN-4) |
 | Evidence | Held out real backlogs first: Kafka plus 8.5, Flink plus 11.0, intervals exclude zero; Spark negative published; seeded 46.4 to 92.9 labelled synthetic |
 | Limits | Fresh site pilot 22 Dec on fresh site tidy-pilot-team-20261222 (disclosed: newly created site, not a pre-existing backlog): n=11 decisions, 10 approved, 1 rejected, George second approver, 76.5 seconds; no adoption or revenue claimed; impact modelled; Marketplace pending |
 | Try it | Four steps, no shared credentials: install Tidy Judge, open Apps, enter project key, Run judge demo once. Second person overrides, rescan cites it: https://godson-droid.github.io/tidy/install.html |
 | Best Agents | The agent that cannot approve its own work: Rovo, MCP and skill propose inertly, a named human decides, override becomes precedent |
-| Watch | https://youtu.be/DcsmLs1Qaug · Production 3.7.0 · 349 tests · five scopes |
+| Watch | https://youtu.be/DcsmLs1Qaug · Production 3.8.0 · 350 tests · five scopes |
 
 Tidy keeps a Jira backlog honest. It scans new issues, classifies type,
 priority and component with one consistent rubric, checks the memory of
@@ -37,8 +37,8 @@ with a control run where precedent is off.
 
 ## Judge path, architecture and impact
 
-Production 3.7.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
-carries 349 tests, and the agent panel surface listing described
+Production 3.8.0, submitted to Codegeist 2026. Production 2.15.0 shrank written priority toward medium, with low only on a docs or question low signal and critical or high signals surfaced as an escalation flag for the approver to raise explicitly. Production 2.16.0 rebuilds the receipt from the writes Jira actually accepted, so a field Jira rejects is named in the receipt rather than claimed as applied. This repository
+carries 350 tests, and the agent panel surface listing described
 below is live in production: https://devpost.com/software/tidy-rvcj0f
 Canonical demo video (the only current demo; earlier same title uploads are superseded): https://youtu.be/DcsmLs1Qaug
 
@@ -106,7 +106,7 @@ reads issue links, remote links including a linked Confluence page
 title, and description links under the existing read:jira-work
 scope, never reads Confluence content and claims no Teamwork Graph
 surface. It is live in production
-deploy; Production 3.7.0 carries it. The issue panel shows the single issue
+deploy; Production 3.8.0 carries it. The issue panel shows the single issue
 verdict with the same order. The decision log view shows the append
 only record with agreement and override rates. When the Forge bridge is
 unavailable the interface falls back to labelled demo data, so the
@@ -118,7 +118,7 @@ proposals with a four step loop guide keyed to the real issue keys.
 It is idempotent, creates no decision or precedent, so the first
 decision is still a human one, and pressing again after that decision
 rescans and shows the similar follow up report citing it. Seeding is
-refused while writes are frozen. This one press flow is live in Production 3.7.0. A successful live scan with an
+refused while writes are frozen. This one press flow is live in Production 3.8.0. A successful live scan with an
 empty queue shows the honest empty state, never demo data.
 
 The interface follows patterns from two free Figma Community kits, the
@@ -216,7 +216,7 @@ changing nothing, override learned by the next similar issue, freeze and
 self approval refused. That run exercised the core with the same Jira
 writes the Forge adapter performs, on one account, without invoking the
 deployed function or clicking the interface, and component writes were
-skipped because the demo project has no components. Production 3.7.0 is deployed, adding weekly Personal Data Reporting for stored approver display names. On 13 December 2026 the Sharing
+skipped because the demo project has no components. Production 3.8.0 is deployed, adding weekly Personal Data Reporting for stored approver display names. On 13 December 2026 the Sharing
 installation link was tested on a clean Jira site under a second
 account: install with exactly four scopes, live scan, override stored
 as precedent, next similar issue citing it, writes landing with
@@ -240,7 +240,7 @@ keeps the Sharing installation link path open.
 
 npm test
 
-349 tests cover classification, precedent citation, contradiction
+350 tests cover classification, precedent citation, contradiction
 flagging, duplicate detection, completeness and missing information, the
 approval gate, self approval, freeze, idempotent apply, executor drift
 holds, override learning in both directions, the precedent override
