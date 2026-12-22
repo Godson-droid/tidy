@@ -137,11 +137,11 @@ Rovo second approver proof landed on 22 December 2026 on the entitled
 one-atlas demo site: a proposal created through the Tidy Rovo agent for
 TD-3 was approved by George as the second named account, and the issue
 receipt recorded that approval. This is second account proof on a demo
-site, not a customer pilot. Priority is not claimed as applied
-for this proof: the receipt and the live priority field disagreed, with
-Minor named in the receipt record and Critical remaining on the issue.
+site, not a customer pilot. TD-3 George Low landed, receipt proposal:TD-3:1797936732720, priority set to Low. Priority is claimed as applied
+for this proof: the receipt and the live priority field agreed at Low, with
+the live Priority field now reads Low.
 Critical and Minor are different levels in the legacy Jira scheme, so
-that discrepancy is disclosed rather than smoothed over.
+that earlier discrepancy is superseded by the landed Low receipt above.
 
 Rovo availability depends on the site plan. On a clean free site with
 no Rovo entitlement the agent surface may not appear at all. That is a
